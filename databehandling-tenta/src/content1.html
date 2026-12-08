@@ -105,13 +105,12 @@ SHOW CREATE TABLE products;  -- hur ser definitionen ut?</pre>
 <dt>Kandidatnyckel / UNIQUE</dt><dd>Något annat som också är unikt, t.ex. <code>email</code>. Blir <code>UNIQUE</code>-constraint.</dd></dl>
 <h3>Kardinalitet</h3>
 <div class="cards3">
-<div><b>1:1</b><p>Högst en åt varje håll. Ex: person – pass.</p></div>
+<div><b>1:1</b><p>Högst en åt varje håll. Ex: person – passhandling (id-handling).</p></div>
 <div><b>1:N</b><p>En kund kan ha <b>0, 1 eller flera</b> orders. Varje order hör till <b>exakt en</b> kund. FK ligger på N-sidan (orders).</p></div>
 <div><b>N:M</b><p>En order har flera produkter och en produkt finns i flera orders. Löses med kopplingstabellen <code>order_items</code>.</p></div></div>
 <p>N och M betyder "många möjliga". Minsta antal (0 eller 1) beskrivs med ord eller med notation som <code>0..*</code> och <code>1</code> (som i ditt ER-diagram: Borrower 1 — 0..* Loan).</p>
-<h3>Webshoppens ER-modell</h3>
 <h3>Produktpris vs köppris (klassisk tentafråga)</h3>
-<p><code>products.price</code> = <b>dagens</b> pris. <code>order_items.unit_price</code> = priset <b>vid köpet</b>. När dagens pris ändras från 249 till 279 ska köpet fortfarande visa 229. Två olika fakta → två kolumner. Det är <i>inte</i> redundans.</p>
+<p><code>products.price</code> = <b>dagens</b> pris. <code>order_items.unit_price</code> = priset <b>vid köpet</b>. När dagens pris ändras från 249 till 279 ska köpet i order 1001 fortfarande visa 229 – priset den gången. Två olika fakta → två kolumner. Det är <i>inte</i> redundans.</p>
 </details>
 <button class="practice" data-topic="modell">Öva på avsnittet</button>
 </article>
@@ -123,8 +122,8 @@ SHOW CREATE TABLE products;  -- hur ser definitionen ut?</pre>
   FÖR varje rad i tabell:            -- FROM
      OM villkor(rad) är SANT:        -- WHERE (okänt/NULL räknas som falskt)
         resultat.lägg_till(rad)
-  sortera resultat om ORDER BY finns
-  returnera bara valda kolumner      -- SELECT</pre>
+  behåll bara valda kolumner         -- SELECT
+  sortera resultat om ORDER BY finns -- ORDER BY</pre>
 <ol class="why"><li>WHERE arbetar <b>en rad i taget</b> – därför kan den inte innehålla COUNT() (se avsnitt 7).</li><li>NULL-jämförelser blir varken sanna eller falska → raden faller bort.</li></ol></div></div>
 <div class="blk exblk" id="where-exempel"><pre class="code" data-db="webshop" data-lang="sql">SELECT product_id, name, price
 FROM products
@@ -142,7 +141,7 @@ SELECT name FROM products
 WHERE description IS NULL;         -- USB-C Cable</pre></div>
 <div class="trap" id="where-fallor"><b>Vanliga fällor</b><ul>
 <li><code>= NULL</code> istället för <code>IS NULL</code>.</li>
-<li>Dubbla citattecken eller inga citattecken runt text: <code>WHERE name = Wireless Mouse</code> blir syntaxfel.</li>
+<li>Inga citattecken runt text: <code>WHERE name = Wireless Mouse</code> blir syntaxfel. Använd enkla citattecken: <code>'Wireless Mouse'</code>. (MySQL godtar även dubbla, men i standard-SQL betyder dubbla citattecken ett kolumnnamn.)</li>
 <li>Glömma att <code>BETWEEN</code> är inklusive.</li>
 <li>AND/OR utan parenteser.</li>
 <li>Tro att raderna kommer i en viss ordning utan <code>ORDER BY</code>.</li></ul></div>
@@ -167,7 +166,7 @@ ORDER BY price DESC;</pre><p>Notera <code>&lt; 1000</code> – BETWEEN 200 AND 1
 </article>
 <!-- ============ AVSNITT 4 ============ -->
 <article class="topic" data-day="Dag 3 · 9 nov" data-min="25" data-n="4" data-tag="norm" data-title="Normalisering 1NF–3NF och anomalier" id="normalisering"><h2>Normalisering: anomalier, 1NF, 2NF, 3NF</h2>
-<div class="tldr" id="normalisering-karna">Normalisering = fördela fakta efter <b>beroenden</b> så att varje fakta lagras <b>på ett ställe</b>, och behålla sambanden med nycklar. Det förebygger tre <b>anomalier</b>: update, insertion, deletion. <b>1NF</b>: ett atomärt värde per cell. <b>2NF</b>: 1NF + inget icke-nyckelattribut beror på bara <i>en del</i> av en sammansatt nyckel. <b>3NF</b>: 2NF + inga <i>transitiva</i> beroenden (nyckel → icke-nyckel → icke-nyckel). 2NF kräver 1NF, 3NF kräver 2NF.</div>
+<div class="tldr" id="normalisering-karna">Normalisering = fördela fakta efter <b>beroenden</b> så att varje faktum lagras <b>på ett ställe</b>, och behålla sambanden med nycklar. Det förebygger tre <b>anomalier</b>: update, insertion, deletion. <b>1NF</b>: ett atomärt värde per cell. <b>2NF</b>: 1NF + inget icke-nyckelattribut beror på bara <i>en del</i> av en sammansatt nyckel. <b>3NF</b>: 2NF + inga <i>transitiva</i> beroenden (nyckel → icke-nyckel → icke-nyckel). 2NF kräver 1NF, 3NF kräver 2NF.</div>
 <div class="blk pseudoblk" id="normalisering-pseudo"><div class="pseudo"><pre>NORMALISERA(tabell T, nyckel K):
   # 1NF
   FÖR varje kolumn c med flera värden / upprepad grupp:
@@ -192,7 +191,7 @@ ORDER BY price DESC;</pre><p>Notera <code>&lt; 1000</code> – BETWEEN 200 AND 1
 <p>Nyckel: <b>(student_id, course_id)</b>. Regler: en kurs har en ansvarig lärare; en student har en registrering per kurs.</p>
 <h4>Normalformerna steg för steg</h4>
 <table class="stack"><thead><tr><th>Form</th><th>Kontrollfråga</th><th>Åtgärd i exemplet</th></tr></thead><tbody>
-<tr><td><b>1NF</b></td><td>Har varje cell ett enda atomärt värde? Inga upprepade grupper?</td><td>"070-1111111, 073-2222222" i en cell → ny tabell StudentPhone(student_id, phone_number), ett nummer per rad.</td></tr>
+<tr><td><b>1NF</b></td><td>Har varje cell ett enda atomärt värde? Inga upprepade grupper?</td><td>Ja – kursregistret är redan i 1NF (ingen kolumn har listor). Om en cell hade haft "070-1111111, 073-2222222" skulle numren flyttas till en ny tabell StudentPhone(student_id, phone_number), ett nummer per rad.</td></tr>
 <tr><td><b>2NF</b></td><td>Beror ett icke-nyckelattribut på bara en DEL av den sammansatta nyckeln? (Gäller bara sammansatta nycklar.)</td><td>student_name beror bara på student_id → Student. course_name/teacher_* beror bara på course_id → Course. grade beror på hela nyckeln → stannar i Enrollment.</td></tr>
 <tr><td><b>3NF</b></td><td>Bestäms ett icke-nyckelattribut via ett annat icke-nyckelattribut? (transitivt)</td><td>course_id → teacher_id → teacher_name → Teacher(teacher_id, teacher_name); Course behåller teacher_id som FK.</td></tr></tbody></table>
 <h4>Slutstruktur</h4>
@@ -201,7 +200,7 @@ ORDER BY price DESC;</pre><p>Notera <code>&lt; 1000</code> – BETWEEN 200 AND 1
 <tr><td>Teacher</td><td>teacher_id</td><td>teacher_name</td></tr>
 <tr><td>Course</td><td>course_id</td><td>course_name, teacher_id (FK)</td></tr>
 <tr><td>Enrollment</td><td>(student_id, course_id)</td><td>grade · båda id är FK</td></tr></tbody></table>
-<p><b>Kontroll:</b> Lina byter namn → en rad i Student. Kurs UX utan studenter → en rad i Course. Amirs registrering tas bort → Student, Course och Teacher finns kvar. Alex byter namn → en rad i Teacher. Och ingen information har förlorats: Enrollment(2, WEB, G) → Student 2 = Omar → Course WEB, teacher 7 → Teacher 7 = Alex.</p>
+<p><b>Kontroll:</b> Lina byter namn → en rad i Student. Kurs UX utan studenter → en rad i Course. Amirs registrering tas bort → Student, Course och Teacher finns kvar. Alex byter namn → en rad i Teacher. Och ingen information har förlorats: Enrollment(1, WEB, G) → Student 1 = Lina → Course WEB, teacher 7 → Teacher 7 = Alex.</p>
 </div>
 <div class="trap" id="normalisering-fallor"><b>Vanliga fällor</b><ul>
 <li>Säga "2NF-problem" när nyckeln är enkel – 2NF handlar bara om sammansatta nycklar.</li>
@@ -217,7 +216,7 @@ ORDER BY price DESC;</pre><p>Notera <code>&lt; 1000</code> – BETWEEN 200 AND 1
 <h3>De tre anomalierna</h3>
 <table class="stack"><thead><tr><th>Anomali</th><th>Definition</th><th>I kursregistret</th></tr></thead><tbody>
 <tr><td><b>Update</b> (uppdatering)</td><td>Samma fakta finns på flera rader → måste ändras överallt, annars motsäger raderna varandra.</td><td>Lina byter namn → alla hennes kursrader måste ändras.</td></tr>
-<tr><td><b>Insertion</b> (införing)</td><td>Man kan inte lagra ett fakta utan ett annat, orelaterat fakta.</td><td>Kursen UX kan inte läggas in förrän en student registreras.</td></tr>
+<tr><td><b>Insertion</b> (införing)</td><td>Man kan inte lagra ett faktum utan ett annat, orelaterat faktum.</td><td>Kursen UX kan inte läggas in förrän en student registreras.</td></tr>
 <tr><td><b>Deletion</b> (borttagning)</td><td>Att ta bort en rad raderar oavsiktligt annat fakta.</td><td>Amirs enda registrering tas bort → fakta om kursen TEST och läraren Robin försvinner.</td></tr></tbody></table>
 <h3>Funktionellt beroende (FD) – verktyget</h3>
 <p><code>X → Y</code> läses "X bestämmer Y": samma X-värde ger alltid samma Y-värde. I registret: <code>student_id → student_name</code>, <code>course_id → course_name, teacher_id</code>, <code>teacher_id → teacher_name</code>, <code>(student_id, course_id) → grade</code>.</p>

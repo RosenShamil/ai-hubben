@@ -529,13 +529,12 @@ SHOW CREATE TABLE products;  -- hur ser definitionen ut?</pre>
 <dt>Kandidatnyckel / UNIQUE</dt><dd>Något annat som också är unikt, t.ex. <code>email</code>. Blir <code>UNIQUE</code>-constraint.</dd></dl>
 <h3>Kardinalitet</h3>
 <div class="cards3">
-<div><b>1:1</b><p>Högst en åt varje håll. Ex: person – pass.</p></div>
+<div><b>1:1</b><p>Högst en åt varje håll. Ex: person – passhandling (id-handling).</p></div>
 <div><b>1:N</b><p>En kund kan ha <b>0, 1 eller flera</b> orders. Varje order hör till <b>exakt en</b> kund. FK ligger på N-sidan (orders).</p></div>
 <div><b>N:M</b><p>En order har flera produkter och en produkt finns i flera orders. Löses med kopplingstabellen <code>order_items</code>.</p></div></div>
 <p>N och M betyder "många möjliga". Minsta antal (0 eller 1) beskrivs med ord eller med notation som <code>0..*</code> och <code>1</code> (som i ditt ER-diagram: Borrower 1 — 0..* Loan).</p>
-<h3>Webshoppens ER-modell</h3>
 <h3>Produktpris vs köppris (klassisk tentafråga)</h3>
-<p><code>products.price</code> = <b>dagens</b> pris. <code>order_items.unit_price</code> = priset <b>vid köpet</b>. När dagens pris ändras från 249 till 279 ska köpet fortfarande visa 229. Två olika fakta → två kolumner. Det är <i>inte</i> redundans.</p>
+<p><code>products.price</code> = <b>dagens</b> pris. <code>order_items.unit_price</code> = priset <b>vid köpet</b>. När dagens pris ändras från 249 till 279 ska köpet i order 1001 fortfarande visa 229 – priset den gången. Två olika fakta → två kolumner. Det är <i>inte</i> redundans.</p>
 </details>
 <button class="practice" data-topic="modell">Öva på avsnittet</button>
 </article>
@@ -547,8 +546,8 @@ SHOW CREATE TABLE products;  -- hur ser definitionen ut?</pre>
   FÖR varje rad i tabell:            -- FROM
      OM villkor(rad) är SANT:        -- WHERE (okänt/NULL räknas som falskt)
         resultat.lägg_till(rad)
-  sortera resultat om ORDER BY finns
-  returnera bara valda kolumner      -- SELECT</pre>
+  behåll bara valda kolumner         -- SELECT
+  sortera resultat om ORDER BY finns -- ORDER BY</pre>
 <ol class="why"><li>WHERE arbetar <b>en rad i taget</b> – därför kan den inte innehålla COUNT() (se avsnitt 7).</li><li>NULL-jämförelser blir varken sanna eller falska → raden faller bort.</li></ol></div></div>
 <div class="blk exblk" id="where-exempel"><pre class="code" data-db="webshop" data-lang="sql">SELECT product_id, name, price
 FROM products
@@ -566,7 +565,7 @@ SELECT name FROM products
 WHERE description IS NULL;         -- USB-C Cable</pre></div>
 <div class="trap" id="where-fallor"><b>Vanliga fällor</b><ul>
 <li><code>= NULL</code> istället för <code>IS NULL</code>.</li>
-<li>Dubbla citattecken eller inga citattecken runt text: <code>WHERE name = Wireless Mouse</code> blir syntaxfel.</li>
+<li>Inga citattecken runt text: <code>WHERE name = Wireless Mouse</code> blir syntaxfel. Använd enkla citattecken: <code>'Wireless Mouse'</code>. (MySQL godtar även dubbla, men i standard-SQL betyder dubbla citattecken ett kolumnnamn.)</li>
 <li>Glömma att <code>BETWEEN</code> är inklusive.</li>
 <li>AND/OR utan parenteser.</li>
 <li>Tro att raderna kommer i en viss ordning utan <code>ORDER BY</code>.</li></ul></div>
@@ -591,7 +590,7 @@ ORDER BY price DESC;</pre><p>Notera <code>&lt; 1000</code> – BETWEEN 200 AND 1
 </article>
 <!-- ============ AVSNITT 4 ============ -->
 <article class="topic" data-day="Dag 3 · 9 nov" data-min="25" data-n="4" data-tag="norm" data-title="Normalisering 1NF–3NF och anomalier" id="normalisering"><h2>Normalisering: anomalier, 1NF, 2NF, 3NF</h2>
-<div class="tldr" id="normalisering-karna">Normalisering = fördela fakta efter <b>beroenden</b> så att varje fakta lagras <b>på ett ställe</b>, och behålla sambanden med nycklar. Det förebygger tre <b>anomalier</b>: update, insertion, deletion. <b>1NF</b>: ett atomärt värde per cell. <b>2NF</b>: 1NF + inget icke-nyckelattribut beror på bara <i>en del</i> av en sammansatt nyckel. <b>3NF</b>: 2NF + inga <i>transitiva</i> beroenden (nyckel → icke-nyckel → icke-nyckel). 2NF kräver 1NF, 3NF kräver 2NF.</div>
+<div class="tldr" id="normalisering-karna">Normalisering = fördela fakta efter <b>beroenden</b> så att varje faktum lagras <b>på ett ställe</b>, och behålla sambanden med nycklar. Det förebygger tre <b>anomalier</b>: update, insertion, deletion. <b>1NF</b>: ett atomärt värde per cell. <b>2NF</b>: 1NF + inget icke-nyckelattribut beror på bara <i>en del</i> av en sammansatt nyckel. <b>3NF</b>: 2NF + inga <i>transitiva</i> beroenden (nyckel → icke-nyckel → icke-nyckel). 2NF kräver 1NF, 3NF kräver 2NF.</div>
 <div class="blk pseudoblk" id="normalisering-pseudo"><div class="pseudo"><pre>NORMALISERA(tabell T, nyckel K):
   # 1NF
   FÖR varje kolumn c med flera värden / upprepad grupp:
@@ -616,7 +615,7 @@ ORDER BY price DESC;</pre><p>Notera <code>&lt; 1000</code> – BETWEEN 200 AND 1
 <p>Nyckel: <b>(student_id, course_id)</b>. Regler: en kurs har en ansvarig lärare; en student har en registrering per kurs.</p>
 <h4>Normalformerna steg för steg</h4>
 <table class="stack"><thead><tr><th>Form</th><th>Kontrollfråga</th><th>Åtgärd i exemplet</th></tr></thead><tbody>
-<tr><td><b>1NF</b></td><td>Har varje cell ett enda atomärt värde? Inga upprepade grupper?</td><td>"070-1111111, 073-2222222" i en cell → ny tabell StudentPhone(student_id, phone_number), ett nummer per rad.</td></tr>
+<tr><td><b>1NF</b></td><td>Har varje cell ett enda atomärt värde? Inga upprepade grupper?</td><td>Ja – kursregistret är redan i 1NF (ingen kolumn har listor). Om en cell hade haft "070-1111111, 073-2222222" skulle numren flyttas till en ny tabell StudentPhone(student_id, phone_number), ett nummer per rad.</td></tr>
 <tr><td><b>2NF</b></td><td>Beror ett icke-nyckelattribut på bara en DEL av den sammansatta nyckeln? (Gäller bara sammansatta nycklar.)</td><td>student_name beror bara på student_id → Student. course_name/teacher_* beror bara på course_id → Course. grade beror på hela nyckeln → stannar i Enrollment.</td></tr>
 <tr><td><b>3NF</b></td><td>Bestäms ett icke-nyckelattribut via ett annat icke-nyckelattribut? (transitivt)</td><td>course_id → teacher_id → teacher_name → Teacher(teacher_id, teacher_name); Course behåller teacher_id som FK.</td></tr></tbody></table>
 <h4>Slutstruktur</h4>
@@ -625,7 +624,7 @@ ORDER BY price DESC;</pre><p>Notera <code>&lt; 1000</code> – BETWEEN 200 AND 1
 <tr><td>Teacher</td><td>teacher_id</td><td>teacher_name</td></tr>
 <tr><td>Course</td><td>course_id</td><td>course_name, teacher_id (FK)</td></tr>
 <tr><td>Enrollment</td><td>(student_id, course_id)</td><td>grade · båda id är FK</td></tr></tbody></table>
-<p><b>Kontroll:</b> Lina byter namn → en rad i Student. Kurs UX utan studenter → en rad i Course. Amirs registrering tas bort → Student, Course och Teacher finns kvar. Alex byter namn → en rad i Teacher. Och ingen information har förlorats: Enrollment(2, WEB, G) → Student 2 = Omar → Course WEB, teacher 7 → Teacher 7 = Alex.</p>
+<p><b>Kontroll:</b> Lina byter namn → en rad i Student. Kurs UX utan studenter → en rad i Course. Amirs registrering tas bort → Student, Course och Teacher finns kvar. Alex byter namn → en rad i Teacher. Och ingen information har förlorats: Enrollment(1, WEB, G) → Student 1 = Lina → Course WEB, teacher 7 → Teacher 7 = Alex.</p>
 </div>
 <div class="trap" id="normalisering-fallor"><b>Vanliga fällor</b><ul>
 <li>Säga "2NF-problem" när nyckeln är enkel – 2NF handlar bara om sammansatta nycklar.</li>
@@ -641,7 +640,7 @@ ORDER BY price DESC;</pre><p>Notera <code>&lt; 1000</code> – BETWEEN 200 AND 1
 <h3>De tre anomalierna</h3>
 <table class="stack"><thead><tr><th>Anomali</th><th>Definition</th><th>I kursregistret</th></tr></thead><tbody>
 <tr><td><b>Update</b> (uppdatering)</td><td>Samma fakta finns på flera rader → måste ändras överallt, annars motsäger raderna varandra.</td><td>Lina byter namn → alla hennes kursrader måste ändras.</td></tr>
-<tr><td><b>Insertion</b> (införing)</td><td>Man kan inte lagra ett fakta utan ett annat, orelaterat fakta.</td><td>Kursen UX kan inte läggas in förrän en student registreras.</td></tr>
+<tr><td><b>Insertion</b> (införing)</td><td>Man kan inte lagra ett faktum utan ett annat, orelaterat faktum.</td><td>Kursen UX kan inte läggas in förrän en student registreras.</td></tr>
 <tr><td><b>Deletion</b> (borttagning)</td><td>Att ta bort en rad raderar oavsiktligt annat fakta.</td><td>Amirs enda registrering tas bort → fakta om kursen TEST och läraren Robin försvinner.</td></tr></tbody></table>
 <h3>Funktionellt beroende (FD) – verktyget</h3>
 <p><code>X → Y</code> läses "X bestämmer Y": samma X-värde ger alltid samma Y-värde. I registret: <code>student_id → student_name</code>, <code>course_id → course_name, teacher_id</code>, <code>teacher_id → teacher_name</code>, <code>(student_id, course_id) → grade</code>.</p>
@@ -751,7 +750,7 @@ DELETE FROM customers WHERE customer_id = 3;                 -- lyckas bara om i
      OM träffar inte tom:
         FÖR h i träffar: resultat.lägg_till(v + h)   # en rad PER matchning
      ANNARS OM typ = LEFT:
-        resultat.lägg_till(v + NULL-rad)            # vänster raden bevaras
+        resultat.lägg_till(v + NULL-rad)            # vänsterraden bevaras
   returnera resultat</pre>
 <ol class="why"><li>En kund med 3 orders ger <b>3 rader</b> – JOIN multiplicerar.</li><li>INNER tappar rader utan matchning; LEFT behåller dem med NULL.</li><li>Därför: <code>COUNT(o.order_id)</code> efter LEFT JOIN ger 0 för kunder utan order (avsnitt 7).</li></ol></div></div>
 <div class="blk exblk" id="join-exempel"><pre class="code" data-db="webshop" data-lang="sql">-- Kundnamn och deras orders (bara kunder med orders)
@@ -760,7 +759,7 @@ FROM customers AS c
 INNER JOIN orders AS o ON o.customer_id = c.customer_id
 ORDER BY c.customer_id, o.order_id;
 
--- ALLA kunder, även de utan orders (order_id blir NULL)
+-- Kunder UTAN orders: LEFT JOIN behåller alla kunder, IS NULL plockar ut dem utan matchning
 SELECT c.customer_id, c.first_name, o.order_id
 FROM customers AS c
 LEFT JOIN orders AS o ON o.customer_id = c.customer_id
@@ -1028,7 +1027,7 @@ def rename_from_menu(engine):
 <li>Indataformat (int("abc")) ≠ verksamhetsregel (exemplaret redan utlånat).</li></ul></div>
 <div class="exam" id="arkitektur-tenta"><b>Så kan det komma på tentan</b><p>"Placera i rätt lager: input(), session.get(Copy, id), is_valid_loan_days(days), kontroll av aktivt lån före nytt lån." (4 p)</p><details><summary>Modellsvar</summary><p>input() → UI. session.get → repository. is_valid_loan_days → domän. Kontrollen av aktivt lån samordnas i servicen (LibraryService.borrow_item) via repository.has_active_loan. 1 p per rätt placering.</p></details></div>
 <details class="more" id="arkitektur-mer"><summary>Fördjupning – läs vid behov</summary>
-<div class="layers"><div><b>Presentation / UI</b><span>main.py: meny, input(), print, felmeddelanden</span></div><div><b>Transaktion</b><span>transactions.py: <code>with Session… session.begin()</code></span></div><div><b>Service</b><span>LibraryService.borrow_item(): ordning + regler</span></div><div><b>Domän</b><span>domain.py: is_valid_loan_days(), Loan.mark_returned()</span></div><div><b>Repository</b><span>LibraryRepository: get_copy(), has_active_loan(), add()</span></div><div><b>MySQL</b><span>tabeller, FK, UNIQUE, CHECK</span></div></div>
+<div class="layers"><div><b>Presentation / UI</b><span>main.py: meny, input(), print, felmeddelanden</span></div><div><b>Transaktion</b><span>transactions.py: <code>with Session… session.begin()</code></span></div><div><b>Service</b><span>LibraryService.borrow_item(): ordning + regler</span></div><div><b>Domän</b><span>domain.py: is_valid_loan_days(), calculate_due_date(), feltyperna · Loan.mark_returned() (metod på ORM-klassen i models.py)</span></div><div><b>Repository</b><span>LibraryRepository: get_copy(), has_active_loan(), add()</span></div><div><b>MySQL</b><span>tabeller, FK, UNIQUE, CHECK</span></div></div>
 <h3>Vem gör vad? (tentatyp)</h3>
 <table class="stack"><thead><tr><th>Uppgift</th><th>Lager</th></tr></thead><tbody>
 <tr><td>Läser kund-ID från terminalen och visar resultat</td><td>Presentation/UI</td></tr>
@@ -1047,7 +1046,7 @@ def rename_from_menu(engine):
 <article class="topic" data-day="Dag 10 · 2 dec" data-min="20" data-n="11" data-tag="test" data-title="Kodkvalitet och testning med pytest" id="testning"><h2>Kodkvalitet och testning med pytest</h2>
 <div class="tldr" id="testning-karna">Ett test jämför <b>förväntat</b> (från verksamhetsregeln) med <b>faktiskt</b> svar. pytest hittar filer <code>test_*.py</code> och funktioner <code>test_*</code>; kör <code>python -m pytest</code> från projektets rot. Struktur: <b>Arrange–Act–Assert</b>. Testa <b>gränsvärden</b> på båda sidor (0 avvisas, 1 godkänns). <b>Enhetstest</b>: domänregel eller service med <b>fake</b> – snabbt, utan databas. <b>Integrationstest</b>: service + repository + riktig <b>testdatabas</b>, läs tillbaka i <b>ny session</b>. Testpyramiden: många enhetstester, färre integrationstester.</div>
 <div class="blk pseudoblk" id="testning-pseudo"><div class="pseudo"><pre>INTEGRATIONSTEST(andra lån avvisas):
-  Arrange: återställ testdatabasen (schema.sql + känt startläge)
+  Arrange: återställ testdatabasen (fixture: drop_all + create_all + känt startläge)
            spara lån 1: låntagare 1, exemplar 10, 14 dagar  (commit)
   Act:     försök låna exemplar 10 åt låntagare 2  → förvänta BusinessRuleError
   Assert:  öppna NY session
@@ -1072,9 +1071,15 @@ def test_zero_days_are_rejected():
 <details class="more" id="testning-mer"><summary>Fördjupning – läs vid behov</summary>
 <h3>Gränsvärden (lånetid 1–30 i ditt projekt)</h3>
 <div class="ruler"><span class="no">−1</span><span class="no">0</span><span class="yes">1</span><span class="yes">14</span><span class="yes">30</span><span class="no">31</span><span class="no">None</span><span class="no">1.5</span><span class="no">True</span></div>
-<p>0 och 1 visar exakt var regeln växlar; 30 och 31 den övre gränsen. Ändras <code>&gt; 0</code> till <code>&gt;= 0</code> blir <b>bara nolltestet</b> rött – −1 avvisas fortfarande. <code>True</code> räknas som heltal i Python – därför <code>type(days) is not int</code> i din kod. Typangivelser (<code>days: int</code>) stoppar inga värden.</p>
+<p>0 och 1 visar exakt var regeln växlar; 30 och 31 den övre gränsen. Ändras <code>1 &lt;= days</code> till <code>0 &lt;= days</code> blir <b>bara nolltestet</b> rött – −1 avvisas fortfarande. <code>True</code> räknas som heltal i Python – därför <code>type(days) is not int</code> i din kod. Typangivelser (<code>days: int</code>) stoppar inga värden.</p>
 <h3>Service med fake – dependency injection</h3>
-<pre class="code" data-lang="python">import pytest
+<pre class="code" data-lang="python">from datetime import date
+import pytest
+from src.domain import BusinessRuleError
+from src.services import LibraryService
+from tests.fake_repository import FakeRepository
+
+TODAY = date(2026, 12, 8)
 
 def test_second_loan_of_same_copy_is_rejected():
     repository = FakeRepository()                 # lista i minnet, samma metoder som riktiga
@@ -1118,7 +1123,7 @@ def test_second_loan_of_same_copy_is_rejected():
 KASSAN läser ALLTID gällande pris från MySQL</pre>
 <ol class="why"><li>Många träffar avlastar MySQL; få träffar ger bara extra arbete.</li><li>Gammal kopia (299 kr i cache, 249 i MySQL): invalidera, uppdatera eller låt TTL löpa ut.</li><li>Redis håller data i minnet → kostnad; persistens via RDB (ögonblicksbild) eller AOF (skrivlogg).</li></ol></div></div>
 <div class="blk exblk" id="nosql-exempel"><pre class="code" data-lang="js">db.products.insertOne({ _id: "p101", name: "Trådlös mus", price: 299,
-                        category_id: "cat-7", tags: ["trådlös"], specs: { dpi: 1600 } })
+                        category_id: "cat-7", tags: ["trådlös"], specs: { wireless: true, dpi: 1600 } })
 db.products.findOne({ _id: "p101" })                        // Read på id
 db.products.find({ "specs.wireless": true })                // sökväg in i nästlat objekt
 db.products.updateOne({ _id: "p101" }, { $set: { price: 249 } })   // Update ett fält
@@ -1144,7 +1149,7 @@ WHERE c.customer_id = 7;</pre>
   ]
 }</pre></div>
 <p><code>{ }</code> = objekt (som dict), <code>[ ]</code> = array (som lista). Hela kunden med orders läses i <b>ett</b> uppslag utan JOIN. Men: söka/uppdatera orders oberoende av kund och skydda referenser är enklare i tabeller.</p>
-<h3>MongoDB – CRUD</h3>
+
 <h3>Inbädda eller referera?</h3>
 <table class="stack"><thead><tr><th></th><th>Inbäddning (kopia i dokumentet)</th><th>Referens (id till annat dokument)</th></tr></thead><tbody>
 <tr><td>Läsning</td><td>allt i ett uppslag</td><td>extra uppslag/sammanföring</td></tr>
@@ -1167,7 +1172,7 @@ WHERE c.customer_id = 7;</pre>
   2. ladda in i BigQuery: projekt → dataset → tabell
   3. kör frågejobb (GoogleSQL):
        SELECT månad, SUM(quantity * unit_price)
-       FROM order_items JOIN orders
+       FROM order_items JOIN orders ON orders.order_id = order_items.order_id
        GROUP BY månad ORDER BY månad
   4. visa resultatet i en rapport/dashboard
 # butiken fortsätter skriva i MySQL under tiden</pre>
@@ -1205,7 +1210,7 @@ TRANSAKTION:    MED Session(engine), session.begin():
     DOMÄN:          OM inte is_valid_loan_days(days): KASTA BusinessRuleError
     REPOSITORY:     hämta låntagare och exemplar (None → NotFoundError)
     REPOSITORY:     OM has_active_loan(copy_id): KASTA BusinessRuleError
-    DOMÄN:          lån ← Loan(..., loan_date=today, due_date=calculate_due_date(today, days))
+    SERVICE:        lån ← Loan(..., loan_date=today, due_date=calculate_due_date(today, days))
     REPOSITORY:     add(lån) → session.add + flush (id skapas)
                   blocket slutar → COMMIT   |   undantag → ROLLBACK
 UI:             fånga BusinessRuleError/NotFoundError UTANFÖR blocket, skriv ut texten
@@ -1215,7 +1220,7 @@ MYSQL:          FK, UNIQUE och CHECK stoppar det koden missat</pre>
 <details class="more" id="projektet-mer"><summary>Fördjupning – läs vid behov</summary>
 <table class="stack"><thead><tr><th>Krav</th><th>Din lösning</th><th>Fil</th></tr></thead><tbody>
 <tr><td>Verksamhetsbehov</td><td>vilka exemplar är lediga, vem har lånat vad, när ska böcker tillbaka, historik per exemplar</td><td>README, rapport 1</td></tr>
-<tr><td>ER + kardinalitet</td><td>borrowers 1—0..* loans 0..*—1 copies 0..*—1 titles (1..* exemplar per titel)</td><td>docs/er-diagram.png</td></tr>
+<tr><td>ER + kardinalitet</td><td>borrowers 1—0..* loans 0..*—1 copies 0..*—1 titles (en titel kan finnas utan exemplar; rapportens ER-figur anger 1..*, välj en och var konsekvent)</td><td>docs/er-diagram.png</td></tr>
 <tr><td>Normaliseringsbeslut</td><td>titel/författare i <code>titles</code>, inte på varje exemplar → byt författarstavning på ett ställe (update anomaly), titel kan finnas utan exemplar (insertion), sista exemplaret kan tas bort utan att titeln försvinner (deletion)</td><td>rapport 3</td></tr>
 <tr><td>Constraints</td><td>PK, FK (fk_loans_borrower, fk_loans_copy, fk_copies_title), UNIQUE email/shelf_code, NOT NULL, CHECK due_date &gt; loan_date</td><td>database/schema.sql</td></tr>
 <tr><td>SQL JOIN</td><td>aktiva lån med namn, titel, hylla, sorterat på due_date</td><td>database/queries.sql</td></tr>
@@ -1642,7 +1647,7 @@ DATA.gym = {
     { member_id: 5, first_name: 'Elsa', last_name: 'Holm', email: 'elsa.holm@example.com', joined_date: '2026-09-01' },
     { member_id: 6, first_name: 'Omar', last_name: 'Said', email: 'omar.said@example.com', joined_date: '2026-11-30' }],
   trainers: [
-    { trainer_id: 1, name: 'Kim Ström' }, { trainer_id: 2, name: 'Alex Varg' }, { trainer_id: 3, name: 'Robin Dal' }],
+    { trainer_id: 1, name: 'Kim Ström' }, { trainer_id: 2, name: 'Alex Varg' }, { trainer_id: 3, name: 'Robin Dal' }, { trainer_id: 4, name: 'Sam Lind' }],
   classes: [
     { class_id: 10, name: 'Spinning', trainer_id: 1, class_date: '2026-12-01', capacity: 3 },
     { class_id: 11, name: 'Yoga', trainer_id: 2, class_date: '2026-12-01', capacity: 10 },
@@ -1700,6 +1705,14 @@ function initSQL() {
       alasql.tables[t].data = DATA[db][t].map(r => ({ ...r }));
     }
   }
+  // alasql:s MIN/MAX räknar bara tal. LEAST_/GREATEST_ fungerar som i MySQL även för datum och text.
+  const pick = better => (v, acc, stage) => {
+    if (stage === 1) return v == null ? undefined : v;
+    if (stage === 2) return v == null || (acc !== undefined && !better(v, acc)) ? acc : v;
+    return acc === undefined ? null : acc;
+  };
+  alasql.aggr.LEAST_ = pick((a, b) => a < b);
+  alasql.aggr.GREATEST_ = pick((a, b) => a > b);
   sqlReady = true; return true;
 }
 const RESERVED = ['total', 'count', 'sum', 'avg', 'min', 'max', 'value', 'values', 'key', 'top', 'index', 'level', 'user', 'number', 'date', 'time', 'first', 'last', 'all', 'year', 'month', 'day', 'title', 'status', 'name', 'type', 'description'];
@@ -1725,6 +1738,10 @@ function quoteAliases(s) {
   return s.split(/('(?:[^']|'')*')/).map((part, k) => k % 2 ? part :
     part.replace(/(^|[^.\w`])([A-Za-z_]\w*)(?![\w(`.])/g, (m, pre, w) => aliases.has(w) ? pre + '`' + w + '`' : m)).join('');
 }
+// MIN( → LEAST_( och MAX( → GREATEST_( utanför strängar; kolumnnamnen byts tillbaka efteråt
+const swapMinMax = s => s.split(/('(?:[^']|'')*')/).map((part, k) => k % 2 ? part :
+  part.replace(/\bMIN\s*\(/gi, 'LEAST_(').replace(/\bMAX\s*\(/gi, 'GREATEST_(')).join('');
+const unswapKey = k => k.replace(/LEAST_\(/g, 'MIN(').replace(/GREATEST_\(/g, 'MAX(');
 function runSQL(db, sql) {
   if (!initSQL()) throw new Error('SQL-motorn kunde inte laddas.');
   const stmts = prepSQL(sql);
@@ -1733,9 +1750,11 @@ function runSQL(db, sql) {
   alasql('USE ' + db);
   for (const st of stmts) {
     if (!/^(SELECT|WITH)\b/i.test(st)) throw new Error('Labbet kör bara SELECT-frågor (data ska vara oförändrad för alla övningar). Sats: ' + st.slice(0, 40) + '…');
-    try { res = alasql(quoteAliases(st)); }
+    try { res = alasql(swapMinMax(quoteAliases(st))); }
     catch (e) { throw new Error(translateErr(String(e.message || e), st)); }
   }
+  if (Array.isArray(res)) res = res.map(r => r && typeof r === 'object' ?
+    Object.fromEntries(Object.entries(r).map(([k, v]) => [unswapKey(k), v])) : r);
   return res;
 }
 function translateErr(m, st) {
@@ -1967,8 +1986,8 @@ const GLOSS = [
   ['Tabell / rad / kolumn / cell', 'table / row / column / cell', 'Hela samlingen / en post / en egenskap / ett värde.'], ['Entitet(styp)', 'entity (type)', 'Sak verksamheten måste minnas, blir oftast en tabell.'], ['Förekomst', 'instance / occurrence', 'En konkret entitet, t.ex. produkt 101.'], ['Attribut', 'attribute', 'Egenskap hos en entitet.'],
   ['Primärnyckel', 'primary key (PK)', 'Identifierar en rad unikt, aldrig NULL.'], ['Främmande nyckel', 'foreign key (FK)', 'Kolumn som refererar till en PK i annan tabell.'], ['Sammansatt nyckel', 'composite key', 'PK av flera kolumner, t.ex. (order_id, product_id).'], ['Kandidatnyckel', 'candidate key', 'Kolumn(er) som också vore unik(a), t.ex. email.'],
   ['Kardinalitet', 'cardinality', 'Hur många förekomster som kan kopplas: 1:1, 1:N, N:M.'], ['Kopplingstabell', 'junction / associative entity', 'Tabell som löser N:M med två FK.'], ['Samband', 'relationship', 'Hur entiteter hör ihop.'],
-  ['Funktionellt beroende', 'functional dependency', 'X → Y: samma X ger alltid samma Y.'], ['Transitivt beroende', 'transitive dependency', 'Nyckel → icke-nyckel → icke-nyckel; bryts i 3NF.'], ['Delberoende', 'partial dependency', 'Beroende av en del av sammansatt nyckel; bryts i 2NF.'], ['Atomärt värde', 'atomic value', 'Ett enda, odelbart värde per cell (1NF).'],
-  ['Uppdateringsanomali', 'update anomaly', 'Samma fakta på flera rader måste ändras överallt.'], ['Införingsanomali', 'insertion anomaly', 'Kan inte lagra ett fakta utan ett annat.'], ['Borttagningsanomali', 'deletion anomaly', 'Borttagning raderar oavsiktligt annat fakta.'],
+  ['Funktionellt beroende', 'functional dependency', 'X → Y: samma X ger alltid samma Y.'], ['Transitivt beroende', 'transitive dependency', 'Nyckel → icke-nyckel → icke-nyckel; tillåts inte i 3NF.'], ['Delberoende', 'partial dependency', 'Beroende av en del av en sammansatt nyckel; tillåts inte i 2NF.'], ['Atomärt värde', 'atomic value', 'Ett enda, odelbart värde per cell (1NF).'],
+  ['Uppdateringsanomali', 'update anomaly', 'Samma fakta på flera rader måste ändras överallt.'], ['Införingsanomali', 'insertion anomaly', 'Kan inte lagra ett faktum utan ett annat.'], ['Borttagningsanomali', 'deletion anomaly', 'Borttagning raderar oavsiktligt annat fakta.'],
   ['Villkor / begränsning', 'constraint', 'Regel databasen kontrollerar: PK, FK, NOT NULL, UNIQUE, CHECK.'], ['Aggregatfunktion', 'aggregate function', 'COUNT, SUM, AVG, MIN, MAX.'], ['Gruppering', 'GROUP BY', 'En resultatrad per grupp.'], ['Alias', 'alias (AS)', 'Namn på resultatkolumn eller tabell.'],
   ['Inre koppling', 'INNER JOIN', 'Bara rader med matchning i båda tabellerna.'], ['Vänsterkoppling', 'LEFT JOIN', 'Alla rader från vänster tabell, NULL om matchning saknas.'],
   ['Transaktion', 'transaction', 'Ändringar som bekräftas eller ångras tillsammans.'], ['Bekräfta / ångra', 'commit / rollback', 'Spara transaktionen / ångra obekräftade ändringar.'], ['Markör', 'cursor', 'Skickar SQL och hämtar resultat över anslutningen.'], ['Parametriserad fråga', 'parameterized query', 'Värden skickas separat (%s) – skyddar mot SQL-injektion.'],
@@ -2077,7 +2096,7 @@ const SqlTasks = {
       () => { const n = pick([3, 5]); return { topic: 'ORDER BY + LIMIT', text: `Visa name och price för de <b>${n}</b> dyraste produkterna, dyrast först.`, sql: `SELECT name, price FROM products ORDER BY price DESC LIMIT ${n}`, ordered: true, hint: 'ORDER BY price DESC LIMIT …' }; }
     ],
     bibliotek: [
-      () => { const b = pick(DATA.bibliotek.borrowers.slice(0, 3)); return { topic: 'JOIN + IS NULL', text: `Visa titlarna som <b>${esc(b.first_name)} ${esc(b.last_name)}</b> har lånade just nu (aktiva lån).`, sql: `SELECT t.title FROM loans AS l JOIN copies AS c ON c.copy_id = l.copy_id JOIN titles AS t ON t.title_id = c.title_id WHERE l.borrower_id = ${b.borrower_id} AND l.returned_date IS NULL`, hint: 'loans → copies → titles, returned_date IS NULL.' }; },
+      () => { const b = pick(DATA.bibliotek.borrowers.slice(0, 3)); return { topic: 'JOIN + IS NULL', text: `Visa titlarna som <b>${esc(b.first_name)} ${esc(b.last_name)}</b> har lånat just nu (aktiva lån).`, sql: `SELECT t.title FROM loans AS l JOIN copies AS c ON c.copy_id = l.copy_id JOIN titles AS t ON t.title_id = c.title_id WHERE l.borrower_id = ${b.borrower_id} AND l.returned_date IS NULL`, hint: 'loans → copies → titles, returned_date IS NULL.' }; },
       () => ({ topic: 'LEFT JOIN + GROUP BY', text: 'Visa varje låntagares förnamn och totalt antal lån någonsin. Låntagare utan lån ska få 0.', sql: 'SELECT b.first_name, COUNT(l.loan_id) AS n FROM borrowers AS b LEFT JOIN loans AS l ON l.borrower_id = b.borrower_id GROUP BY b.borrower_id, b.first_name', hint: 'COUNT(l.loan_id) efter LEFT JOIN.' }),
       () => { const a = pick(['J.R.R. Tolkien', 'Dan Brown', 'Daniel Defoe']); return { topic: 'WHERE', text: `Visa title och published_year för titlar av <b>${a}</b>.`, sql: `SELECT title, published_year FROM titles WHERE author = '${a}'`, hint: 'WHERE author = …' }; },
       () => ({ topic: 'GROUP BY', text: 'Visa varje titel och hur många exemplar den har.', sql: 'SELECT t.title, COUNT(c.copy_id) AS n FROM titles AS t LEFT JOIN copies AS c ON c.title_id = t.title_id GROUP BY t.title_id, t.title', hint: 'titles LEFT JOIN copies, GROUP BY titel.' }),
@@ -2139,17 +2158,17 @@ const BANK = [
   { t: 'where', type: 'multi', q: 'Vilka uttryck är sanna om NULL?', o: ['NULL betyder saknat värde', 'NULL är inte samma sak som 0', "NULL är samma sak som ''", 'IS NOT NULL väljer rader med värde'], a: [0, 1, 3], e: "Tom text '' är ett värde, inte NULL." },
   // ---------- norm
   { t: 'norm', q: 'Lina byter namn och alla hennes kursrader måste ändras. Vilken anomali?', o: ['Update anomaly', 'Insertion anomaly', 'Deletion anomaly', 'Ingen anomali'], e: 'Samma fakta på flera rader → uppdateringsanomali.' },
-  { t: 'norm', q: 'Kursen UX kan inte läggas in förrän en student registreras. Vilken anomali?', o: ['Insertion anomaly', 'Update anomaly', 'Deletion anomaly', 'Transitivt beroende'], e: 'Ett fakta kan inte lagras utan ett annat → införingsanomali.' },
+  { t: 'norm', q: 'Kursen UX kan inte läggas in förrän en student registreras. Vilken anomali?', o: ['Insertion anomaly', 'Update anomaly', 'Deletion anomaly', 'Transitivt beroende'], e: 'Ett faktum kan inte lagras utan ett annat → införingsanomali.' },
   { t: 'norm', q: 'Amirs enda registrering tas bort och fakta om kursen TEST försvinner. Vilken anomali?', o: ['Deletion anomaly', 'Update anomaly', 'Insertion anomaly', 'Brott mot 1NF'], e: 'Borttagning raderar oavsiktligt annat fakta.' },
   { t: 'norm', q: 'En cell innehåller "070-1111111, 073-2222222". Vilken normalform bryts?', o: ['1NF', '2NF', '3NF', 'Ingen'], e: '1NF kräver ett atomärt värde per cell.' },
   { t: 'norm', q: 'Nyckel (student_id, course_id). student_name beror bara på student_id. Vilken normalform bryts?', o: ['2NF', '1NF', '3NF', 'Ingen'], e: 'Delberoende på en del av en sammansatt nyckel bryter 2NF.' },
   { t: 'norm', q: 'course_id → teacher_id → teacher_name i tabellen Course. Vilken normalform bryts?', o: ['3NF', '2NF', '1NF', 'Ingen'], e: 'Transitivt beroende via ett icke-nyckelattribut bryter 3NF.' },
-  { t: 'norm', type: 'tf', q: 'En tabell med enkel (en-kolumns) primärnyckel som uppfyller 1NF uppfyller automatiskt 2NF.', a: true, e: 'Delberoenden kan bara finnas när nyckeln är sammansatt.' },
+  { t: 'norm', type: 'tf', q: 'En tabell i 1NF vars enda kandidatnyckel är en enda kolumn uppfyller automatiskt 2NF.', a: true, e: 'Delberoenden kan bara finnas mot en sammansatt nyckel. Men ett påklistrat id tar inte bort gamla beroenden: om (order_id, product_id) fortfarande är unikt kan product_name ändå bero på en del av den nyckeln.' },
   { t: 'norm', q: 'Var hamnar betyget (grade) efter normaliseringen av kursregistret?', o: ['I Enrollment (student_id, course_id)', 'I Student', 'I Course', 'I Teacher'], e: 'Betyget beror på hela nyckeln: vilken student i vilken kurs.' },
   { t: 'norm', q: 'Varför lämnas teacher_id kvar i Course när lärarnamnet flyttas till Teacher?', o: ['Som FK så att kopplingen kurs–lärare bevaras', 'Det är ett misstag', 'För att uppfylla 1NF', 'För att Teacher saknar PK'], e: 'Uppdelningen får inte tappa information.' },
   { t: 'norm', type: 'order', q: 'Ordna normaliseringsstegen.', o: ['Bestäm nyckeln och lista beroenden', '1NF: gör värdena atomära', '2NF: bryt delberoenden', '3NF: bryt transitiva beroenden', 'Kontrollera att raderna kan återskapas'], e: '2NF förutsätter 1NF och 3NF förutsätter 2NF.' },
   { t: 'norm', q: 'Projektbemanning: Lina har timpris 600 i P1 och 650 i P2. Var hör hourly_rate hemma?', o: ['I Assignment (person_id, project_id)', 'I Person', 'I Project', 'I Manager'], e: 'Timpriset beror på kombinationen person + projekt.' },
-  { t: 'norm', type: 'multi', q: 'Vad uppnår normalisering?', o: ['Mindre onödig upprepning', 'Varje fakta ändras på ett ställe', 'Färre tabeller', 'Att fakta inte försvinner vid borttagning'], a: [0, 1, 3], e: 'Normalisering ger oftast fler tabeller, inte färre.' },
+  { t: 'norm', type: 'multi', q: 'Vad uppnår normalisering?', o: ['Mindre onödig upprepning', 'Varje faktum ändras på ett ställe', 'Färre tabeller', 'Att fakta inte försvinner vid borttagning'], a: [0, 1, 3], e: 'Normalisering ger oftast fler tabeller, inte färre.' },
   // ---------- impl
   { t: 'impl', q: 'Vilken datatyp passar ett pris med två decimaler?', o: ['DECIMAL(10,2)', 'INT', 'VARCHAR(10)', 'FLOAT'], e: 'DECIMAL är exakt. FLOAT kan avrunda.' },
   { t: 'impl', q: 'Vad betyder DECIMAL(10,2)?', o: ['10 siffror totalt, varav 2 decimaler', '10 decimaler och 2 heltalssiffror', 'Max värde 10,2', '12 siffror totalt'], e: 'Till exempel 99999999.99.' },
@@ -2157,7 +2176,7 @@ const BANK = [
   { t: 'impl', q: 'Vilket fel ger INSERT av ett lån med borrower_id 999 som inte finns?', o: ['1452 – FK, föräldern saknas', '1451 – FK, barnet finns', '1062 – dubblett', '1048 – NULL'], e: '1452: cannot add or update a child row.' },
   { t: 'impl', q: 'Vilket fel ger DELETE av exemplar 10 som har lånehistorik?', o: ['1451 – FK, rader pekar på det', '1452 – FK, föräldern saknas', '3819 – CHECK', 'Inget fel'], e: '1451: cannot delete or update a parent row.' },
   { t: 'impl', q: 'Vilket fel ger due_date före loan_date i ditt schema?', o: ['3819 – CHECK', '1062 – UNIQUE', '1048 – NOT NULL', '1452 – FK'], e: 'CHECK (due_date > loan_date) stoppar det.' },
-  { t: 'impl', type: 'order', q: 'I vilken ordning kan webshoppens tabeller skapas?', o: ['customers', 'categories', 'products', 'orders', 'order_items'], e: 'En tabell måste finnas före tabeller som refererar den. customers och categories kan byta plats.', loose: [[0, 1]] },
+  { t: 'impl', type: 'order', q: 'I vilken ordning kan webshoppens tabeller skapas?', o: ['customers', 'categories', 'products', 'orders', 'order_items'], e: 'En tabell måste finnas före tabeller som refererar den. customers och categories kan byta plats, och products och orders kan byta plats.', loose: [[0, 1], [2, 3]] },
   { t: 'impl', q: 'Vad händer med UPDATE products SET price = 0; (utan WHERE)?', o: ['Alla produkters pris blir 0', 'Ingenting – WHERE krävs', 'Bara första raden ändras', 'Syntaxfel'], e: 'Glöm aldrig WHERE vid UPDATE och DELETE.' },
   { t: 'impl', q: 'Vilken constraint stoppar price = -5 när kolumnen är DECIMAL NOT NULL?', o: ['CHECK (price >= 0)', 'NOT NULL', 'UNIQUE', 'Ingen behövs – DECIMAL stoppar negativa tal'], e: 'Datatyp och NOT NULL stoppar inte orimliga värden.' },
   { t: 'impl', q: 'Vad gör AUTO_INCREMENT?', o: ['Databasen genererar nästa id-värde', 'Kopierar FK-värdet från föräldern', 'Ökar lagersaldot', 'Gör kolumnen unik'], e: 'AUTO_INCREMENT väljer eget id. FK-värdet hämtas från den refererade raden.' },
@@ -2216,11 +2235,11 @@ const BANK = [
   { t: 'ark', q: 'Vad betyder dependency injection i LibraryService(repository)?', o: ['Servicen får sitt repository som argument i stället för att skapa det själv', 'Servicen ärver från repositoryt', 'Repositoryt importerar servicen', 'SQL injiceras i servicen'], e: 'Testet kan då skicka in en FakeRepository.' },
   { t: 'ark', q: 'Vad betyder separation of concerns?', o: ['Varje del har ett tydligt ansvar', 'Alla delar ligger i samma fil', 'Databasen och koden är på olika servrar', 'Varje klass har en metod'], e: 'Utskrift, beslut och lagring hålls isär.' },
   { t: 'ark', type: 'tf', q: 'Repositoryt i ditt projekt gör commit efter varje add().', a: false, e: 'Repositoryt gör aldrig commit. Transaktionen avgörs i transactions.py.' },
-  { t: 'ark', q: 'Är int("abc") som misslyckas ett brott mot en verksamhetsregel?', o: ['Nej, det är en kontroll av indataformat', 'Ja', 'Bara i servicen', 'Bara om databasen har CHECK'], e: 'Verksamhetsregler handlar om domänen, t.ex. ett aktivt lån per exemplar.' },
+  { t: 'ark', q: 'int("abc") misslyckas. Är det ett brott mot en verksamhetsregel?', o: ['Nej, det är en kontroll av indataformat', 'Ja', 'Bara i servicen', 'Bara om databasen har CHECK'], e: 'Verksamhetsregler handlar om domänen, t.ex. ett aktivt lån per exemplar.' },
   { t: 'ark', type: 'order', q: 'Ordna lagren uppifrån (användaren) och ned (lagringen).', o: ['Presentation/UI', 'Service', 'Repository', 'MySQL'], e: 'Domänen används av servicen.' },
   { t: 'ark', q: 'Varför ska UI fånga BusinessRuleError utanför session.begin()-blocket?', o: ['Så att undantaget lämnar blocket och transaktionen rullas tillbaka', 'För att undantag inte får fångas', 'För snabbare kod', 'För att få commit'], e: 'Fångas det inne i blocket slutar blocket normalt → commit.' },
   // ---------- test
-  { t: 'test', q: 'Vilka namn hittar pytest som standard?', o: ['Filer test_*.py och funktioner test_*', 'Alla .py-filer', 'Klasser som slutar på Test', 'Funktioner som heter main'], e: 'Kör python -m pytest från projektets rot.' },
+  { t: 'test', q: 'Vilka namn hittar pytest som standard?', o: ['Filer test_*.py och funktioner test_*', 'Alla .py-filer', 'Klasser som slutar på Test', 'Funktioner som heter main'], e: 'Standard: filer test_*.py eller *_test.py, och funktioner vars namn börjar med test. Kör python -m pytest från projektets rot.' },
   { t: 'test', type: 'order', q: 'Ordna stegen i ett test.', o: ['Arrange', 'Act', 'Assert'], e: 'Förbered, utför, kontrollera.' },
   { t: 'test', q: 'Regeln days > 0 ändras till days >= 0. Vilket test blir rött?', o: ['Testet för 0 dagar', 'Testet för -1 dagar', 'Testet för 1 dag', 'Testet för 14 dagar'], e: '-1 avvisas fortfarande. Bara gränsfallet 0 ändrar utfall.' },
   { t: 'test', q: 'Vad visar ett servicetest med FakeRepository?', o: ['Servicens beslut, utan databas', 'Att MySQL sparat raden', 'Att DBeaver fungerar', 'Att schema.sql är korrekt'], e: 'Ett servicetest med fake är ett enhetstest.' },
@@ -2228,7 +2247,7 @@ const BANK = [
   { t: 'test', q: 'Varför ska assert om listan stå efter with pytest.raises-blocket?', o: ['Rader efter anropet som kastar inne i blocket körs aldrig', 'pytest kräver det', 'Annars kastas inget undantag', 'Det spelar ingen roll'], e: 'Kontrollera data efter blocket.' },
   { t: 'test', q: 'Hur ser testpyramiden ut?', o: ['Många enhetstester, färre integrationstester', 'Många integrationstester, få enhetstester', 'Lika många av varje', 'Bara integrationstester'], e: 'Enhetstester är snabba och billiga att upprepa.' },
   { t: 'test', q: 'Ett test innehåller bara pass. Vad blir resultatet?', o: ['Grönt – men det kontrollerar ingenting', 'Rött', 'Hoppas över', 'Syntaxfel'], e: 'Ett test utan assert bevisar inget.' },
-  { t: 'test', type: 'multi', q: 'Vilka värden är bra testfall för regeln "lånetid 1–30 dagar"?', o: ['0', '1', '30', '31', '15000'], a: [0, 1, 2, 3], e: 'Gränsvärden på båda sidor. Ett vanligt fall som 14 är också bra.' },
+  { t: 'test', type: 'multi', q: 'Vilka värden är gränsvärden (precis vid eller precis utanför gränsen) för regeln "lånetid 1–30 dagar"?', o: ['0', '1', '30', '31', '15000'], a: [0, 1, 2, 3], e: 'Gränsvärden på båda sidor. Ett vanligt fall som 14 är också bra.' },
   { t: 'test', q: 'Varför ska varje test ha en egen ny fake eller ett känt startläge?', o: ['Så att testerna är oberoende och kan köras i valfri ordning', 'För att spara minne', 'pytest kräver det', 'För att få fler gröna tester'], e: 'Beroende tester ger slumpmässiga fel.' },
   { t: 'test', q: 'Varför avvisar is_valid_loan_days True i ditt projekt?', o: ['True räknas som heltal (1) i Python', 'True är en sträng', 'True är None', 'Det gör den inte'], e: 'Därför kontrolleras type(days) is not int.' },
   { t: 'test', type: 'tf', q: 'Typangivelsen days: int stoppar att någon skickar in 1.5.', a: false, e: 'Typangivelser kontrolleras inte vid körning. Regeln måste validera.' },
@@ -2276,7 +2295,7 @@ const GENS = [
   { t: 'group', f() { const n = pick([2, 3, 4, 5, 6]); const r = runSQL('webshop', `SELECT customer_id FROM orders GROUP BY customer_id HAVING COUNT(*) >= ${n}`).length; return { type: 'num', q: `webshop_utokad: hur många rader ger frågan?`, code: `SELECT customer_id, COUNT(*) AS n\nFROM orders\nGROUP BY customer_id\nHAVING COUNT(*) >= ${n};`, a: r, e: `HAVING behåller kundgrupper med minst ${n} orders: ${r} st av 33.` }; } },
   { t: 'where', f() { const x = pick([100, 200, 300, 400, 500, 800, 1000, 1500]); const op = pick(['<', '<=', '>', '>=']); const r = runSQL('webshop', `SELECT * FROM products WHERE price ${op} ${x}`).length; return { type: 'num', q: 'webshop_utokad (30 produkter): hur många rader ger frågan?', code: `SELECT name, price\nFROM products\nWHERE price ${op} ${x};`, a: r, e: `${r} produkter uppfyller price ${op} ${x}.` }; } },
   { t: 'group', f() { const s = pick(['pending', 'paid', 'shipped', 'cancelled']); const r = runSQL('webshop', `SELECT COUNT(*) AS n FROM orders WHERE status = '${s}'`)[0].n; return { type: 'num', q: 'Vilket värde ger frågan?', code: `SELECT COUNT(*) AS n\nFROM orders\nWHERE status = '${s}';`, a: r, e: `${r} av 112 orders har status ${s}.` }; } },
-  { t: 'join', f() { const id = pick(DATA.webshop.customers).customer_id; const r = runSQL('webshop', `SELECT * FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id WHERE c.customer_id = ${id}`).length; const k = runSQL('webshop', `SELECT COUNT(o.order_id) AS n FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id WHERE c.customer_id = ${id}`)[0].n; return { type: 'mc', q: `Kund ${id}: hur många rader ger LEFT JOIN, och vad blir COUNT(o.order_id)?`, code: `SELECT c.customer_id, o.order_id\nFROM customers AS c\nLEFT JOIN orders AS o ON o.customer_id = c.customer_id\nWHERE c.customer_id = ${id};`, o: [`${R(r)}, COUNT = ${k}`, `${R(r)}, COUNT = ${k + 1}`, `${R(Math.max(0, r - 1))}, COUNT = ${k}`, `${R(r + 1)}, COUNT = ${k === 0 ? 2 : k - 1}`], e: k === 0 ? 'Kunden saknar orders: LEFT JOIN ger 1 rad med NULL och COUNT(o.order_id) = 0 (COUNT(*) hade gett 1).' : `En rad per order: ${r}. COUNT(o.order_id) = ${k}.` }; } },
+  { t: 'join', f() { const id = pick(DATA.webshop.customers).customer_id; const r = runSQL('webshop', `SELECT * FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id WHERE c.customer_id = ${id}`).length; const k = runSQL('webshop', `SELECT COUNT(o.order_id) AS n FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id WHERE c.customer_id = ${id}`)[0].n; return { type: 'mc', q: `Kund ${id}: hur många rader ger frågan, och vad blir COUNT(o.order_id) om du räknar samma JOIN per kund?`, code: `SELECT c.customer_id, o.order_id\nFROM customers AS c\nLEFT JOIN orders AS o ON o.customer_id = c.customer_id\nWHERE c.customer_id = ${id};`, o: [`${R(r)}, COUNT = ${k}`, `${R(r)}, COUNT = ${k + 1}`, `${R(Math.max(0, r - 1))}, COUNT = ${k}`, `${R(r + 1)}, COUNT = ${k === 0 ? 2 : k - 1}`], e: k === 0 ? 'Kunden saknar orders: LEFT JOIN ger 1 rad med NULL och COUNT(o.order_id) = 0 (COUNT(*) hade gett 1).' : `En rad per order: ${r}. COUNT(o.order_id) = ${k}.` }; } },
   { t: 'group', f() { const c = pick(DATA.webshop.categories); const r = runSQL('webshop', `SELECT COUNT(p.product_id) AS n FROM categories c LEFT JOIN products p ON p.category_id = c.category_id WHERE c.category_id = ${c.category_id}`)[0].n; return { type: 'num', q: `Hur många produkter finns i kategorin ${c.name}?`, code: `SELECT c.name, COUNT(p.product_id) AS n\nFROM categories AS c\nLEFT JOIN products AS p ON p.category_id = c.category_id\nWHERE c.category_id = ${c.category_id}\nGROUP BY c.category_id, c.name;`, a: r, e: `${r}. Smart Home har 0 – syns bara tack vare LEFT JOIN.` }; } },
   { t: 'group', f() { const o = pick(DATA.webshop.orders).order_id; const r = runSQL('webshop', `SELECT SUM(quantity * unit_price) AS v FROM order_items WHERE order_id = ${o}`)[0].v; const rows = runSQL('webshop', `SELECT quantity, unit_price FROM order_items WHERE order_id = ${o}`); return { type: 'num', q: `Beräkna ordervärdet för order ${o} (två decimaler).`, code: `SELECT SUM(quantity * unit_price) AS order_total\nFROM order_items\nWHERE order_id = ${o};`, a: Math.round(r * 100) / 100, tol: 0.01, e: rows.map(x => `${x.quantity} × ${x.unit_price}`).join(' + ') + ` = ${(Math.round(r * 100) / 100).toFixed(2)}` }; } },
   { t: 'proj', f() { const d = pick(['2026-11-20', '2026-12-01', '2026-12-10', '2026-12-16', '2026-12-18', '2026-12-20']); const r = runSQL('bibliotek', `SELECT * FROM loans WHERE returned_date IS NULL AND due_date < '${d}'`).length; return { type: 'num', q: `Biblioteket: hur många lån är försenade per ${d}?`, code: `SELECT loan_id, due_date\nFROM loans\nWHERE returned_date IS NULL\n  AND due_date < '${d}';`, a: r, e: `Aktiva lån har due_date 2026-11-24, 12-15, 12-17, 12-19. Före ${d}: ${r}.` }; } },
@@ -2321,16 +2340,16 @@ const GENS = [
     } },
   { t: 'ark', f() {
       const c = pick([['print("Lånet registrerades")', 'Presentation/UI'], ['input("Exemplar-ID: ")', 'Presentation/UI'], ['session.get(Copy, copy_id)', 'Repository'], ['select(Loan).where(Loan.returned_date.is_(None))', 'Repository'], ['if self.repository.has_active_loan(copy_id): raise …', 'Service'], ['return MIN_LOAN_DAYS <= days <= MAX_LOAN_DAYS', 'Domän'], ['Loan.mark_returned(): kontrollera att lånet är aktivt', 'Domän'], ['with Session(engine) as session, session.begin():', 'Transaktion (transactions.py)'], ['CONSTRAINT uq_borrowers_email UNIQUE (email)', 'MySQL']]);
-      return { type: 'mc', q: 'Vilket lager/ansvar hör koden till i ditt projekt?', code: c[0], lang: 'python', o: [c[1], ...['Presentation/UI', 'Service', 'Repository', 'Domän', 'MySQL', 'Transaktion (transactions.py)'].filter(x => x !== c[1]).slice(0, 3)], e: 'UI = in/ut, Service = samordning, Domän = regel, Repository = data, MySQL = constraints.' };
+      return { type: 'mc', q: 'Vilket lager/ansvar hör koden till i ditt projekt?', code: c[0], lang: 'python', o: [c[1], ...['Presentation/UI', 'Service', 'Repository', 'Domän', 'MySQL', 'Transaktion (transactions.py)'].filter(x => x !== c[1]).slice(0, 3)], e: 'UI = in/ut, Service = samordning, Domän = regel, Repository = data, Transaktion = commit eller rollback per användarfall (transactions.py), MySQL = constraints.' };
     } },
   { t: 'test', f() {
       const lo = pick([1, 2, 5]), hi = pick([10, 14, 30, 60]);
       const v = pick([lo - 1, lo, hi, hi + 1, Math.floor((lo + hi) / 2)]);
-      const ok = v >= lo && v <= hi;
-      return { type: 'tf', q: `Regeln: ${lo} ≤ dagar ≤ ${hi}. Testet säger assert is_valid(${v}) is ${ok ? 'True' : 'False'}. Passerar testet om regeln är rätt implementerad?`, a: true, e: `${v} ligger ${ok ? 'inom' : 'utanför'} [${lo}, ${hi}], så förväntan stämmer. Gränsvärdena är ${lo - 1}/${lo} och ${hi}/${hi + 1}.` };
+      const ok = v >= lo && v <= hi; const claim = Math.random() < 0.5 ? ok : !ok;
+      return { type: 'tf', q: `Regeln: ${lo} ≤ dagar ≤ ${hi}. Testet säger assert is_valid(${v}) is ${claim ? 'True' : 'False'}. Passerar testet om regeln är rätt implementerad?`, a: claim === ok, e: `${v} ligger ${ok ? 'inom' : 'utanför'} [${lo}, ${hi}], så is_valid(${v}) ger ${ok ? 'True' : 'False'} och testet ${claim === ok ? 'passerar' : 'blir rött'}. Gränsvärdena är ${lo - 1}/${lo} och ${hi}/${hi + 1}.` };
     } },
   { t: 'modell', f() {
-      const c = pick([['En person har ett pass, ett pass tillhör en person', '1:1'], ['En kategori har många produkter, en produkt har en kategori', '1:N'], ['En student läser många kurser, en kurs har många studenter', 'N:M'], ['En titel har många exemplar, ett exemplar är en titel', '1:N'], ['En låntagare lånar många exemplar över tid, ett exemplar lånas av många', 'N:M'], ['En tränare leder många pass, ett pass har en tränare', '1:N'], ['En författare skriver många böcker, en bok kan ha flera författare', 'N:M'], ['En order har många orderrader, en orderrad tillhör en order', '1:N']]);
+      const c = pick([['En person har ett pass (id-handling), ett pass tillhör en person', '1:1'], ['En kategori har många produkter, en produkt har en kategori', '1:N'], ['En student läser många kurser, en kurs har många studenter', 'N:M'], ['En titel har många exemplar, ett exemplar hör till en titel', '1:N'], ['En låntagare lånar många exemplar över tid, ett exemplar lånas av många', 'N:M'], ['En tränare leder många pass, ett pass har en tränare', '1:N'], ['En författare skriver många böcker, en bok kan ha flera författare', 'N:M'], ['En order har många orderrader, en orderrad tillhör en order', '1:N']]);
       return { type: 'mc', q: `Vilken kardinalitet? "${c[0]}."`, o: [c[1], ...['1:1', '1:N', 'N:M'].filter(x => x !== c[1])], e: c[1] === 'N:M' ? 'N:M kräver en kopplingstabell.' : c[1] === '1:N' ? 'FK på N-sidan.' : 'FK med UNIQUE på ena sidan.' };
     } }
 ];
@@ -2820,7 +2839,7 @@ ORDER BY month;`, 'sql', 'bibliotek'), [['Gruppering per månad', 1], ['COUNT oc
         P_MC('Vad ger member.bookings?', ['En lista med Booking-objekt', 'Ett id', 'En SQL-sträng', 'None alltid'], 1, 'relationship på 1-sidan.'),
         P_MC('session.scalars(select(Member)).all() ger …', ['En lista med Member-objekt', 'En lista med namn', 'Ett antal', 'En tabell i DBeaver'], 1, 'scalars.'),
         P_MC('with Session(engine) as session: (utan commit) – ändringar …', ['Sparas inte', 'Sparas', 'Sparas till hälften', 'Ger fel'], 1, 'Stängning sparar inte.'),
-        P_MC('Undantag inne i try/except INNE i session.begin()-blocket, som fångas där. Vad händer?', ['Commit – blocket slutar normalt', 'Rollback', 'Fel', 'Ingenting sparas'], 1, 'Vanlig fälla.')] },
+        P_MC('Inne i ett with session.begin():-block kastas ett ValueError i Python. Det fångas av try/except inne i blocket. Vad händer när blocket slutar?', ['Commit – blocket slutar normalt', 'Rollback', 'Ett nytt fel kastas', 'Ingenting sparas'], 1, 'begin() ser inget undantag, så det blir commit. Vanlig fälla: att fånga felet tar bort skyddet.')] },
       { t: 'Arkitektur', topic: 'arkitektur', parts: [
         P_MC('print("Bokningen är klar") hör till …', ['UI', 'Service', 'Repository', 'Domän'], 1, 'Utdata.'),
         P_MC('Regeln "passet får inte överbokas" hör till …', ['Service/domän', 'UI', 'Repository', 'BigQuery'], 1, 'Verksamhetsregel.'),
@@ -2842,12 +2861,12 @@ ORDER BY month;`, 'sql', 'bibliotek'), [['Gruppering per månad', 1], ['COUNT oc
       { t: 'NoSQL', topic: 'nosql', parts: [
         P_MC('Inloggningssessioner för gymmets app – var?', ['Redis med TTL', 'MySQL-tabell utan index', 'BigQuery', 'Neo4j'], 1, 'Sessioner + TTL.'),
         P_MC('Passchemat visas på startsidan tusentals gånger. Vad passar?', ['Cache-aside med Redis', 'En ny tabell per besök', 'Ingen databas', 'BigQuery per visning'], 1, 'Cache.'),
-        P_MC('Ett pass som dokument med inbäddade bokningar – risk?', ['Dokumentet växer och samtidiga bokningar är svåra att hålla konsistenta', 'Ingen', 'JOIN krävs', 'MongoDB saknar arrayer'], 1, 'Konsistens.'),
+        P_MC('Ett pass som dokument med inbäddade bokningar – risk?', ['Dokumentet växer med varje bokning, och en medlems bokningar sprids över många dokument', 'Ingen', 'JOIN krävs', 'MongoDB saknar arrayer'], 1, 'Bädda in det som läses ihop och är begränsat. Bokningar växer och behöver ofta läsas per medlem – då passar en referens bättre.'),
         P_MC('Cachen säger 2 lediga platser, MySQL säger 0. Vad gäller?', ['MySQL – primärdatabasen', 'Redis', 'Medelvärdet', 'Senast lästa'], 1, 'Cachen är en kopia.'),
         P_MC('Vad är en collection i MongoDB?', ['En samling dokument', 'En rad', 'En nyckel', 'Ett index'], 1, 'Motsvarar tabell.')] },
       { t: 'BigQuery och OLAP', topic: 'bigquery', parts: [
         P_MC('Vilket är OLAP?', ['Närvarotrend per passtyp över tre år', 'Boka ett pass', 'Avboka', 'Logga in'], 1, 'Analys.'),
-        P_MC('BigQuery-frågor körs som …', ['Frågejobb i GoogleSQL', 'Python-skript', 'Redis-kommandon', 'MongoDB-aggregat'], 1, 'Hanterad tjänst.'),
+        P_MC('BigQuery-frågor körs som …', ['Frågejobb i GoogleSQL', 'Python-skript', 'Redis-kommandon', 'MongoDB-aggregat'], 1, 'Varje fråga körs som ett jobb (query job). Språket är GoogleSQL – vanlig SQL med SELECT, JOIN och GROUP BY.'),
         P_MC('Varför inte köra treårsanalysen mot bokningssystemets MySQL?', ['Den belastar bokningarna', 'MySQL saknar COUNT', 'Det är förbjudet', 'MySQL saknar datum'], 1, 'Separera OLTP och OLAP.'),
         P_SELF('Skriv en fråga som visar närvaro (attended) per passnamn.', code(`SELECT cl.name, COUNT(*) AS attended
 FROM bookings AS b
@@ -2876,14 +2895,14 @@ ORDER BY attended DESC;`, 'sql', 'gym'), [['JOIN och WHERE status', 1], ['GROUP 
         P_MC('Pass(pass_id, passnamn, datum, tränare_id, tränare_namn, tränare_tel): vad bryts?', ['3NF', '2NF', '1NF', 'Inget'], 1, 'pass_id → tränare_id → tränare_namn.'),
         P_SELF('Ange tabellerna i 3NF med PK och FK.', '<b>trainers</b>(trainer_id PK, name, phone)<br><b>classes</b>(class_id PK, name, class_date, trainer_id FK)<br><b>members</b>(member_id PK, first_name)<br><b>bookings</b>(class_id FK, member_id FK, PK (class_id, member_id)) – eller eget booking_id + UNIQUE.', [['trainers och members egna tabeller', 1], ['classes med FK trainer_id', 1], ['Kopplingstabell bookings', 1]]),
         P_SELF('Ge ett exempel på en uppdateringsanomali i ursprungstabellen.', 'Kim byter telefonnummer – alla Kims rader måste ändras, annars blir uppgifterna motsägelsefulla.', [['Konkret exempel', 1]]),
-        P_SELF('Ge ett exempel på en borttagningsanomali.', 'Tas sista passet med Robin bort försvinner Robins telefonnummer.', [['Konkret exempel', 1]]),
+        P_SELF('Ge ett exempel på en borttagningsanomali.', 'Tas båda Kims pass (10 och 12) bort försvinner Kims telefonnummer 070-111 helt.', [['Konkret exempel', 1]]),
         P_MC('Efter normaliseringen – hur hittas Kims telefonnummer för pass 12?', ['classes JOIN trainers ON trainer_id', 'Läs bookings', 'Det går inte', 'members JOIN trainers'], 1, 'FK används i JOIN.')] },
       { t: 'Algoritm: boka ett pass', topic: 'algoritmer', big: true, intro: '<p>Funktionen <code>book(member_id, class_id)</code> ska boka ett pass utan att överboka.</p>', parts: [
         P_SELF('Skriv pseudokod för book(member_id, class_id).', code(`FUNKTION book(member_id, class_id)
     STARTA transaktion
     pass = hämta pass (och lås raden)
     OM pass saknas: KASTA fel
-    OM medlemmen redan har en aktiv bokning på passet: KASTA fel
+    OM medlemmen redan har en bokning på passet (även avbokad): KASTA fel   # UNIQUE (member_id, class_id)
     aktiva = antal bokningar där status <> 'cancelled'
     OM aktiva >= pass.capacity
         ÅNGRA (rollback) och KASTA fel "fullbokat"
@@ -2892,7 +2911,8 @@ ORDER BY attended DESC;`, 'sql', 'gym'), [['JOIN och WHERE status', 1], ['GROUP 
         P_SELF('Skriv pseudokod för cancel(booking_id).', code(`FUNKTION cancel(booking_id)
     bokning = hämta bokning
     OM bokning saknas ELLER status = 'cancelled': KASTA fel
-    bokning.status = 'cancelled'`, 'txt'), [['Kontroll och status = cancelled (ingen DELETE)', 1]]),
+    bokning.status = 'cancelled'
+    BEKRÄFTA (commit)`, 'txt'), [['Kontroll och status = cancelled (ingen DELETE)', 1]]),
         P_MC('Pass 10 har capacity 3 och 2 aktiva bokningar. Ny bokning?', ['Tillåts – 2 < 3', 'Avvisas', 'Fel 1062', 'Beror på tränaren'], 1, 'aktiva >= capacity avvisar.'),
         P_MC('Varför räknas inte cancelled?', ['Avbokade platser är lediga', 'De finns inte', 'COUNT hoppar alltid över dem', 'De räknas'], 1, 'Status avgör.'),
         P_MC('Två medlemmar bokar sista platsen samtidigt. Vad skyddar?', ['Transaktion med radlås (SELECT … FOR UPDATE)', 'En if-sats i UI', 'Redis-cache', 'Ett test'], 1, 'Samtidighet.'),

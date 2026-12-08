@@ -365,7 +365,7 @@ ORDER BY month;`, 'sql', 'bibliotek'), [['Gruppering per månad', 1], ['COUNT oc
         P_MC('Vad ger member.bookings?', ['En lista med Booking-objekt', 'Ett id', 'En SQL-sträng', 'None alltid'], 1, 'relationship på 1-sidan.'),
         P_MC('session.scalars(select(Member)).all() ger …', ['En lista med Member-objekt', 'En lista med namn', 'Ett antal', 'En tabell i DBeaver'], 1, 'scalars.'),
         P_MC('with Session(engine) as session: (utan commit) – ändringar …', ['Sparas inte', 'Sparas', 'Sparas till hälften', 'Ger fel'], 1, 'Stängning sparar inte.'),
-        P_MC('Undantag inne i try/except INNE i session.begin()-blocket, som fångas där. Vad händer?', ['Commit – blocket slutar normalt', 'Rollback', 'Fel', 'Ingenting sparas'], 1, 'Vanlig fälla.')] },
+        P_MC('Inne i ett with session.begin():-block kastas ett ValueError i Python. Det fångas av try/except inne i blocket. Vad händer när blocket slutar?', ['Commit – blocket slutar normalt', 'Rollback', 'Ett nytt fel kastas', 'Ingenting sparas'], 1, 'begin() ser inget undantag, så det blir commit. Vanlig fälla: att fånga felet tar bort skyddet.')] },
       { t: 'Arkitektur', topic: 'arkitektur', parts: [
         P_MC('print("Bokningen är klar") hör till …', ['UI', 'Service', 'Repository', 'Domän'], 1, 'Utdata.'),
         P_MC('Regeln "passet får inte överbokas" hör till …', ['Service/domän', 'UI', 'Repository', 'BigQuery'], 1, 'Verksamhetsregel.'),
@@ -387,12 +387,12 @@ ORDER BY month;`, 'sql', 'bibliotek'), [['Gruppering per månad', 1], ['COUNT oc
       { t: 'NoSQL', topic: 'nosql', parts: [
         P_MC('Inloggningssessioner för gymmets app – var?', ['Redis med TTL', 'MySQL-tabell utan index', 'BigQuery', 'Neo4j'], 1, 'Sessioner + TTL.'),
         P_MC('Passchemat visas på startsidan tusentals gånger. Vad passar?', ['Cache-aside med Redis', 'En ny tabell per besök', 'Ingen databas', 'BigQuery per visning'], 1, 'Cache.'),
-        P_MC('Ett pass som dokument med inbäddade bokningar – risk?', ['Dokumentet växer och samtidiga bokningar är svåra att hålla konsistenta', 'Ingen', 'JOIN krävs', 'MongoDB saknar arrayer'], 1, 'Konsistens.'),
+        P_MC('Ett pass som dokument med inbäddade bokningar – risk?', ['Dokumentet växer med varje bokning, och en medlems bokningar sprids över många dokument', 'Ingen', 'JOIN krävs', 'MongoDB saknar arrayer'], 1, 'Bädda in det som läses ihop och är begränsat. Bokningar växer och behöver ofta läsas per medlem – då passar en referens bättre.'),
         P_MC('Cachen säger 2 lediga platser, MySQL säger 0. Vad gäller?', ['MySQL – primärdatabasen', 'Redis', 'Medelvärdet', 'Senast lästa'], 1, 'Cachen är en kopia.'),
         P_MC('Vad är en collection i MongoDB?', ['En samling dokument', 'En rad', 'En nyckel', 'Ett index'], 1, 'Motsvarar tabell.')] },
       { t: 'BigQuery och OLAP', topic: 'bigquery', parts: [
         P_MC('Vilket är OLAP?', ['Närvarotrend per passtyp över tre år', 'Boka ett pass', 'Avboka', 'Logga in'], 1, 'Analys.'),
-        P_MC('BigQuery-frågor körs som …', ['Frågejobb i GoogleSQL', 'Python-skript', 'Redis-kommandon', 'MongoDB-aggregat'], 1, 'Hanterad tjänst.'),
+        P_MC('BigQuery-frågor körs som …', ['Frågejobb i GoogleSQL', 'Python-skript', 'Redis-kommandon', 'MongoDB-aggregat'], 1, 'Varje fråga körs som ett jobb (query job). Språket är GoogleSQL – vanlig SQL med SELECT, JOIN och GROUP BY.'),
         P_MC('Varför inte köra treårsanalysen mot bokningssystemets MySQL?', ['Den belastar bokningarna', 'MySQL saknar COUNT', 'Det är förbjudet', 'MySQL saknar datum'], 1, 'Separera OLTP och OLAP.'),
         P_SELF('Skriv en fråga som visar närvaro (attended) per passnamn.', code(`SELECT cl.name, COUNT(*) AS attended
 FROM bookings AS b
@@ -421,14 +421,14 @@ ORDER BY attended DESC;`, 'sql', 'gym'), [['JOIN och WHERE status', 1], ['GROUP 
         P_MC('Pass(pass_id, passnamn, datum, tränare_id, tränare_namn, tränare_tel): vad bryts?', ['3NF', '2NF', '1NF', 'Inget'], 1, 'pass_id → tränare_id → tränare_namn.'),
         P_SELF('Ange tabellerna i 3NF med PK och FK.', '<b>trainers</b>(trainer_id PK, name, phone)<br><b>classes</b>(class_id PK, name, class_date, trainer_id FK)<br><b>members</b>(member_id PK, first_name)<br><b>bookings</b>(class_id FK, member_id FK, PK (class_id, member_id)) – eller eget booking_id + UNIQUE.', [['trainers och members egna tabeller', 1], ['classes med FK trainer_id', 1], ['Kopplingstabell bookings', 1]]),
         P_SELF('Ge ett exempel på en uppdateringsanomali i ursprungstabellen.', 'Kim byter telefonnummer – alla Kims rader måste ändras, annars blir uppgifterna motsägelsefulla.', [['Konkret exempel', 1]]),
-        P_SELF('Ge ett exempel på en borttagningsanomali.', 'Tas sista passet med Robin bort försvinner Robins telefonnummer.', [['Konkret exempel', 1]]),
+        P_SELF('Ge ett exempel på en borttagningsanomali.', 'Tas båda Kims pass (10 och 12) bort försvinner Kims telefonnummer 070-111 helt.', [['Konkret exempel', 1]]),
         P_MC('Efter normaliseringen – hur hittas Kims telefonnummer för pass 12?', ['classes JOIN trainers ON trainer_id', 'Läs bookings', 'Det går inte', 'members JOIN trainers'], 1, 'FK används i JOIN.')] },
       { t: 'Algoritm: boka ett pass', topic: 'algoritmer', big: true, intro: '<p>Funktionen <code>book(member_id, class_id)</code> ska boka ett pass utan att överboka.</p>', parts: [
         P_SELF('Skriv pseudokod för book(member_id, class_id).', code(`FUNKTION book(member_id, class_id)
     STARTA transaktion
     pass = hämta pass (och lås raden)
     OM pass saknas: KASTA fel
-    OM medlemmen redan har en aktiv bokning på passet: KASTA fel
+    OM medlemmen redan har en bokning på passet (även avbokad): KASTA fel   # UNIQUE (member_id, class_id)
     aktiva = antal bokningar där status <> 'cancelled'
     OM aktiva >= pass.capacity
         ÅNGRA (rollback) och KASTA fel "fullbokat"
@@ -437,7 +437,8 @@ ORDER BY attended DESC;`, 'sql', 'gym'), [['JOIN och WHERE status', 1], ['GROUP 
         P_SELF('Skriv pseudokod för cancel(booking_id).', code(`FUNKTION cancel(booking_id)
     bokning = hämta bokning
     OM bokning saknas ELLER status = 'cancelled': KASTA fel
-    bokning.status = 'cancelled'`, 'txt'), [['Kontroll och status = cancelled (ingen DELETE)', 1]]),
+    bokning.status = 'cancelled'
+    BEKRÄFTA (commit)`, 'txt'), [['Kontroll och status = cancelled (ingen DELETE)', 1]]),
         P_MC('Pass 10 har capacity 3 och 2 aktiva bokningar. Ny bokning?', ['Tillåts – 2 < 3', 'Avvisas', 'Fel 1062', 'Beror på tränaren'], 1, 'aktiva >= capacity avvisar.'),
         P_MC('Varför räknas inte cancelled?', ['Avbokade platser är lediga', 'De finns inte', 'COUNT hoppar alltid över dem', 'De räknas'], 1, 'Status avgör.'),
         P_MC('Två medlemmar bokar sista platsen samtidigt. Vad skyddar?', ['Transaktion med radlås (SELECT … FOR UPDATE)', 'En if-sats i UI', 'Redis-cache', 'Ett test'], 1, 'Samtidighet.'),

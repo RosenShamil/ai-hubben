@@ -28,7 +28,7 @@ DATA.gym = {
     { member_id: 5, first_name: 'Elsa', last_name: 'Holm', email: 'elsa.holm@example.com', joined_date: '2026-09-01' },
     { member_id: 6, first_name: 'Omar', last_name: 'Said', email: 'omar.said@example.com', joined_date: '2026-11-30' }],
   trainers: [
-    { trainer_id: 1, name: 'Kim Ström' }, { trainer_id: 2, name: 'Alex Varg' }, { trainer_id: 3, name: 'Robin Dal' }],
+    { trainer_id: 1, name: 'Kim Ström' }, { trainer_id: 2, name: 'Alex Varg' }, { trainer_id: 3, name: 'Robin Dal' }, { trainer_id: 4, name: 'Sam Lind' }],
   classes: [
     { class_id: 10, name: 'Spinning', trainer_id: 1, class_date: '2026-12-01', capacity: 3 },
     { class_id: 11, name: 'Yoga', trainer_id: 2, class_date: '2026-12-01', capacity: 10 },
@@ -86,6 +86,14 @@ function initSQL() {
       alasql.tables[t].data = DATA[db][t].map(r => ({ ...r }));
     }
   }
+  // alasql:s MIN/MAX räknar bara tal. LEAST_/GREATEST_ fungerar som i MySQL även för datum och text.
+  const pick = better => (v, acc, stage) => {
+    if (stage === 1) return v == null ? undefined : v;
+    if (stage === 2) return v == null || (acc !== undefined && !better(v, acc)) ? acc : v;
+    return acc === undefined ? null : acc;
+  };
+  alasql.aggr.LEAST_ = pick((a, b) => a < b);
+  alasql.aggr.GREATEST_ = pick((a, b) => a > b);
   sqlReady = true; return true;
 }
 const RESERVED = ['total', 'count', 'sum', 'avg', 'min', 'max', 'value', 'values', 'key', 'top', 'index', 'level', 'user', 'number', 'date', 'time', 'first', 'last', 'all', 'year', 'month', 'day', 'title', 'status', 'name', 'type', 'description'];
@@ -111,6 +119,10 @@ function quoteAliases(s) {
   return s.split(/('(?:[^']|'')*')/).map((part, k) => k % 2 ? part :
     part.replace(/(^|[^.\w`])([A-Za-z_]\w*)(?![\w(`.])/g, (m, pre, w) => aliases.has(w) ? pre + '`' + w + '`' : m)).join('');
 }
+// MIN( → LEAST_( och MAX( → GREATEST_( utanför strängar; kolumnnamnen byts tillbaka efteråt
+const swapMinMax = s => s.split(/('(?:[^']|'')*')/).map((part, k) => k % 2 ? part :
+  part.replace(/\bMIN\s*\(/gi, 'LEAST_(').replace(/\bMAX\s*\(/gi, 'GREATEST_(')).join('');
+const unswapKey = k => k.replace(/LEAST_\(/g, 'MIN(').replace(/GREATEST_\(/g, 'MAX(');
 function runSQL(db, sql) {
   if (!initSQL()) throw new Error('SQL-motorn kunde inte laddas.');
   const stmts = prepSQL(sql);
@@ -119,9 +131,11 @@ function runSQL(db, sql) {
   alasql('USE ' + db);
   for (const st of stmts) {
     if (!/^(SELECT|WITH)\b/i.test(st)) throw new Error('Labbet kör bara SELECT-frågor (data ska vara oförändrad för alla övningar). Sats: ' + st.slice(0, 40) + '…');
-    try { res = alasql(quoteAliases(st)); }
+    try { res = alasql(swapMinMax(quoteAliases(st))); }
     catch (e) { throw new Error(translateErr(String(e.message || e), st)); }
   }
+  if (Array.isArray(res)) res = res.map(r => r && typeof r === 'object' ?
+    Object.fromEntries(Object.entries(r).map(([k, v]) => [unswapKey(k), v])) : r);
   return res;
 }
 function translateErr(m, st) {
@@ -353,8 +367,8 @@ const GLOSS = [
   ['Tabell / rad / kolumn / cell', 'table / row / column / cell', 'Hela samlingen / en post / en egenskap / ett värde.'], ['Entitet(styp)', 'entity (type)', 'Sak verksamheten måste minnas, blir oftast en tabell.'], ['Förekomst', 'instance / occurrence', 'En konkret entitet, t.ex. produkt 101.'], ['Attribut', 'attribute', 'Egenskap hos en entitet.'],
   ['Primärnyckel', 'primary key (PK)', 'Identifierar en rad unikt, aldrig NULL.'], ['Främmande nyckel', 'foreign key (FK)', 'Kolumn som refererar till en PK i annan tabell.'], ['Sammansatt nyckel', 'composite key', 'PK av flera kolumner, t.ex. (order_id, product_id).'], ['Kandidatnyckel', 'candidate key', 'Kolumn(er) som också vore unik(a), t.ex. email.'],
   ['Kardinalitet', 'cardinality', 'Hur många förekomster som kan kopplas: 1:1, 1:N, N:M.'], ['Kopplingstabell', 'junction / associative entity', 'Tabell som löser N:M med två FK.'], ['Samband', 'relationship', 'Hur entiteter hör ihop.'],
-  ['Funktionellt beroende', 'functional dependency', 'X → Y: samma X ger alltid samma Y.'], ['Transitivt beroende', 'transitive dependency', 'Nyckel → icke-nyckel → icke-nyckel; bryts i 3NF.'], ['Delberoende', 'partial dependency', 'Beroende av en del av sammansatt nyckel; bryts i 2NF.'], ['Atomärt värde', 'atomic value', 'Ett enda, odelbart värde per cell (1NF).'],
-  ['Uppdateringsanomali', 'update anomaly', 'Samma fakta på flera rader måste ändras överallt.'], ['Införingsanomali', 'insertion anomaly', 'Kan inte lagra ett fakta utan ett annat.'], ['Borttagningsanomali', 'deletion anomaly', 'Borttagning raderar oavsiktligt annat fakta.'],
+  ['Funktionellt beroende', 'functional dependency', 'X → Y: samma X ger alltid samma Y.'], ['Transitivt beroende', 'transitive dependency', 'Nyckel → icke-nyckel → icke-nyckel; tillåts inte i 3NF.'], ['Delberoende', 'partial dependency', 'Beroende av en del av en sammansatt nyckel; tillåts inte i 2NF.'], ['Atomärt värde', 'atomic value', 'Ett enda, odelbart värde per cell (1NF).'],
+  ['Uppdateringsanomali', 'update anomaly', 'Samma fakta på flera rader måste ändras överallt.'], ['Införingsanomali', 'insertion anomaly', 'Kan inte lagra ett faktum utan ett annat.'], ['Borttagningsanomali', 'deletion anomaly', 'Borttagning raderar oavsiktligt annat fakta.'],
   ['Villkor / begränsning', 'constraint', 'Regel databasen kontrollerar: PK, FK, NOT NULL, UNIQUE, CHECK.'], ['Aggregatfunktion', 'aggregate function', 'COUNT, SUM, AVG, MIN, MAX.'], ['Gruppering', 'GROUP BY', 'En resultatrad per grupp.'], ['Alias', 'alias (AS)', 'Namn på resultatkolumn eller tabell.'],
   ['Inre koppling', 'INNER JOIN', 'Bara rader med matchning i båda tabellerna.'], ['Vänsterkoppling', 'LEFT JOIN', 'Alla rader från vänster tabell, NULL om matchning saknas.'],
   ['Transaktion', 'transaction', 'Ändringar som bekräftas eller ångras tillsammans.'], ['Bekräfta / ångra', 'commit / rollback', 'Spara transaktionen / ångra obekräftade ändringar.'], ['Markör', 'cursor', 'Skickar SQL och hämtar resultat över anslutningen.'], ['Parametriserad fråga', 'parameterized query', 'Värden skickas separat (%s) – skyddar mot SQL-injektion.'],
@@ -463,7 +477,7 @@ const SqlTasks = {
       () => { const n = pick([3, 5]); return { topic: 'ORDER BY + LIMIT', text: `Visa name och price för de <b>${n}</b> dyraste produkterna, dyrast först.`, sql: `SELECT name, price FROM products ORDER BY price DESC LIMIT ${n}`, ordered: true, hint: 'ORDER BY price DESC LIMIT …' }; }
     ],
     bibliotek: [
-      () => { const b = pick(DATA.bibliotek.borrowers.slice(0, 3)); return { topic: 'JOIN + IS NULL', text: `Visa titlarna som <b>${esc(b.first_name)} ${esc(b.last_name)}</b> har lånade just nu (aktiva lån).`, sql: `SELECT t.title FROM loans AS l JOIN copies AS c ON c.copy_id = l.copy_id JOIN titles AS t ON t.title_id = c.title_id WHERE l.borrower_id = ${b.borrower_id} AND l.returned_date IS NULL`, hint: 'loans → copies → titles, returned_date IS NULL.' }; },
+      () => { const b = pick(DATA.bibliotek.borrowers.slice(0, 3)); return { topic: 'JOIN + IS NULL', text: `Visa titlarna som <b>${esc(b.first_name)} ${esc(b.last_name)}</b> har lånat just nu (aktiva lån).`, sql: `SELECT t.title FROM loans AS l JOIN copies AS c ON c.copy_id = l.copy_id JOIN titles AS t ON t.title_id = c.title_id WHERE l.borrower_id = ${b.borrower_id} AND l.returned_date IS NULL`, hint: 'loans → copies → titles, returned_date IS NULL.' }; },
       () => ({ topic: 'LEFT JOIN + GROUP BY', text: 'Visa varje låntagares förnamn och totalt antal lån någonsin. Låntagare utan lån ska få 0.', sql: 'SELECT b.first_name, COUNT(l.loan_id) AS n FROM borrowers AS b LEFT JOIN loans AS l ON l.borrower_id = b.borrower_id GROUP BY b.borrower_id, b.first_name', hint: 'COUNT(l.loan_id) efter LEFT JOIN.' }),
       () => { const a = pick(['J.R.R. Tolkien', 'Dan Brown', 'Daniel Defoe']); return { topic: 'WHERE', text: `Visa title och published_year för titlar av <b>${a}</b>.`, sql: `SELECT title, published_year FROM titles WHERE author = '${a}'`, hint: 'WHERE author = …' }; },
       () => ({ topic: 'GROUP BY', text: 'Visa varje titel och hur många exemplar den har.', sql: 'SELECT t.title, COUNT(c.copy_id) AS n FROM titles AS t LEFT JOIN copies AS c ON c.title_id = t.title_id GROUP BY t.title_id, t.title', hint: 'titles LEFT JOIN copies, GROUP BY titel.' }),
