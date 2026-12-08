@@ -97,7 +97,7 @@ pre.code{background:var(--code);border:1px solid var(--line);border-radius:10px;
 .inlineres{margin-top:6px}
 
 /* pseudokod */
-.pseudo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin:14px 0;align-items:start}
+.pseudo{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:10px 0}
 .pseudo pre{background:var(--ink);color:var(--bg);border-radius:10px;padding:14px 16px;margin:0;font:13.5px/1.6 var(--mono)}
 .pseudo .why{margin:0;padding-left:1.3em;font-size:15.5px}
 .pseudo .why li{margin-bottom:6px}
@@ -294,3 +294,42 @@ table.mini td,table.mini th{white-space:normal;font-family:var(--sans);font-size
 }
 @media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--mute)}.stack td:empty{display:none}
  body{font-size:16px}.pbar span{font-size:9px}.pbar b{display:none}.codebar{position:static;justify-content:flex-end;margin-bottom:4px}}
+
+/* kompakt avsnittsmall */
+.thead .tnav{margin-left:auto;display:flex;gap:4px}
+.thead .tnav a{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--ink);font-weight:700}
+.minitoc{position:sticky;top:61px;z-index:9;background:var(--bg);padding:8px 0;margin:8px 0 4px;border-bottom:1px solid var(--line)}
+.minitoc a{background:var(--bg)}
+.minitoc a:hover{border-color:var(--blue);color:var(--blue)}
+.tldr,.trap,.exam,.proj,.blk{scroll-margin-top:120px}
+.blk{margin:20px 0}
+.blk::before{display:block;font:700 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;color:var(--mute)}
+.pseudoblk::before{content:"Pseudokod"}.exblk::before{content:"Exempel"}
+.blk h4{font:650 17px var(--serif);margin:14px 0 6px}
+details.more{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin:24px 0 12px;scroll-margin-top:120px}
+details.more>summary{font-size:16px}
+details.more[open]>summary{margin-bottom:8px}
+.ovlist{list-style:none;padding:0;margin:12px 0;border-top:1px solid var(--line)}
+.ovlist li{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+.ovmain{flex:1;display:grid;grid-template-columns:34px 1fr;gap:8px;text-decoration:none;color:var(--ink)}
+.ovmain .num{font:650 20px var(--serif);color:var(--mute)}
+.ovmain b{font-size:17px}
+.ovmain small{color:var(--mute);margin-left:8px;font-size:13.5px}
+.ovtxt{display:block;color:var(--mute);font-size:15px;line-height:1.45;margin-top:2px;max-width:90ch}
+.ovmain:hover b{color:var(--blue)}
+.ovact{display:flex;gap:8px;align-items:center}
+.ovact .chk{color:var(--ok);font-weight:700;width:16px}
+.ovact .practice{margin:0;min-height:36px;padding:4px 12px;font-size:14px;border-width:1px}
+.ovlist li.done .num{color:var(--ok)}
+.steps3{list-style:none;counter-reset:s;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.steps3 li{counter-increment:s;border-left:3px solid var(--blue);padding:4px 14px}
+.steps3 li::before{content:counter(s);font:650 22px var(--serif);color:var(--blue);display:block}
+.steps3 span{display:block;color:var(--mute);font-size:15px}
+.mini2 td{padding:4px 8px;font-size:15px}.mini2 td:first-child{font-family:var(--mono);font-weight:700}
+@media (max-width:900px){.minitoc{top:110px;flex-wrap:nowrap;overflow-x:auto}.minitoc a{flex:none}}
+@media (max-width:600px){.ovlist li{flex-direction:column;align-items:stretch;gap:6px}.ovact{justify-content:flex-end}.ovmain small{display:block;margin:0}}
+:root{--toph:61px}
+.minitoc,.exambar{top:var(--toph)!important}
+.toc{top:var(--toph);height:calc(100vh - var(--toph))}
+pre,pre.code,.pseudo pre,code,textarea,#sqlIn,.qin,.sqlin,.orditem span,.schemabox{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
+.tldr,.trap,.exam,.proj,.blk,details.more,.eq{scroll-margin-top:calc(var(--toph) + 60px)}

@@ -17,11 +17,9 @@
   <a class="brand" href="#start">Databehandling<small>tenta 18 dec</small></a>
   <nav class="mainnav" aria-label="Huvudnavigering">
     <a href="#start" data-nav="start">Start</a>
-    <a href="#databas-sql" data-nav="learn">Lär dig</a>
+    <a href="#oversikt" data-nav="oversikt">Avsnitt</a>
     <a href="#quiz" data-nav="quiz">Quiz</a>
-    <a href="#sql" data-nav="sql">SQL-labb</a>
     <a href="#tenta" data-nav="tenta">Tentamen</a>
-    <a href="#fusklapp" data-nav="fusklapp">Fusklapp</a>
   </nav>
   <div class="search"><input id="search" type="search" placeholder="Sök (t.ex. HAVING, flush, 3NF)" aria-label="Sök i studieupplägget"><div id="searchRes" class="searchres" hidden></div></div>
 </header>
@@ -30,7 +28,7 @@
   <div class="tochead"><b>Avsnitt</b><span id="progTxt">0/15 klara</span></div>
   <div class="progbar"><i id="progBar"></i></div>
   <ol id="tocList"></ol>
-  <div class="tocextra"><a href="#quiz">Övningsquiz</a><a href="#sql">SQL-labb</a><a href="#tenta">Tentamen</a><a href="#fusklapp">Fusklapp</a><a href="#ordlista">Ordlista</a></div>
+  <div class="tocextra"><a href="#oversikt">Översikt</a><a href="#quiz">Quiz</a><a href="#tenta">Tentamen</a><a href="#sql">SQL-labb</a><a href="#ordlista">Ordlista</a></div>
 </aside>
 <main id="main">
 
@@ -38,45 +36,62 @@
 <section class="view" id="start">
   <div class="hero">
     <div class="herotext">
-      <p class="kicker">Databehandling · 35 YH-poäng · Teknikhögskolan</p>
-      <h1>Hela kursen, från första SELECT till databasval – på en kväll per varv.</h1>
-      <p class="lead">15 avsnitt i kursens ordning, med pseudokod, exempel från webshoppen och ditt biblioteksprojekt, ett quiz som aldrig tar slut, SQL som körs på riktigt och provtentor i samma format som förra tentan.</p>
+      <p class="kicker">Databehandling · tentamen fredag 18 december</p>
+      <h1>Hela kursen i 15 korta avsnitt.</h1>
+      <p class="lead">Varje avsnitt tar 2–4 minuter och har samma ordning: kärna, pseudokod, exempel, fällor och tentafråga. Resten ligger hopfällt under Fördjupning.</p>
       <div class="countdown" id="countdown"></div>
-      <div class="cta"><a class="btn primary" id="resumeBtn" href="#databas-sql">Börja med avsnitt 1</a><a class="btn" href="#quiz">Starta quiz</a><a class="btn" href="#tenta">Gör en provtenta</a></div>
+      <div class="cta"><a class="btn primary" id="resumeBtn" href="#databas-sql">Börja med avsnitt 1</a><a class="btn" href="#oversikt">Översikt</a><a class="btn" href="#tenta">Provtenta</a></div>
     </div>
     <figure class="examfig" aria-label="Tentamens poängfördelning">
       <figcaption><b>Tentans form</b> · 18 frågor · max 100 p</figcaption>
       <div class="pbar" id="pbar"></div>
-      <div class="plegend"><span><i class="s"></i>Fråga 1–15 · 70 p · kortare frågor</span><span><i class="b"></i>Fråga 16–18 · 30 p · analysuppgifter med delfrågor a, b, c … (upp till 7–10 st)</span></div>
-      <p class="pnote">Fördelningen bygger på förra tentan. Skrivtid, hjälpmedel och betygsgränser meddelas av läraren.</p>
+      <div class="plegend"><span><i class="s"></i>Fråga 1–15 · 70 p · kortare frågor</span><span><i class="b"></i>Fråga 16–18 · 30 p · analysuppgifter med delfrågor a, b, c …</span></div>
+      <p class="pnote">Bygger på förra tentan. Skrivtid, hjälpmedel och betygsgränser meddelas av läraren.</p>
     </figure>
   </div>
 
-  <h2 class="sec">Kursens kedja – klicka för att gå till avsnittet</h2>
-  <div class="chain" id="chain"></div>
+  <h2 class="sec">Så går du igenom kursen</h2>
+  <ol class="steps3">
+    <li><b>Läs ett avsnitt</b><span>Följ flikarna Kärna → Pseudokod → Exempel → Fällor → Tentafråga. Pilarna ← → byter avsnitt.</span></li>
+    <li><b>Öva direkt</b><span>"Öva på avsnittet" ger quizfrågor om just det ämnet. Felsvar kommer tillbaka.</span></li>
+    <li><b>Skriv en provtenta</b><span>18 frågor, 100 p, rättas automatiskt. Resultatet visar vad du ska repetera.</span></li>
+  </ol>
 
   <h2 class="sec">Plan fram till tentan</h2>
   <table class="plan stack"><thead><tr><th>Dag</th><th>Läs</th><th>Öva</th></tr></thead><tbody>
-  <tr><td>Tis 8 dec</td><td><a href="#databas-sql">1</a>, <a href="#modellering">2</a>, <a href="#where">3</a></td><td>Quiz: grund, modell, where · SQL-labb uppgifter nivå 1</td></tr>
-  <tr><td>Ons 9 dec</td><td><a href="#normalisering">4</a>, <a href="#bigquery">13</a> (BigQuery-lektion)</td><td>Normaliseringsfall A–C för hand · quiz norm</td></tr>
-  <tr><td>Tor 10 dec</td><td><a href="#implementera">5</a>, <a href="#join">6</a></td><td>SQL-labb: JOIN-uppgifter · felkoder i quiz</td></tr>
-  <tr><td>Fre 11 dec</td><td><a href="#gruppering">7</a></td><td>SQL-labb: GROUP BY/HAVING tills du klarar 10 i rad</td></tr>
-  <tr><td>Lör 12 dec</td><td><a href="#python-mysql">8</a>, <a href="#orm">9</a></td><td>Quiz: python, orm (transaktionsfrågorna!)</td></tr>
-  <tr><td>Sön 13 dec</td><td><a href="#arkitektur">10</a>, <a href="#testning">11</a></td><td><b>Provtenta A</b> (Webshop)</td></tr>
-  <tr><td>Mån 14 dec</td><td><a href="#nosql">12</a>, <a href="#projektet">14</a></td><td>Quiz: nosql · rätta provtenta A, läs om svaga avsnitt</td></tr>
-  <tr><td>Tis 15 dec</td><td><a href="#algoritmer">15</a></td><td><b>Provtenta B</b> (Bibliotek)</td></tr>
-  <tr><td>Ons 16 dec</td><td>Projektinlämning</td><td>Quiz-läge "Mina fel"</td></tr>
-  <tr><td>Tor 17 dec</td><td><a href="#fusklapp">Fusklapp</a> + <a href="#ordlista">ordlista</a></td><td><b>Provtenta C</b> (Gym) + en slumpad tenta</td></tr>
-  <tr><td>Fre 18 dec</td><td colspan="2"><b>Tentamen.</b> Sov, ät, läs fusklappen en gång.</td></tr></tbody></table>
-
-  <h2 class="sec">Så använder du sidan</h2>
-  <div class="howto">
-    <div><b>Läs ett avsnitt</b><p>Börja med rutan "På 60 sekunder". Kör kodexemplen med <i>Kör</i>. Markera avsnittet klart längst ned. Pilarna ← → bläddrar.</p></div>
-    <div><b>Öva direkt</b><p>"Öva på avsnittet" startar quizet filtrerat på ämnet. Felsvar kommer tillbaka oftare tills du kan dem.</p></div>
-    <div><b>Skriv SQL på riktigt</b><p>SQL-labbet kör frågor mot kursens webshop_utokad (40 kunder, 112 ordrar, 300 orderrader), ditt bibliotek och gym-databasen från provtenta C.</p></div>
-    <div><b>Tentaträna</b><p>Tre provtentor + slumpad tenta. Allt som går att rätta automatiskt rättas; skrivsvar bedömer du själv mot modellsvar och poängmall.</p></div>
-  </div>
+  <tr><td data-l="Dag">Tis 8 dec</td><td data-l="Läs"><a href="#databas-sql">1</a>–<a href="#normalisering">4</a></td><td data-l="Öva">Quiz på avsnitten</td></tr>
+  <tr><td data-l="Dag">Ons 9 dec</td><td data-l="Läs"><a href="#implementera">5</a>–<a href="#gruppering">7</a></td><td data-l="Öva">SQL-labbets uppgifter (JOIN, GROUP BY)</td></tr>
+  <tr><td data-l="Dag">Tor 10 dec</td><td data-l="Läs"><a href="#python-mysql">8</a>–<a href="#arkitektur">10</a></td><td data-l="Öva">Quiz: Python, ORM, arkitektur</td></tr>
+  <tr><td data-l="Dag">Fre 11 dec</td><td data-l="Läs"><a href="#testning">11</a>–<a href="#bigquery">13</a></td><td data-l="Öva">Quiz: testning, NoSQL, BigQuery</td></tr>
+  <tr><td data-l="Dag">Lör 12 dec</td><td data-l="Läs"><a href="#projektet">14</a>, <a href="#algoritmer">15</a></td><td data-l="Öva"><b>Provtenta A</b> (webshop)</td></tr>
+  <tr><td data-l="Dag">Sön 13 dec</td><td data-l="Läs">Svaga avsnitt enligt resultatet</td><td data-l="Öva">Quiz-läget "Mina fel"</td></tr>
+  <tr><td data-l="Dag">Mån 14 dec</td><td data-l="Läs"><a href="#oversikt">Översikt</a></td><td data-l="Öva"><b>Provtenta B</b> (ditt bibliotek)</td></tr>
+  <tr><td data-l="Dag">Tis 15 dec</td><td data-l="Läs">Svaga avsnitt</td><td data-l="Öva">Quiz "Mina fel"</td></tr>
+  <tr><td data-l="Dag">Ons 16 dec</td><td data-l="Läs">Projektinlämning</td><td data-l="Öva">–</td></tr>
+  <tr><td data-l="Dag">Tor 17 dec</td><td data-l="Läs"><a href="#oversikt">Översikt</a></td><td data-l="Öva"><b>Provtenta C</b> (gym) eller slumpad tenta</td></tr>
+  <tr><td data-l="Dag">Fre 18 dec</td><td data-l="Läs" colspan="2"><b>Tentamen.</b> Läs översikten en gång, sov och ät.</td></tr></tbody></table>
   <p class="note">Ditt framsteg sparas bara i den här webbläsaren.</p>
+</section>
+
+<!-- ============ ÖVERSIKT ============ -->
+<section class="view" id="oversikt">
+  <h2>Översikt – hela kursen på en sida</h2>
+  <p class="lead" id="ovLeft"></p>
+  <ol class="ovlist" id="ovList"></ol>
+  <h2 class="sec">Att kunna utantill</h2>
+  <div class="cheat">
+    <div><h3>SQL-mallen</h3><pre class="code" data-lang="sql">SELECT kol, AGG(x) AS alias
+FROM a
+[INNER|LEFT] JOIN b ON b.a_id = a.a_id
+WHERE radvillkor
+GROUP BY kol
+HAVING gruppvillkor
+ORDER BY alias DESC
+LIMIT n;</pre><p>Körordning: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT.</p></div>
+    <div><h3>Felkoder i MySQL</h3><table class="mini2"><tbody><tr><td>1062</td><td>dubblett (PK/UNIQUE)</td></tr><tr><td>1048</td><td>NULL i NOT NULL-kolumn</td></tr><tr><td>1452</td><td>FK: föräldern saknas</td></tr><tr><td>1451</td><td>FK: rader pekar på föräldern</td></tr><tr><td>3819</td><td>CHECK bryts</td></tr></tbody></table><p>Skapa föräldrar först, ta bort barn först.</p></div>
+    <div><h3>COUNT och NULL</h3><p><code>COUNT(*)</code> räknar rader · <code>COUNT(kol)</code> icke-NULL · <code>COUNT(DISTINCT kol)</code> unika. Efter LEFT JOIN: <code>COUNT(höger.id)</code> ger 0. Skriv <code>IS NULL</code>, aldrig <code>= NULL</code>.</p></div>
+    <div><h3>Transaktioner</h3><p><code>commit()</code> bekräftar · <code>rollback()</code> ångrar obekräftat · <code>flush()</code> skickar men bekräftar inte · <code>with Session(e) as s, s.begin():</code> commit vid normalt slut, rollback vid undantag.</p></div>
+  </div>
 </section>
 
 <!--{{CONTENT}}-->
@@ -124,32 +139,6 @@ ORDER BY order_count DESC;</textarea>
   <p class="lead">18 frågor, 100 poäng. Fråga 1–15 ger tillsammans 70 p, fråga 16–18 är analysuppgifter på 10 p vardera med delfrågor. Välj en tenta, skriv, lämna in, rätta.</p>
   <div class="examlist" id="examList"></div>
   <div id="examWrap"></div>
-</section>
-
-<!-- ============ FUSKLAPP ============ -->
-<section class="view" id="fusklapp">
-  <h2>Fusklapp – hela kursen på en sida</h2>
-  <div class="cheat">
-    <div><h3>SQL-mall</h3><pre class="code" data-lang="sql">SELECT kol, AGG(x) AS alias
-FROM a
-[INNER|LEFT] JOIN b ON b.a_id = a.a_id
-WHERE radvillkor
-GROUP BY kol
-HAVING gruppvillkor
-ORDER BY alias DESC
-LIMIT n;</pre><p>Kör: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT</p></div>
-    <div><h3>COUNT</h3><p><code>COUNT(*)</code> rader · <code>COUNT(k)</code> icke-NULL · <code>COUNT(DISTINCT k)</code> unika. LEFT JOIN + nollfall → <code>COUNT(höger.pk)</code>.</p><h3>NULL</h3><p><code>IS NULL</code>, aldrig <code>= NULL</code>. NULL ≠ 0 ≠ ''.</p></div>
-    <div><h3>Kardinalitet</h3><p>1:N → FK på N-sidan. N:M → kopplingstabell med två FK (ofta sammansatt PK). Attribut om kopplingen (antal, köppris, datum) i kopplingstabellen.</p></div>
-    <div><h3>Normalformer</h3><p><b>1NF</b> atomära värden, inga upprepade grupper. <b>2NF</b> inget delberoende på sammansatt nyckel. <b>3NF</b> inget transitivt beroende (nyckel → icke-nyckel → icke-nyckel). Anomalier: <b>U</b>pdate, <b>I</b>nsertion, <b>D</b>eletion.</p></div>
-    <div><h3>Constraints & fel</h3><p>PK/UNIQUE → 1062 · NOT NULL → 1048 · FK insert → 1452 · FK delete → 1451 · CHECK → 3819. Skapa föräldrar först, riv barn först.</p></div>
-    <div><h3>Python + MySQL</h3><p>connection = tunnel, cursor = skyttel. <code>execute(sql, (v,))</code> med <code>%s</code>. <code>commit()</code> bekräftar, <code>rollback()</code> ångrar obekräftat. Parametrar stoppar SQL-injektion.</p></div>
-    <div><h3>SQLAlchemy</h3><p><code>Mapped</code>, <code>mapped_column</code>, <code>ForeignKey</code> (id), <code>relationship(back_populates)</code> (objekt). <code>session.get</code> → objekt/None. <code>scalars(select(X)).all()</code>. flush skickar, commit bekräftar, rollback ångrar även flushat. <code>with Session(e) as s, s.begin():</code></p></div>
-    <div><h3>Lager</h3><p>UI läser/visar · Service samordnar · Domän = regler · Repository = session-anrop · MySQL = lagring + constraints. Service får repo som argument (DI) → fake i test.</p></div>
-    <div><h3>Test</h3><p><code>test_*.py</code>, <code>test_*()</code>, <code>python -m pytest</code>. AAA. Gränsvärden båda sidor. <code>with pytest.raises(E):</code> + assert efter blocket. Enhet (domän, fake) många · integration (testdatabas, ny session) färre.</p></div>
-    <div><h3>NoSQL</h3><p>Dokument (MongoDB): helhet som läses ihop, varierande fält; inbädda det som hör till dokumentet, referera delat. Nyckel–värde (Redis): känd nyckel, TTL, cache-aside, sessioner. Graf: relationer i flera steg. MySQL: relationer + transaktioner (order + lager).</p></div>
-    <div><h3>BigQuery</h3><p>OLTP = enskilda poster i drift (MySQL). OLAP = analys av stor historik (BigQuery). Projekt → dataset → tabell. Fråga = frågejobb i GoogleSQL.</p></div>
-    <div><h3>Ord i ditt projekt</h3><p>borrowers, titles, copies, loans · returned_date NULL = aktivt · regler: 1–30 dagar, ett aktivt lån per exemplar, inte ta bort exemplar med historik.</p></div>
-  </div>
 </section>
 
 <!-- ============ ORDLISTA ============ -->

@@ -1,29 +1,7 @@
 <!-- ============ AVSNITT 1 ============ -->
-<article class="topic" id="databas-sql" data-n="1" data-day="Dag 1 · 2 nov" data-tag="grund" data-title="Databas, DBMS och första SQL" data-min="12">
-<h2>Databas, DBMS och första SQL</h2>
-<div class="tldr"><b>På 60 sekunder.</b> En <b>databas</b> är organiserad data (kursens: <code>webshop</code>). <b>DBMS</b> är programmet som hanterar den (MySQL Server). <b>DBeaver</b> är en <b>klient</b> där du skriver SQL och ser resultat. <b>SQL</b> (Structured Query Language) är språket klienten skickar till servern. En <b>relationsdatabas</b> lagrar data i tabeller som hör ihop via nycklar.</div>
-
-<h3>De tre rollerna</h3>
-<div class="flow"><span>DBeaver<small>client: skriver SQL, visar resultat</small></span><i>→ SQL →</i><span>MySQL Server<small>DBMS: hanterar databasen</small></span><i>→</i><span>webshop<small>databas: tabeller och data</small></span></div>
-
-<h3>Begrepp i en tabell</h3>
-<table class="stack"><thead><tr><th>Engelska</th><th>Svenska</th><th>Betyder</th><th>Exempel i products</th></tr></thead><tbody>
-<tr><td>table</td><td>tabell</td><td>hela samlingen av en sorts sak</td><td>products</td></tr>
-<tr><td>row</td><td>rad / post</td><td>en konkret förekomst</td><td>101, Wireless Mouse, 249.00</td></tr>
-<tr><td>column</td><td>kolumn / attribut</td><td>en egenskap</td><td>price</td></tr>
-<tr><td>cell</td><td>cell / värde</td><td>ett enskilt värde</td><td>249.00</td></tr>
-</tbody></table>
-
-<h3>SQL – fyra sorters kommandon</h3>
-<table class="stack"><thead><tr><th>Grupp</th><th>Kommandon</th><th>Gör</th></tr></thead><tbody>
-<tr><td>Hämta (DQL)</td><td><code>SELECT</code></td><td>läser data</td></tr>
-<tr><td>Ändra data (DML)</td><td><code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code></td><td>lägger till, ändrar, tar bort rader</td></tr>
-<tr><td>Struktur (DDL)</td><td><code>CREATE</code>, <code>ALTER</code>, <code>DROP</code></td><td>skapar/ändrar tabeller och databaser</td></tr>
-<tr><td>Transaktion</td><td><code>COMMIT</code>, <code>ROLLBACK</code></td><td>bekräftar eller ångrar</td></tr>
-</tbody></table>
-
-<h3>Pseudokod: vad händer när du kör en fråga?</h3>
-<div class="pseudo"><pre>KÖR(sql):                                  # du trycker Ctrl+Enter i DBeaver
+<article class="topic" data-day="Dag 1 · 2 nov" data-min="12" data-n="1" data-tag="grund" data-title="Databas, DBMS och första SQL" id="databas-sql"><h2>Databas, DBMS och första SQL</h2>
+<div class="tldr" id="databas-sql-karna">En <b>databas</b> är organiserad data (kursens: <code>webshop</code>). <b>DBMS</b> är programmet som hanterar den (MySQL Server). <b>DBeaver</b> är en <b>klient</b> där du skriver SQL och ser resultat. <b>SQL</b> (Structured Query Language) är språket klienten skickar till servern. En <b>relationsdatabas</b> lagrar data i tabeller som hör ihop via nycklar.</div>
+<div class="blk pseudoblk" id="databas-sql-pseudo"><div class="pseudo"><pre>KÖR(sql):                                  # du trycker Ctrl+Enter i DBeaver
   klient skickar sql till servern            # DBeaver = klient
   server (DBMS) kontrollerar syntax och behörighet
   OM fel: returnera felmeddelande (t.ex. 1064 syntaxfel)
@@ -31,77 +9,51 @@
   OM INSERT/UPDATE/DELETE: ändra rader, kontrollera constraints
   returnera resultat eller "N rows affected"
   klient visar svaret i en tabell</pre>
-<ol class="why"><li>Klienten lagrar ingenting – allt finns i MySQL Server.</li><li>Constraints (PK, FK, UNIQUE, CHECK) kontrolleras av servern, inte av DBeaver eller Python.</li><li>Samma väg gäller när Python skickar SQL (avsnitt 8): Python är bara en annan klient.</li></ol></div>
-
-<h3>Första frågorna</h3>
-<pre class="code" data-lang="sql" data-db="webshop">SELECT *
+<ol class="why"><li>Klienten lagrar ingenting – allt finns i MySQL Server.</li><li>Constraints (PK, FK, UNIQUE, CHECK) kontrolleras av servern, inte av DBeaver eller Python.</li><li>Samma väg gäller när Python skickar SQL (avsnitt 8): Python är bara en annan klient.</li></ol></div></div>
+<div class="blk exblk" id="databas-sql-exempel"><pre class="code" data-db="webshop" data-lang="sql">SELECT *
 FROM products;          -- alla kolumner, alla rader
 
 SELECT name, price
-FROM products;          -- bara två kolumner (projektion)</pre>
+FROM products;          -- bara två kolumner (projektion)</pre></div>
+<div class="trap" id="databas-sql-fallor"><b>Vanliga fällor</b><ul>
+<li>Blanda ihop databas och DBMS: MySQL är <i>inte</i> databasen, det är programmet som hanterar den.</li>
+<li>DBeaver lagrar ingen data – det är bara klienten.</li>
+<li>Glömt <code>USE webshop;</code> → "No database selected" eller fel tabell.</li>
+<li>Text och datum inom <b>enkla</b> citattecken: <code>'Audio'</code>, <code>'2026-03-12'</code>. Decimalpunkt för tal: <code>249.00</code>.</li></ul></div>
+<div class="exam" id="databas-sql-tenta"><b>Så kan det komma på tentan</b>
+<p>"Förklara skillnaden mellan databas, DBMS och databasklient. Ge kursens exempel." (3 p)</p>
+<details><summary>Modellsvar</summary><p>Databasen är den organiserade datan (webshop med customers, products, orders …). DBMS (databashanteringssystem) är programmet som lagrar, skyddar och hanterar databasen och tar emot SQL – MySQL Server. Klienten är programmet användaren skriver SQL i och ser resultat – DBeaver (eller ett Pythonprogram). 1 p per korrekt roll med exempel.</p></details></div>
+<details class="more" id="databas-sql-mer"><summary>Fördjupning – läs vid behov</summary>
+<h3>De tre rollerna</h3>
+<div class="flow"><span>DBeaver<small>client: skriver SQL, visar resultat</small></span><i>→ SQL →</i><span>MySQL Server<small>DBMS: hanterar databasen</small></span><i>→</i><span>webshop<small>databas: tabeller och data</small></span></div>
+<h3>Begrepp i en tabell</h3>
+<table class="stack"><thead><tr><th>Engelska</th><th>Svenska</th><th>Betyder</th><th>Exempel i products</th></tr></thead><tbody>
+<tr><td>table</td><td>tabell</td><td>hela samlingen av en sorts sak</td><td>products</td></tr>
+<tr><td>row</td><td>rad / post</td><td>en konkret förekomst</td><td>101, Wireless Mouse, 249.00</td></tr>
+<tr><td>column</td><td>kolumn / attribut</td><td>en egenskap</td><td>price</td></tr>
+<tr><td>cell</td><td>cell / värde</td><td>ett enskilt värde</td><td>249.00</td></tr>
+</tbody></table>
+<h3>SQL – fyra sorters kommandon</h3>
+<table class="stack"><thead><tr><th>Grupp</th><th>Kommandon</th><th>Gör</th></tr></thead><tbody>
+<tr><td>Hämta (DQL)</td><td><code>SELECT</code></td><td>läser data</td></tr>
+<tr><td>Ändra data (DML)</td><td><code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code></td><td>lägger till, ändrar, tar bort rader</td></tr>
+<tr><td>Struktur (DDL)</td><td><code>CREATE</code>, <code>ALTER</code>, <code>DROP</code></td><td>skapar/ändrar tabeller och databaser</td></tr>
+<tr><td>Transaktion</td><td><code>COMMIT</code>, <code>ROLLBACK</code></td><td>bekräftar eller ångrar</td></tr>
+</tbody></table>
+<h3>Första frågorna</h3>
 <p><b>Läs så här:</b> <code>SELECT</code> = vilka kolumner? <code>*</code> = alla. <code>FROM</code> = från vilken tabell? Semikolon avslutar satsen. SQL-nyckelord är inte skiftlägeskänsliga, men skriv dem med versaler för läsbarhet.</p>
 <pre class="code" data-lang="sql">USE webshop;            -- välj databas
 SELECT DATABASE();      -- vilken databas är vald?
 SHOW TABLES;            -- vilka tabeller finns?
 SHOW CREATE TABLE products;  -- hur ser definitionen ut?</pre>
 <p class="note">De fyra sista är MySQL-kommandon för att orientera sig i DBeaver. I SQL-labbet här fungerar SELECT-frågorna.</p>
-
-<div class="trap"><b>Vanliga fällor</b><ul>
-<li>Blanda ihop databas och DBMS: MySQL är <i>inte</i> databasen, det är programmet som hanterar den.</li>
-<li>DBeaver lagrar ingen data – det är bara klienten.</li>
-<li>Glömt <code>USE webshop;</code> → "No database selected" eller fel tabell.</li>
-<li>Text och datum inom <b>enkla</b> citattecken: <code>'Audio'</code>, <code>'2026-03-12'</code>. Decimalpunkt för tal: <code>249.00</code>.</li></ul></div>
-
-<div class="exam"><b>Så kan det komma på tentan</b>
-<p>"Förklara skillnaden mellan databas, DBMS och databasklient. Ge kursens exempel." (3 p)</p>
-<details><summary>Modellsvar</summary><p>Databasen är den organiserade datan (webshop med customers, products, orders …). DBMS (databashanteringssystem) är programmet som lagrar, skyddar och hanterar databasen och tar emot SQL – MySQL Server. Klienten är programmet användaren skriver SQL i och ser resultat – DBeaver (eller ett Pythonprogram). 1 p per korrekt roll med exempel.</p></details></div>
+</details>
 <button class="practice" data-topic="grund">Öva på avsnittet</button>
 </article>
-
 <!-- ============ AVSNITT 2 ============ -->
-<article class="topic" id="modellering" data-n="2" data-day="Dag 2 · 4 nov" data-tag="modell" data-title="Datamodellering och ER-diagram" data-min="20">
-<h2>Datamodellering och ER-diagram</h2>
-<div class="tldr"><b>På 60 sekunder.</b> Utgå från <b>verksamhetens behov</b>. Hitta <b>entiteter</b> (saker att komma ihåg), deras <b>attribut</b> och <b>samband</b>. Varje entitet får en <b>primärnyckel (PK)</b>. Samband uttrycks med <b>främmande nyckel (FK)</b> på N-sidan. <b>Kardinalitet</b>: 1:1, 1:N, N:M. Ett N:M-samband ersätts med en <b>kopplingstabell</b> (junction entity) med två FK – ofta en <b>sammansatt PK</b>.</div>
-
-<h3>Typ, förekomst, attribut, värde</h3>
-<table class="stack"><thead><tr><th>Begrepp</th><th>Exempel</th></tr></thead><tbody>
-<tr><td>Entitetstyp (typ)</td><td>Product</td></tr>
-<tr><td>Förekomst (instans)</td><td>produkt 101</td></tr>
-<tr><td>Attribut</td><td>price</td></tr>
-<tr><td>Värde</td><td>249.00</td></tr></tbody></table>
-
-<h3>Nycklar</h3>
-<dl class="defs">
-<dt>Primärnyckel (PK)</dt><dd>Identifierar en förekomst <b>unikt</b>. Får inte upprepas och inte vara NULL. Två kunder kan heta Anna Andersson – därför ett <code>customer_id</code>.</dd>
-<dt>Främmande nyckel (FK)</dt><dd>Kolumn som <b>refererar</b> till en PK i en annan tabell. <code>orders.customer_id → customers.customer_id</code>. Samma FK-värde får förekomma många gånger.</dd>
-<dt>Sammansatt PK</dt><dd>PK av flera kolumner. <code>order_items (order_id, product_id)</code>: varje id får återkomma, men <b>paret</b> är unikt.</dd>
-<dt>Kandidatnyckel / UNIQUE</dt><dd>Något annat som också är unikt, t.ex. <code>email</code>. Blir <code>UNIQUE</code>-constraint.</dd></dl>
-
-<h3>Kardinalitet</h3>
-<div class="cards3">
-<div><b>1:1</b><p>Högst en åt varje håll. Ex: person – pass.</p></div>
-<div><b>1:N</b><p>En kund kan ha <b>0, 1 eller flera</b> orders. Varje order hör till <b>exakt en</b> kund. FK ligger på N-sidan (orders).</p></div>
-<div><b>N:M</b><p>En order har flera produkter och en produkt finns i flera orders. Löses med kopplingstabellen <code>order_items</code>.</p></div></div>
-<p>N och M betyder "många möjliga". Minsta antal (0 eller 1) beskrivs med ord eller med notation som <code>0..*</code> och <code>1</code> (som i ditt ER-diagram: Borrower 1 — 0..* Loan).</p>
-
-<h3>Webshoppens ER-modell</h3>
-<figure class="er" aria-label="ER-diagram webshop">
-<svg viewBox="0 0 760 300" role="img">
-<defs><marker id="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M0,6 L11,0 M0,6 L11,6 M0,6 L11,12" stroke="currentColor" fill="none" stroke-width="1.4"/></marker></defs>
-<g class="ent"><rect x="10" y="20" width="170" height="74" rx="6"/><text x="22" y="42" class="h">customers</text><text x="22" y="62">customer_id PK</text><text x="22" y="80">first_name, email UQ</text></g>
-<g class="ent"><rect x="290" y="20" width="170" height="74" rx="6"/><text x="302" y="42" class="h">orders</text><text x="302" y="62">order_id PK</text><text x="302" y="80">customer_id FK, status</text></g>
-<g class="ent"><rect x="290" y="190" width="170" height="92" rx="6"/><text x="302" y="212" class="h">order_items</text><text x="302" y="232">order_id PK-del, FK</text><text x="302" y="250">product_id PK-del, FK</text><text x="302" y="268">quantity, unit_price</text></g>
-<g class="ent"><rect x="580" y="190" width="170" height="74" rx="6"/><text x="592" y="212" class="h">products</text><text x="592" y="232">product_id PK</text><text x="592" y="250">category_id FK, price</text></g>
-<g class="ent"><rect x="580" y="20" width="170" height="74" rx="6"/><text x="592" y="42" class="h">categories</text><text x="592" y="62">category_id PK</text><text x="592" y="80">name UQ</text></g>
-<g class="rel"><line x1="180" y1="57" x2="288" y2="57" marker-end="url(#crow)"/><text x="186" y="50">1</text><text x="270" y="50">N</text>
-<line x1="375" y1="94" x2="375" y2="188" marker-end="url(#crow)"/><text x="382" y="110">1</text><text x="382" y="182">N</text>
-<line x1="580" y1="236" x2="462" y2="236" marker-end="url(#crow)"/><text x="566" y="228">1</text><text x="468" y="228">N</text>
-<line x1="665" y1="94" x2="665" y2="188" marker-end="url(#crow)"/><text x="672" y="110">1</text><text x="672" y="182">N</text></g>
-</svg>
-<figcaption>Kråkfoten (tre streck) markerar "många"-sidan. FK ligger alltid där kråkfoten är.</figcaption></figure>
-
-<h3>Pseudokod: så bygger du en modell</h3>
-<div class="pseudo"><pre>MODELLERA(verksamhet):
+<article class="topic" data-day="Dag 2 · 4 nov" data-min="20" data-n="2" data-tag="modell" data-title="Datamodellering och ER-diagram" id="modellering"><h2>Datamodellering och ER-diagram</h2>
+<div class="tldr" id="modellering-karna">Utgå från <b>verksamhetens behov</b>. Hitta <b>entiteter</b> (saker att komma ihåg), deras <b>attribut</b> och <b>samband</b>. Varje entitet får en <b>primärnyckel (PK)</b>. Samband uttrycks med <b>främmande nyckel (FK)</b> på N-sidan. <b>Kardinalitet</b>: 1:1, 1:N, N:M. Ett N:M-samband ersätts med en <b>kopplingstabell</b> (junction entity) med två FK – ofta en <b>sammansatt PK</b>.</div>
+<div class="blk pseudoblk" id="modellering-pseudo"><div class="pseudo"><pre>MODELLERA(verksamhet):
   1  skriv 2–5 meningar om behov, regler, avgränsning
   2  entiteter ← substantiv som systemet måste MINNAS
   3  FÖR varje entitet:
@@ -114,31 +66,67 @@ SHOW CREATE TABLE products;  -- hur ser definitionen ut?</pre>
                  attribut som beskriver KOPPLINGEN hamnar här
   5  pröva modellen med exempelrader → justera
   6  normalisera (avsnitt 4) → uppdatera modellen</pre>
-<ol class="why"><li>Behovet styr – inte tekniken.</li><li>"Kund", "order", "produkt" – inte "knapp" eller "skärm".</li><li>PK ska vara stabil och unik; namn duger inte.</li><li>Ställ <i>båda</i> frågorna – annars missar du N:M.</li><li>Antal och köppris beskriver <i>en produkt i en viss order</i> → hör hemma i order_items.</li><li>Exempelrader avslöjar fel tidigt.</li></ol></div>
-
-<h3>Produktpris vs köppris (klassisk tentafråga)</h3>
-<p><code>products.price</code> = <b>dagens</b> pris. <code>order_items.unit_price</code> = priset <b>vid köpet</b>. När dagens pris ändras från 249 till 279 ska köpet fortfarande visa 229. Två olika fakta → två kolumner. Det är <i>inte</i> redundans.</p>
-
-<div class="proj"><b>I ditt projekt (bibliotek).</b> <code>borrowers 1—0..* loans 0..*—1 copies 0..*—1 titles</code>. N:M mellan låntagare och exemplar löses med <code>loans</code>, som har eget <code>loan_id</code> (samma par kan förekomma flera gånger över tid – därför duger inte (borrower_id, copy_id) som PK). <code>titles</code> och <code>copies</code> är separata: titeln är verket, exemplaret är den fysiska boken.</div>
-
-<div class="trap"><b>Vanliga fällor</b><ul>
+<ol class="why"><li>Behovet styr – inte tekniken.</li><li>"Kund", "order", "produkt" – inte "knapp" eller "skärm".</li><li>PK ska vara stabil och unik; namn duger inte.</li><li>Ställ <i>båda</i> frågorna – annars missar du N:M.</li><li>Antal och köppris beskriver <i>en produkt i en viss order</i> → hör hemma i order_items.</li><li>Exempelrader avslöjar fel tidigt.</li></ol></div></div>
+<div class="blk exblk" id="modellering-exempel"><figure aria-label="ER-diagram webshop" class="er">
+<svg role="img" viewbox="0 0 760 300">
+<defs><marker id="crow" markerheight="12" markerwidth="12" orient="auto-start-reverse" refx="11" refy="6" viewbox="0 0 12 12"><path d="M0,6 L11,0 M0,6 L11,6 M0,6 L11,12" fill="none" stroke="currentColor" stroke-width="1.4"></path></marker></defs>
+<g class="ent"><rect height="74" rx="6" width="170" x="10" y="20"></rect><text class="h" x="22" y="42">customers</text><text x="22" y="62">customer_id PK</text><text x="22" y="80">first_name, email UQ</text></g>
+<g class="ent"><rect height="74" rx="6" width="170" x="290" y="20"></rect><text class="h" x="302" y="42">orders</text><text x="302" y="62">order_id PK</text><text x="302" y="80">customer_id FK, status</text></g>
+<g class="ent"><rect height="92" rx="6" width="170" x="290" y="190"></rect><text class="h" x="302" y="212">order_items</text><text x="302" y="232">order_id PK-del, FK</text><text x="302" y="250">product_id PK-del, FK</text><text x="302" y="268">quantity, unit_price</text></g>
+<g class="ent"><rect height="74" rx="6" width="170" x="580" y="190"></rect><text class="h" x="592" y="212">products</text><text x="592" y="232">product_id PK</text><text x="592" y="250">category_id FK, price</text></g>
+<g class="ent"><rect height="74" rx="6" width="170" x="580" y="20"></rect><text class="h" x="592" y="42">categories</text><text x="592" y="62">category_id PK</text><text x="592" y="80">name UQ</text></g>
+<g class="rel"><line marker-end="url(#crow)" x1="180" x2="288" y1="57" y2="57"></line><text x="186" y="50">1</text><text x="270" y="50">N</text>
+<line marker-end="url(#crow)" x1="375" x2="375" y1="94" y2="188"></line><text x="382" y="110">1</text><text x="382" y="182">N</text>
+<line marker-end="url(#crow)" x1="580" x2="462" y1="236" y2="236"></line><text x="566" y="228">1</text><text x="468" y="228">N</text>
+<line marker-end="url(#crow)" x1="665" x2="665" y1="94" y2="188"></line><text x="672" y="110">1</text><text x="672" y="182">N</text></g>
+</svg>
+<figcaption>Kråkfoten (tre streck) markerar "många"-sidan. FK ligger alltid där kråkfoten är.</figcaption></figure></div>
+<div class="proj" id="modellering-projekt"><b>I ditt projekt (bibliotek).</b> <code>borrowers 1—0..* loans 0..*—1 copies 0..*—1 titles</code>. N:M mellan låntagare och exemplar löses med <code>loans</code>, som har eget <code>loan_id</code> (samma par kan förekomma flera gånger över tid – därför duger inte (borrower_id, copy_id) som PK). <code>titles</code> och <code>copies</code> är separata: titeln är verket, exemplaret är den fysiska boken.</div>
+<div class="trap" id="modellering-fallor"><b>Vanliga fällor</b><ul>
 <li>FK på fel sida i 1:N – den ska ligga på N-sidan (orders har customer_id, inte tvärtom).</li>
 <li>Lista i en kolumn (<code>product_ids = "101,102"</code>) istället för kopplingstabell.</li>
 <li>Sammansatt PK när samma par kan återkomma (lån över tid) – använd eget id.</li>
 <li>Kardinalitet bara åt ett håll.</li></ul></div>
-
-<div class="exam"><b>Så kan det komma på tentan</b>
+<div class="exam" id="modellering-tenta"><b>Så kan det komma på tentan</b>
 <p>"Ett gym har medlemmar och pass. En medlem kan boka många pass, ett pass kan bokas av många medlemmar. Rita/beskriv modellen med PK, FK och kardinalitet. Var lagras bokningsdatum?" (5 p)</p>
 <details><summary>Modellsvar</summary><p>members(member_id PK, name, email UQ) · classes(class_id PK, name, starts_at, capacity) · bookings(member_id FK→members, class_id FK→classes, booked_at; PK (member_id, class_id)). members 1—N bookings N—1 classes, alltså N:M via bookings. Bokningsdatum beskriver kopplingen → bookings.booked_at. Poäng: entiteter 1, PK 1, kopplingstabell 1, FK 1, kardinalitet + attribut på rätt plats 1.</p></details></div>
+<details class="more" id="modellering-mer"><summary>Fördjupning – läs vid behov</summary>
+<h3>Typ, förekomst, attribut, värde</h3>
+<table class="stack"><thead><tr><th>Begrepp</th><th>Exempel</th></tr></thead><tbody>
+<tr><td>Entitetstyp (typ)</td><td>Product</td></tr>
+<tr><td>Förekomst (instans)</td><td>produkt 101</td></tr>
+<tr><td>Attribut</td><td>price</td></tr>
+<tr><td>Värde</td><td>249.00</td></tr></tbody></table>
+<h3>Nycklar</h3>
+<dl class="defs">
+<dt>Primärnyckel (PK)</dt><dd>Identifierar en förekomst <b>unikt</b>. Får inte upprepas och inte vara NULL. Två kunder kan heta Anna Andersson – därför ett <code>customer_id</code>.</dd>
+<dt>Främmande nyckel (FK)</dt><dd>Kolumn som <b>refererar</b> till en PK i en annan tabell. <code>orders.customer_id → customers.customer_id</code>. Samma FK-värde får förekomma många gånger.</dd>
+<dt>Sammansatt PK</dt><dd>PK av flera kolumner. <code>order_items (order_id, product_id)</code>: varje id får återkomma, men <b>paret</b> är unikt.</dd>
+<dt>Kandidatnyckel / UNIQUE</dt><dd>Något annat som också är unikt, t.ex. <code>email</code>. Blir <code>UNIQUE</code>-constraint.</dd></dl>
+<h3>Kardinalitet</h3>
+<div class="cards3">
+<div><b>1:1</b><p>Högst en åt varje håll. Ex: person – pass.</p></div>
+<div><b>1:N</b><p>En kund kan ha <b>0, 1 eller flera</b> orders. Varje order hör till <b>exakt en</b> kund. FK ligger på N-sidan (orders).</p></div>
+<div><b>N:M</b><p>En order har flera produkter och en produkt finns i flera orders. Löses med kopplingstabellen <code>order_items</code>.</p></div></div>
+<p>N och M betyder "många möjliga". Minsta antal (0 eller 1) beskrivs med ord eller med notation som <code>0..*</code> och <code>1</code> (som i ditt ER-diagram: Borrower 1 — 0..* Loan).</p>
+<h3>Webshoppens ER-modell</h3>
+<h3>Produktpris vs köppris (klassisk tentafråga)</h3>
+<p><code>products.price</code> = <b>dagens</b> pris. <code>order_items.unit_price</code> = priset <b>vid köpet</b>. När dagens pris ändras från 249 till 279 ska köpet fortfarande visa 229. Två olika fakta → två kolumner. Det är <i>inte</i> redundans.</p>
+</details>
 <button class="practice" data-topic="modell">Öva på avsnittet</button>
 </article>
-
 <!-- ============ AVSNITT 3 ============ -->
-<article class="topic" id="where" data-n="3" data-day="Dag 3 · 9 nov" data-tag="where" data-title="WHERE, ORDER BY och NULL" data-min="12">
-<h2>WHERE, ORDER BY och NULL</h2>
-<div class="tldr"><b>På 60 sekunder.</b> <code>WHERE</code> väljer <b>vilka rader</b> som kommer med – villkoret prövas på varje rad. Jämförelser: <code>= &lt;&gt; &lt; &gt; &lt;= &gt;=</code>. Kombinera med <code>AND</code>, <code>OR</code>, <code>NOT</code>. Snabbformer: <code>BETWEEN</code>, <code>IN</code>, <code>LIKE</code>. <b>NULL</b> testas med <code>IS NULL</code> – aldrig <code>= NULL</code>. <code>ORDER BY</code> sorterar, annars är ordningen inte garanterad.</div>
-
-<pre class="code" data-lang="sql" data-db="webshop">SELECT product_id, name, price
+<article class="topic" data-day="Dag 3 · 9 nov" data-min="12" data-n="3" data-tag="where" data-title="WHERE, ORDER BY och NULL" id="where"><h2>WHERE, ORDER BY och NULL</h2>
+<div class="tldr" id="where-karna"><code>WHERE</code> väljer <b>vilka rader</b> som kommer med – villkoret prövas på varje rad. Jämförelser: <code>= &lt;&gt; &lt; &gt; &lt;= &gt;=</code>. Kombinera med <code>AND</code>, <code>OR</code>, <code>NOT</code>. Snabbformer: <code>BETWEEN</code>, <code>IN</code>, <code>LIKE</code>. <b>NULL</b> testas med <code>IS NULL</code> – aldrig <code>= NULL</code>. <code>ORDER BY</code> sorterar, annars är ordningen inte garanterad.</div>
+<div class="blk pseudoblk" id="where-pseudo"><div class="pseudo"><pre>SELECT-med-WHERE(tabell, villkor, kolumner):
+  resultat ← []
+  FÖR varje rad i tabell:            -- FROM
+     OM villkor(rad) är SANT:        -- WHERE (okänt/NULL räknas som falskt)
+        resultat.lägg_till(rad)
+  sortera resultat om ORDER BY finns
+  returnera bara valda kolumner      -- SELECT</pre>
+<ol class="why"><li>WHERE arbetar <b>en rad i taget</b> – därför kan den inte innehålla COUNT() (se avsnitt 7).</li><li>NULL-jämförelser blir varken sanna eller falska → raden faller bort.</li></ol></div></div>
+<div class="blk exblk" id="where-exempel"><pre class="code" data-db="webshop" data-lang="sql">SELECT product_id, name, price
 FROM products
 WHERE price &lt; 500;                 -- 101,102,104,105,111,114,115 … (kursdatan)
 
@@ -151,81 +139,36 @@ SELECT name FROM products
 WHERE name LIKE '%Mouse%';         -- % = valfri text, _ = exakt ett tecken
 
 SELECT name FROM products
-WHERE description IS NULL;         -- USB-C Cable</pre>
-
+WHERE description IS NULL;         -- USB-C Cable</pre></div>
+<div class="trap" id="where-fallor"><b>Vanliga fällor</b><ul>
+<li><code>= NULL</code> istället för <code>IS NULL</code>.</li>
+<li>Dubbla citattecken eller inga citattecken runt text: <code>WHERE name = Wireless Mouse</code> blir syntaxfel.</li>
+<li>Glömma att <code>BETWEEN</code> är inklusive.</li>
+<li>AND/OR utan parenteser.</li>
+<li>Tro att raderna kommer i en viss ordning utan <code>ORDER BY</code>.</li></ul></div>
+<div class="exam" id="where-tenta"><b>Så kan det komma på tentan</b>
+<p>"Skriv en fråga som visar namn och pris på produkter som kostar minst 200 men under 1000 kr och har något i lager, dyrast först." (3 p)</p>
+<details><summary>Modellsvar</summary><pre class="code" data-db="webshop" data-lang="sql">SELECT name, price
+FROM products
+WHERE price &gt;= 200 AND price &lt; 1000
+  AND stock_quantity &gt; 0
+ORDER BY price DESC;</pre><p>Notera <code>&lt; 1000</code> – BETWEEN 200 AND 1000 vore fel eftersom 1000 då kommer med.</p></details></div>
+<details class="more" id="where-mer"><summary>Fördjupning – läs vid behov</summary>
 <table class="stack"><thead><tr><th>Villkor</th><th>Betyder</th></tr></thead><tbody>
 <tr><td><code>price = 249</code></td><td>exakt 249</td></tr>
 <tr><td><code>price &lt; 249</code> vs <code>price &lt;= 249</code></td><td>249 kommer bara med i det andra (gränsfall!)</td></tr>
 <tr><td><code>stock_quantity &gt;= 20</code></td><td>minst 20</td></tr>
 <tr><td><code>status &lt;&gt; 'cancelled'</code></td><td>inte lika med (även <code>!=</code>)</td></tr>
 <tr><td><code>a OR b AND c</code></td><td>AND binder hårdare: <code>a OR (b AND c)</code>. Använd parenteser!</td></tr></tbody></table>
-
 <h3>NULL – saknat värde</h3>
 <p><code>NULL</code> är <b>inte</b> 0 och <b>inte</b> tom text <code>''</code>. Varje jämförelse med NULL blir "okänd" – därför ger <code>WHERE description = NULL</code> <b>0 rader</b>. Använd <code>IS NULL</code> / <code>IS NOT NULL</code>. I ditt projekt betyder <code>returned_date IS NULL</code> att lånet är aktivt.</p>
-
-<div class="pseudo"><pre>SELECT-med-WHERE(tabell, villkor, kolumner):
-  resultat ← []
-  FÖR varje rad i tabell:            -- FROM
-     OM villkor(rad) är SANT:        -- WHERE (okänt/NULL räknas som falskt)
-        resultat.lägg_till(rad)
-  sortera resultat om ORDER BY finns
-  returnera bara valda kolumner      -- SELECT</pre>
-<ol class="why"><li>WHERE arbetar <b>en rad i taget</b> – därför kan den inte innehålla COUNT() (se avsnitt 7).</li><li>NULL-jämförelser blir varken sanna eller falska → raden faller bort.</li></ol></div>
-
-<div class="trap"><b>Vanliga fällor</b><ul>
-<li><code>= NULL</code> istället för <code>IS NULL</code>.</li>
-<li>Dubbla citattecken eller inga citattecken runt text: <code>WHERE name = Wireless Mouse</code> blir syntaxfel.</li>
-<li>Glömma att <code>BETWEEN</code> är inklusive.</li>
-<li>AND/OR utan parenteser.</li>
-<li>Tro att raderna kommer i en viss ordning utan <code>ORDER BY</code>.</li></ul></div>
-<div class="exam"><b>Så kan det komma på tentan</b>
-<p>"Skriv en fråga som visar namn och pris på produkter som kostar minst 200 men under 1000 kr och har något i lager, dyrast först." (3 p)</p>
-<details><summary>Modellsvar</summary><pre class="code" data-lang="sql" data-db="webshop">SELECT name, price
-FROM products
-WHERE price &gt;= 200 AND price &lt; 1000
-  AND stock_quantity &gt; 0
-ORDER BY price DESC;</pre><p>Notera <code>&lt; 1000</code> – BETWEEN 200 AND 1000 vore fel eftersom 1000 då kommer med.</p></details></div>
+</details>
 <button class="practice" data-topic="where">Öva på avsnittet</button>
 </article>
-
 <!-- ============ AVSNITT 4 ============ -->
-<article class="topic" id="normalisering" data-n="4" data-day="Dag 3 · 9 nov" data-tag="norm" data-title="Normalisering 1NF–3NF och anomalier" data-min="25">
-<h2>Normalisering: anomalier, 1NF, 2NF, 3NF</h2>
-<div class="tldr"><b>På 60 sekunder.</b> Normalisering = fördela fakta efter <b>beroenden</b> så att varje fakta lagras <b>på ett ställe</b>, och behålla sambanden med nycklar. Det förebygger tre <b>anomalier</b>: update, insertion, deletion. <b>1NF</b>: ett atomärt värde per cell. <b>2NF</b>: 1NF + inget icke-nyckelattribut beror på bara <i>en del</i> av en sammansatt nyckel. <b>3NF</b>: 2NF + inga <i>transitiva</i> beroenden (nyckel → icke-nyckel → icke-nyckel). 2NF kräver 1NF, 3NF kräver 2NF.</div>
-
-<h3>Utgångsläget: kursregistret (Enrollment)</h3>
-<div class="scroll"><table class="data"><thead><tr><th>student_id</th><th>student_name</th><th>course_id</th><th>course_name</th><th>teacher_id</th><th>teacher_name</th><th>grade</th></tr></thead><tbody>
-<tr><td>1</td><td>Lina</td><td>PY</td><td>Python</td><td>7</td><td>Alex</td><td>G</td></tr>
-<tr><td>1</td><td>Lina</td><td>DB</td><td>Databehandling</td><td>8</td><td>Kim</td><td>VG</td></tr>
-<tr><td>1</td><td>Lina</td><td>WEB</td><td>Webbutveckling</td><td>7</td><td>Alex</td><td>G</td></tr>
-<tr><td>6</td><td>Amir</td><td>TEST</td><td>Testning</td><td>9</td><td>Robin</td><td>VG</td></tr></tbody></table></div>
-<p>Nyckel: <b>(student_id, course_id)</b>. Regler: en kurs har en ansvarig lärare; en student har en registrering per kurs.</p>
-
-<h3>De tre anomalierna</h3>
-<table class="stack"><thead><tr><th>Anomali</th><th>Definition</th><th>I kursregistret</th></tr></thead><tbody>
-<tr><td><b>Update</b> (uppdatering)</td><td>Samma fakta finns på flera rader → måste ändras överallt, annars motsäger raderna varandra.</td><td>Lina byter namn → alla hennes kursrader måste ändras.</td></tr>
-<tr><td><b>Insertion</b> (införing)</td><td>Man kan inte lagra ett fakta utan ett annat, orelaterat fakta.</td><td>Kursen UX kan inte läggas in förrän en student registreras.</td></tr>
-<tr><td><b>Deletion</b> (borttagning)</td><td>Att ta bort en rad raderar oavsiktligt annat fakta.</td><td>Amirs enda registrering tas bort → fakta om kursen TEST och läraren Robin försvinner.</td></tr></tbody></table>
-
-<h3>Funktionellt beroende (FD) – verktyget</h3>
-<p><code>X → Y</code> läses "X bestämmer Y": samma X-värde ger alltid samma Y-värde. I registret: <code>student_id → student_name</code>, <code>course_id → course_name, teacher_id</code>, <code>teacher_id → teacher_name</code>, <code>(student_id, course_id) → grade</code>.</p>
-
-<h3>Normalformerna steg för steg</h3>
-<table class="stack"><thead><tr><th>Form</th><th>Kontrollfråga</th><th>Åtgärd i exemplet</th></tr></thead><tbody>
-<tr><td><b>1NF</b></td><td>Har varje cell ett enda atomärt värde? Inga upprepade grupper?</td><td>"070-1111111, 073-2222222" i en cell → ny tabell StudentPhone(student_id, phone_number), ett nummer per rad.</td></tr>
-<tr><td><b>2NF</b></td><td>Beror ett icke-nyckelattribut på bara en DEL av den sammansatta nyckeln? (Gäller bara sammansatta nycklar.)</td><td>student_name beror bara på student_id → Student. course_name/teacher_* beror bara på course_id → Course. grade beror på hela nyckeln → stannar i Enrollment.</td></tr>
-<tr><td><b>3NF</b></td><td>Bestäms ett icke-nyckelattribut via ett annat icke-nyckelattribut? (transitivt)</td><td>course_id → teacher_id → teacher_name → Teacher(teacher_id, teacher_name); Course behåller teacher_id som FK.</td></tr></tbody></table>
-
-<h3>Slutstruktur</h3>
-<table class="stack"><thead><tr><th>Tabell</th><th>PK</th><th>Övrigt</th></tr></thead><tbody>
-<tr><td>Student</td><td>student_id</td><td>student_name</td></tr>
-<tr><td>Teacher</td><td>teacher_id</td><td>teacher_name</td></tr>
-<tr><td>Course</td><td>course_id</td><td>course_name, teacher_id (FK)</td></tr>
-<tr><td>Enrollment</td><td>(student_id, course_id)</td><td>grade · båda id är FK</td></tr></tbody></table>
-<p><b>Kontroll:</b> Lina byter namn → en rad i Student. Kurs UX utan studenter → en rad i Course. Amirs registrering tas bort → Student, Course och Teacher finns kvar. Alex byter namn → en rad i Teacher. Och ingen information har förlorats: Enrollment(2, WEB, G) → Student 2 = Omar → Course WEB, teacher 7 → Teacher 7 = Alex.</p>
-
-<h3>Algoritmen (pseudokod)</h3>
-<div class="pseudo"><pre>NORMALISERA(tabell T, nyckel K):
+<article class="topic" data-day="Dag 3 · 9 nov" data-min="25" data-n="4" data-tag="norm" data-title="Normalisering 1NF–3NF och anomalier" id="normalisering"><h2>Normalisering: anomalier, 1NF, 2NF, 3NF</h2>
+<div class="tldr" id="normalisering-karna">Normalisering = fördela fakta efter <b>beroenden</b> så att varje fakta lagras <b>på ett ställe</b>, och behålla sambanden med nycklar. Det förebygger tre <b>anomalier</b>: update, insertion, deletion. <b>1NF</b>: ett atomärt värde per cell. <b>2NF</b>: 1NF + inget icke-nyckelattribut beror på bara <i>en del</i> av en sammansatt nyckel. <b>3NF</b>: 2NF + inga <i>transitiva</i> beroenden (nyckel → icke-nyckel → icke-nyckel). 2NF kräver 1NF, 3NF kräver 2NF.</div>
+<div class="blk pseudoblk" id="normalisering-pseudo"><div class="pseudo"><pre>NORMALISERA(tabell T, nyckel K):
   # 1NF
   FÖR varje kolumn c med flera värden / upprepad grupp:
      skapa T_c(K, c_värde) med en rad per värde; ta bort c ur T
@@ -240,7 +183,48 @@ ORDER BY price DESC;</pre><p>Notera <code>&lt; 1000</code> – BETWEEN 200 AND 1
         flytta a till tabell(b PK, a …); behåll b i T som FK
   kontrollera: kan alla ursprungliga rader återskapas via JOIN?
   kontrollera: update/insert/delete-fallen är lösta</pre>
-<ol class="why"><li>Atomära värden gör att varje nummer kan läggas till/ändras separat.</li><li>Beroendena kommer från <b>reglerna</b> ("en kurs har en lärare"), inte från slumpen i exempeldata.</li><li>2NF bryter <b>delberoenden</b>.</li><li>3NF bryter <b>transitiva</b> beroenden.</li><li>Uppdelningen får inte tappa information (förlustfri).</li></ol></div>
+<ol class="why"><li>Atomära värden gör att varje nummer kan läggas till/ändras separat.</li><li>Beroendena kommer från <b>reglerna</b> ("en kurs har en lärare"), inte från slumpen i exempeldata.</li><li>2NF bryter <b>delberoenden</b>.</li><li>3NF bryter <b>transitiva</b> beroenden.</li><li>Uppdelningen får inte tappa information (förlustfri).</li></ol></div></div><div class="blk exblk" id="normalisering-exempel"><h4>Utgångsläget: kursregistret (Enrollment)</h4>
+<div class="scroll"><table class="data"><thead><tr><th>student_id</th><th>student_name</th><th>course_id</th><th>course_name</th><th>teacher_id</th><th>teacher_name</th><th>grade</th></tr></thead><tbody>
+<tr><td>1</td><td>Lina</td><td>PY</td><td>Python</td><td>7</td><td>Alex</td><td>G</td></tr>
+<tr><td>1</td><td>Lina</td><td>DB</td><td>Databehandling</td><td>8</td><td>Kim</td><td>VG</td></tr>
+<tr><td>1</td><td>Lina</td><td>WEB</td><td>Webbutveckling</td><td>7</td><td>Alex</td><td>G</td></tr>
+<tr><td>6</td><td>Amir</td><td>TEST</td><td>Testning</td><td>9</td><td>Robin</td><td>VG</td></tr></tbody></table></div>
+<p>Nyckel: <b>(student_id, course_id)</b>. Regler: en kurs har en ansvarig lärare; en student har en registrering per kurs.</p>
+<h4>Normalformerna steg för steg</h4>
+<table class="stack"><thead><tr><th>Form</th><th>Kontrollfråga</th><th>Åtgärd i exemplet</th></tr></thead><tbody>
+<tr><td><b>1NF</b></td><td>Har varje cell ett enda atomärt värde? Inga upprepade grupper?</td><td>"070-1111111, 073-2222222" i en cell → ny tabell StudentPhone(student_id, phone_number), ett nummer per rad.</td></tr>
+<tr><td><b>2NF</b></td><td>Beror ett icke-nyckelattribut på bara en DEL av den sammansatta nyckeln? (Gäller bara sammansatta nycklar.)</td><td>student_name beror bara på student_id → Student. course_name/teacher_* beror bara på course_id → Course. grade beror på hela nyckeln → stannar i Enrollment.</td></tr>
+<tr><td><b>3NF</b></td><td>Bestäms ett icke-nyckelattribut via ett annat icke-nyckelattribut? (transitivt)</td><td>course_id → teacher_id → teacher_name → Teacher(teacher_id, teacher_name); Course behåller teacher_id som FK.</td></tr></tbody></table>
+<h4>Slutstruktur</h4>
+<table class="stack"><thead><tr><th>Tabell</th><th>PK</th><th>Övrigt</th></tr></thead><tbody>
+<tr><td>Student</td><td>student_id</td><td>student_name</td></tr>
+<tr><td>Teacher</td><td>teacher_id</td><td>teacher_name</td></tr>
+<tr><td>Course</td><td>course_id</td><td>course_name, teacher_id (FK)</td></tr>
+<tr><td>Enrollment</td><td>(student_id, course_id)</td><td>grade · båda id är FK</td></tr></tbody></table>
+<p><b>Kontroll:</b> Lina byter namn → en rad i Student. Kurs UX utan studenter → en rad i Course. Amirs registrering tas bort → Student, Course och Teacher finns kvar. Alex byter namn → en rad i Teacher. Och ingen information har förlorats: Enrollment(2, WEB, G) → Student 2 = Omar → Course WEB, teacher 7 → Teacher 7 = Alex.</p>
+</div>
+<div class="trap" id="normalisering-fallor"><b>Vanliga fällor</b><ul>
+<li>Säga "2NF-problem" när nyckeln är enkel – 2NF handlar bara om sammansatta nycklar.</li>
+<li>Flytta ut <code>unit_price</code> till Product – det är köppriset och hör till orderraden.</li>
+<li>Glömma att lämna kvar FK när en kolumn flyttas ut (då tappas kopplingen).</li>
+<li>Blanda ihop update- och deletion-anomali. Tips: <b>U</b>=ändra på många ställen, <b>I</b>=kan inte lägga in, <b>D</b>=borttagning raderar mer än tänkt.</li></ul></div>
+<div class="exam" id="normalisering-tenta"><b>Så kan det komma på tentan</b> (stor uppgift, ofta 16–18)
+<p>Du får en onormaliserad tabell och ska: a) ange nyckeln, b) ge exempel på varje anomali, c) lista beroenden, d) 1NF, e) 2NF, f) 3NF, g) ange PK/FK för slutliga tabeller, h) visa att en ursprunglig rad kan återskapas. Se provtentorna under <a href="#tenta">Tentamen</a>.</p></div>
+<details class="more" id="normalisering-mer"><summary>Fördjupning – läs vid behov</summary>
+
+
+
+<h3>De tre anomalierna</h3>
+<table class="stack"><thead><tr><th>Anomali</th><th>Definition</th><th>I kursregistret</th></tr></thead><tbody>
+<tr><td><b>Update</b> (uppdatering)</td><td>Samma fakta finns på flera rader → måste ändras överallt, annars motsäger raderna varandra.</td><td>Lina byter namn → alla hennes kursrader måste ändras.</td></tr>
+<tr><td><b>Insertion</b> (införing)</td><td>Man kan inte lagra ett fakta utan ett annat, orelaterat fakta.</td><td>Kursen UX kan inte läggas in förrän en student registreras.</td></tr>
+<tr><td><b>Deletion</b> (borttagning)</td><td>Att ta bort en rad raderar oavsiktligt annat fakta.</td><td>Amirs enda registrering tas bort → fakta om kursen TEST och läraren Robin försvinner.</td></tr></tbody></table>
+<h3>Funktionellt beroende (FD) – verktyget</h3>
+<p><code>X → Y</code> läses "X bestämmer Y": samma X-värde ger alltid samma Y-värde. I registret: <code>student_id → student_name</code>, <code>course_id → course_name, teacher_id</code>, <code>teacher_id → teacher_name</code>, <code>(student_id, course_id) → grade</code>.</p>
+
+
+
+
 
 <h3>Fler fall från verkstaden (A–H)</h3>
 <details class="case"><summary>A · Bokningar (Bokning_ID, Datum, Kund_ID, Kundnamn, Telefonnummer, Rum_ID, Rum, Kapacitet, Timmar)</summary>
@@ -249,22 +233,33 @@ ORDER BY price DESC;</pre><p>Notera <code>&lt; 1000</code> – BETWEEN 200 AND 1
 <p>Nyckel (person_id, project_id). 2NF: person_name ← person_id; project_name, manager_id ← project_id. Kvar i Assignment: hourly_rate, hours_worked (beror på hela nyckeln – Lina har olika timpris i olika projekt). 3NF: project_id → manager_id → manager_name → Manager-tabell. Slut: Person, Manager, Project(manager_id FK), Assignment(PK person_id+project_id).</p></details>
 <details class="case"><summary>C · Beställningar (order, kund, produkt, antal, pris)</summary>
 <p>Customer, Product(current_price), Order(order_id, order_date, customer_id FK), OrderLine(PK order_id+product_id, quantity, unit_price). Två priser = två fakta: current_price i Product, unit_price på raden. Order 501: 2 × 249 + 1 × 99 = 597.</p></details>
-
-<div class="trap"><b>Vanliga fällor</b><ul>
-<li>Säga "2NF-problem" när nyckeln är enkel – 2NF handlar bara om sammansatta nycklar.</li>
-<li>Flytta ut <code>unit_price</code> till Product – det är köppriset och hör till orderraden.</li>
-<li>Glömma att lämna kvar FK när en kolumn flyttas ut (då tappas kopplingen).</li>
-<li>Blanda ihop update- och deletion-anomali. Tips: <b>U</b>=ändra på många ställen, <b>I</b>=kan inte lägga in, <b>D</b>=borttagning raderar mer än tänkt.</li></ul></div>
-<div class="exam"><b>Så kan det komma på tentan</b> (stor uppgift, ofta 16–18)
-<p>Du får en onormaliserad tabell och ska: a) ange nyckeln, b) ge exempel på varje anomali, c) lista beroenden, d) 1NF, e) 2NF, f) 3NF, g) ange PK/FK för slutliga tabeller, h) visa att en ursprunglig rad kan återskapas. Se provtentorna under <a href="#tenta">Tentamen</a>.</p></div>
+</details>
 <button class="practice" data-topic="norm">Öva på avsnittet</button>
 </article>
-
 <!-- ============ AVSNITT 5 ============ -->
-<article class="topic" id="implementera" data-n="5" data-day="Dag 4 · 11 nov" data-tag="impl" data-title="Implementera: CREATE, INSERT, UPDATE, DELETE" data-min="20">
-<h2>Implementera: tabeller, datatyper, constraints, ändringar</h2>
-<div class="tldr"><b>På 60 sekunder.</b> Modellen blir SQL med <b>datatyper</b> (INT, VARCHAR(n), DECIMAL(10,2), DATE) och <b>constraints</b> (PRIMARY KEY, FOREIGN KEY, NOT NULL, UNIQUE, CHECK, DEFAULT). <b>Ordningen</b> spelar roll: en tabell/rad som refereras måste finnas först. <code>UPDATE</code> och <code>DELETE</code> ska nästan alltid ha <code>WHERE</code>. En FK <b>nekar</b> DELETE av en rad som andra rader pekar på.</div>
-
+<article class="topic" data-day="Dag 4 · 11 nov" data-min="20" data-n="5" data-tag="impl" data-title="Implementera: CREATE, INSERT, UPDATE, DELETE" id="implementera"><h2>Implementera: tabeller, datatyper, constraints, ändringar</h2>
+<div class="tldr" id="implementera-karna">Modellen blir SQL med <b>datatyper</b> (INT, VARCHAR(n), DECIMAL(10,2), DATE) och <b>constraints</b> (PRIMARY KEY, FOREIGN KEY, NOT NULL, UNIQUE, CHECK, DEFAULT). <b>Ordningen</b> spelar roll: en tabell/rad som refereras måste finnas först. <code>UPDATE</code> och <code>DELETE</code> ska nästan alltid ha <code>WHERE</code>. En FK <b>nekar</b> DELETE av en rad som andra rader pekar på.</div>
+<div class="blk pseudoblk" id="implementera-pseudo"><h4>Ordningen</h4><div class="pseudo"><pre>SKAPA-DATABAS(tabeller):
+  ordning ← topologisk ordning efter FK
+     # en tabell före de tabeller som refererar den
+  webshop: customers, categories → products, orders → order_items
+  FÖR t i ordning: CREATE TABLE t
+  FÖR t i ordning: INSERT rader       # referensraden måste finnas först
+  RIVA (DROP) i OMVÄND ordning: order_items, orders, products, …</pre>
+<ol class="why"><li>CREATE kräver att måltabellen för FK finns.</li><li>INSERT kräver att måltabellens <b>rad</b> finns.</li><li>Ditt schema.sql gör DROP i ordningen loans, copies, titles, borrowers – just därför.</li></ol></div></div>
+<div class="blk exblk" id="implementera-exempel"><pre class="code" data-db="webshop" data-lang="sql">SELECT * FROM products WHERE product_id = 101;   -- före
+-- UPDATE products SET price = 279.00 WHERE product_id = 101;
+SELECT * FROM products WHERE product_id = 101;   -- efter</pre></div>
+<div class="trap" id="implementera-fallor"><b>Vanliga fällor</b><ul>
+<li><code>UPDATE … SET …</code> utan WHERE ändrar <b>alla</b> rader.</li>
+<li>Skapa order_items före orders → FK-fel.</li>
+<li>Tro att NOT NULL stoppar orimliga värden – <code>price = -5</code> stoppas bara av CHECK.</li>
+<li>NULL ≠ '' ≠ 0.</li>
+<li>Komma efter sista kolumndefinitionen före <code>)</code>.</li></ul></div>
+<div class="exam" id="implementera-tenta"><b>Så kan det komma på tentan</b>
+<p>"Vilken constraint stoppar respektive försök och vilket fel ges? a) DELETE av kund som har orders b) INSERT orderrad (1001,101) en gång till c) produkt med category_id 999." (3 p)</p>
+<details><summary>Modellsvar</summary><p>a) FOREIGN KEY på orders.customer_id → 1451 (cannot delete a parent row). b) sammansatt PRIMARY KEY (order_id, product_id) → 1062 duplicate entry. c) FOREIGN KEY products.category_id → 1452 (cannot add a child row).</p></details></div>
+<details class="more" id="implementera-mer"><summary>Fördjupning – läs vid behov</summary>
 <h3>Datatyper</h3>
 <table class="stack"><thead><tr><th>Typ</th><th>Betydelse</th><th>Exempel</th></tr></thead><tbody>
 <tr><td>INT</td><td>heltal (id, lager)</td><td>25</td></tr>
@@ -274,7 +269,6 @@ ORDER BY price DESC;</pre><p>Notera <code>&lt; 1000</code> – BETWEEN 200 AND 1
 <tr><td>DECIMAL(10,2)</td><td>exakt tal, 10 siffror varav 2 decimaler – för pengar</td><td>249.00</td></tr>
 <tr><td>DATE / DATETIME</td><td>datum / datum + tid</td><td>'2030-03-12'</td></tr></tbody></table>
 <p class="note">Pengar i DECIMAL, inte FLOAT (flyttal avrundar).</p>
-
 <h3>Constraints – vad databasen skyddar</h3>
 <table class="stack"><thead><tr><th>Regel</th><th>Kontrollerar</th><th>MySQL-fel vid brott</th></tr></thead><tbody>
 <tr><td>PRIMARY KEY</td><td>unik identitet, aldrig NULL</td><td>1062 Duplicate entry</td></tr>
@@ -284,7 +278,6 @@ ORDER BY price DESC;</pre><p>Notera <code>&lt; 1000</code> – BETWEEN 200 AND 1
 <tr><td>CHECK</td><td>villkor, t.ex. <code>price &gt;= 0</code></td><td>3819 Check constraint is violated</td></tr>
 <tr><td>DEFAULT</td><td>värde när kolumnen utelämnas</td><td>–</td></tr>
 <tr><td>AUTO_INCREMENT</td><td>databasen genererar nästa id</td><td>–</td></tr></tbody></table>
-
 <h3>Kod</h3>
 <pre class="code" data-lang="sql">CREATE TABLE orders (
     order_id    INT AUTO_INCREMENT PRIMARY KEY,
@@ -311,17 +304,6 @@ VALUES (1001, 1, '2026-03-12', 'pending');
 
 UPDATE products SET price = 279.00 WHERE product_id = 101;   -- WHERE!
 DELETE FROM customers WHERE customer_id = 3;                 -- lyckas bara om inga orders pekar på 3</pre>
-
-<h3>Ordningen</h3>
-<div class="pseudo"><pre>SKAPA-DATABAS(tabeller):
-  ordning ← topologisk ordning efter FK
-     # en tabell före de tabeller som refererar den
-  webshop: customers, categories → products, orders → order_items
-  FÖR t i ordning: CREATE TABLE t
-  FÖR t i ordning: INSERT rader       # referensraden måste finnas först
-  RIVA (DROP) i OMVÄND ordning: order_items, orders, products, …</pre>
-<ol class="why"><li>CREATE kräver att måltabellen för FK finns.</li><li>INSERT kräver att måltabellens <b>rad</b> finns.</li><li>Ditt schema.sql gör DROP i ordningen loans, copies, titles, borrowers – just därför.</li></ol></div>
-
 <h3>Testa reglerna – "ett förväntat fel ger information"</h3>
 <table class="stack"><thead><tr><th>Försök (bibliotek, constraint_tests.sql)</th><th>Regel som stoppar</th><th>Fel</th></tr></thead><tbody>
 <tr><td>Lån med borrower_id 999</td><td>FOREIGN KEY</td><td>1452</td></tr>
@@ -330,21 +312,8 @@ DELETE FROM customers WHERE customer_id = 3;                 -- lyckas bara om i
 <tr><td>due_date före loan_date</td><td>CHECK</td><td>3819</td></tr>
 <tr><td>DELETE exemplar 10 (har lån)</td><td>FOREIGN KEY</td><td>1451</td></tr></tbody></table>
 <p>Metod: förutsäg → kör ett isolerat test (alla andra värden giltiga) → läs felet → kontrollera med SELECT att inget ändrades.</p>
-
 <h3>UPDATE med kontroll</h3>
-<pre class="code" data-lang="sql" data-db="webshop">SELECT * FROM products WHERE product_id = 101;   -- före
--- UPDATE products SET price = 279.00 WHERE product_id = 101;
-SELECT * FROM products WHERE product_id = 101;   -- efter</pre>
 <p>products.price 249 → 279, men order_items.unit_price för order 1001 är kvar 229. Köphistoriken bevaras.</p>
-
-<div class="trap"><b>Vanliga fällor</b><ul>
-<li><code>UPDATE … SET …</code> utan WHERE ändrar <b>alla</b> rader.</li>
-<li>Skapa order_items före orders → FK-fel.</li>
-<li>Tro att NOT NULL stoppar orimliga värden – <code>price = -5</code> stoppas bara av CHECK.</li>
-<li>NULL ≠ '' ≠ 0.</li>
-<li>Komma efter sista kolumndefinitionen före <code>)</code>.</li></ul></div>
-<div class="exam"><b>Så kan det komma på tentan</b>
-<p>"Vilken constraint stoppar respektive försök och vilket fel ges? a) DELETE av kund som har orders b) INSERT orderrad (1001,101) en gång till c) produkt med category_id 999." (3 p)</p>
-<details><summary>Modellsvar</summary><p>a) FOREIGN KEY på orders.customer_id → 1451 (cannot delete a parent row). b) sammansatt PRIMARY KEY (order_id, product_id) → 1062 duplicate entry. c) FOREIGN KEY products.category_id → 1452 (cannot add a child row).</p></details></div>
+</details>
 <button class="practice" data-topic="impl">Öva på avsnittet</button>
 </article>

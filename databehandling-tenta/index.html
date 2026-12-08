@@ -107,7 +107,7 @@ pre.code{background:var(--code);border:1px solid var(--line);border-radius:10px;
 .inlineres{margin-top:6px}
 
 /* pseudokod */
-.pseudo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin:14px 0;align-items:start}
+.pseudo{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:10px 0}
 .pseudo pre{background:var(--ink);color:var(--bg);border-radius:10px;padding:14px 16px;margin:0;font:13.5px/1.6 var(--mono)}
 .pseudo .why{margin:0;padding-left:1.3em;font-size:15.5px}
 .pseudo .why li{margin-bottom:6px}
@@ -305,6 +305,45 @@ table.mini td,table.mini th{white-space:normal;font-family:var(--sans);font-size
 @media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--mute)}.stack td:empty{display:none}
  body{font-size:16px}.pbar span{font-size:9px}.pbar b{display:none}.codebar{position:static;justify-content:flex-end;margin-bottom:4px}}
 
+/* kompakt avsnittsmall */
+.thead .tnav{margin-left:auto;display:flex;gap:4px}
+.thead .tnav a{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--ink);font-weight:700}
+.minitoc{position:sticky;top:61px;z-index:9;background:var(--bg);padding:8px 0;margin:8px 0 4px;border-bottom:1px solid var(--line)}
+.minitoc a{background:var(--bg)}
+.minitoc a:hover{border-color:var(--blue);color:var(--blue)}
+.tldr,.trap,.exam,.proj,.blk{scroll-margin-top:120px}
+.blk{margin:20px 0}
+.blk::before{display:block;font:700 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;color:var(--mute)}
+.pseudoblk::before{content:"Pseudokod"}.exblk::before{content:"Exempel"}
+.blk h4{font:650 17px var(--serif);margin:14px 0 6px}
+details.more{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin:24px 0 12px;scroll-margin-top:120px}
+details.more>summary{font-size:16px}
+details.more[open]>summary{margin-bottom:8px}
+.ovlist{list-style:none;padding:0;margin:12px 0;border-top:1px solid var(--line)}
+.ovlist li{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+.ovmain{flex:1;display:grid;grid-template-columns:34px 1fr;gap:8px;text-decoration:none;color:var(--ink)}
+.ovmain .num{font:650 20px var(--serif);color:var(--mute)}
+.ovmain b{font-size:17px}
+.ovmain small{color:var(--mute);margin-left:8px;font-size:13.5px}
+.ovtxt{display:block;color:var(--mute);font-size:15px;line-height:1.45;margin-top:2px;max-width:90ch}
+.ovmain:hover b{color:var(--blue)}
+.ovact{display:flex;gap:8px;align-items:center}
+.ovact .chk{color:var(--ok);font-weight:700;width:16px}
+.ovact .practice{margin:0;min-height:36px;padding:4px 12px;font-size:14px;border-width:1px}
+.ovlist li.done .num{color:var(--ok)}
+.steps3{list-style:none;counter-reset:s;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.steps3 li{counter-increment:s;border-left:3px solid var(--blue);padding:4px 14px}
+.steps3 li::before{content:counter(s);font:650 22px var(--serif);color:var(--blue);display:block}
+.steps3 span{display:block;color:var(--mute);font-size:15px}
+.mini2 td{padding:4px 8px;font-size:15px}.mini2 td:first-child{font-family:var(--mono);font-weight:700}
+@media (max-width:900px){.minitoc{top:110px;flex-wrap:nowrap;overflow-x:auto}.minitoc a{flex:none}}
+@media (max-width:600px){.ovlist li{flex-direction:column;align-items:stretch;gap:6px}.ovact{justify-content:flex-end}.ovmain small{display:block;margin:0}}
+:root{--toph:61px}
+.minitoc,.exambar{top:var(--toph)!important}
+.toc{top:var(--toph);height:calc(100vh - var(--toph))}
+pre,pre.code,.pseudo pre,code,textarea,#sqlIn,.qin,.sqlin,.orditem span,.schemabox{font-variant-ligatures:none!important;font-feature-settings:"liga" 0,"calt" 0!important}
+.tldr,.trap,.exam,.proj,.blk,details.more,.eq{scroll-margin-top:calc(var(--toph) + 60px)}
+
 </style>
 </head>
 <body>
@@ -313,11 +352,9 @@ table.mini td,table.mini th{white-space:normal;font-family:var(--sans);font-size
   <a class="brand" href="#start">Databehandling<small>tenta 18 dec</small></a>
   <nav class="mainnav" aria-label="Huvudnavigering">
     <a href="#start" data-nav="start">Start</a>
-    <a href="#databas-sql" data-nav="learn">Lär dig</a>
+    <a href="#oversikt" data-nav="oversikt">Avsnitt</a>
     <a href="#quiz" data-nav="quiz">Quiz</a>
-    <a href="#sql" data-nav="sql">SQL-labb</a>
     <a href="#tenta" data-nav="tenta">Tentamen</a>
-    <a href="#fusklapp" data-nav="fusklapp">Fusklapp</a>
   </nav>
   <div class="search"><input id="search" type="search" placeholder="Sök (t.ex. HAVING, flush, 3NF)" aria-label="Sök i studieupplägget"><div id="searchRes" class="searchres" hidden></div></div>
 </header>
@@ -326,7 +363,7 @@ table.mini td,table.mini th{white-space:normal;font-family:var(--sans);font-size
   <div class="tochead"><b>Avsnitt</b><span id="progTxt">0/15 klara</span></div>
   <div class="progbar"><i id="progBar"></i></div>
   <ol id="tocList"></ol>
-  <div class="tocextra"><a href="#quiz">Övningsquiz</a><a href="#sql">SQL-labb</a><a href="#tenta">Tentamen</a><a href="#fusklapp">Fusklapp</a><a href="#ordlista">Ordlista</a></div>
+  <div class="tocextra"><a href="#oversikt">Översikt</a><a href="#quiz">Quiz</a><a href="#tenta">Tentamen</a><a href="#sql">SQL-labb</a><a href="#ordlista">Ordlista</a></div>
 </aside>
 <main id="main">
 
@@ -334,73 +371,68 @@ table.mini td,table.mini th{white-space:normal;font-family:var(--sans);font-size
 <section class="view" id="start">
   <div class="hero">
     <div class="herotext">
-      <p class="kicker">Databehandling · 35 YH-poäng · Teknikhögskolan</p>
-      <h1>Hela kursen, från första SELECT till databasval – på en kväll per varv.</h1>
-      <p class="lead">15 avsnitt i kursens ordning, med pseudokod, exempel från webshoppen och ditt biblioteksprojekt, ett quiz som aldrig tar slut, SQL som körs på riktigt och provtentor i samma format som förra tentan.</p>
+      <p class="kicker">Databehandling · tentamen fredag 18 december</p>
+      <h1>Hela kursen i 15 korta avsnitt.</h1>
+      <p class="lead">Varje avsnitt tar 2–4 minuter och har samma ordning: kärna, pseudokod, exempel, fällor och tentafråga. Resten ligger hopfällt under Fördjupning.</p>
       <div class="countdown" id="countdown"></div>
-      <div class="cta"><a class="btn primary" id="resumeBtn" href="#databas-sql">Börja med avsnitt 1</a><a class="btn" href="#quiz">Starta quiz</a><a class="btn" href="#tenta">Gör en provtenta</a></div>
+      <div class="cta"><a class="btn primary" id="resumeBtn" href="#databas-sql">Börja med avsnitt 1</a><a class="btn" href="#oversikt">Översikt</a><a class="btn" href="#tenta">Provtenta</a></div>
     </div>
     <figure class="examfig" aria-label="Tentamens poängfördelning">
       <figcaption><b>Tentans form</b> · 18 frågor · max 100 p</figcaption>
       <div class="pbar" id="pbar"></div>
-      <div class="plegend"><span><i class="s"></i>Fråga 1–15 · 70 p · kortare frågor</span><span><i class="b"></i>Fråga 16–18 · 30 p · analysuppgifter med delfrågor a, b, c … (upp till 7–10 st)</span></div>
-      <p class="pnote">Fördelningen bygger på förra tentan. Skrivtid, hjälpmedel och betygsgränser meddelas av läraren.</p>
+      <div class="plegend"><span><i class="s"></i>Fråga 1–15 · 70 p · kortare frågor</span><span><i class="b"></i>Fråga 16–18 · 30 p · analysuppgifter med delfrågor a, b, c …</span></div>
+      <p class="pnote">Bygger på förra tentan. Skrivtid, hjälpmedel och betygsgränser meddelas av läraren.</p>
     </figure>
   </div>
 
-  <h2 class="sec">Kursens kedja – klicka för att gå till avsnittet</h2>
-  <div class="chain" id="chain"></div>
+  <h2 class="sec">Så går du igenom kursen</h2>
+  <ol class="steps3">
+    <li><b>Läs ett avsnitt</b><span>Följ flikarna Kärna → Pseudokod → Exempel → Fällor → Tentafråga. Pilarna ← → byter avsnitt.</span></li>
+    <li><b>Öva direkt</b><span>"Öva på avsnittet" ger quizfrågor om just det ämnet. Felsvar kommer tillbaka.</span></li>
+    <li><b>Skriv en provtenta</b><span>18 frågor, 100 p, rättas automatiskt. Resultatet visar vad du ska repetera.</span></li>
+  </ol>
 
   <h2 class="sec">Plan fram till tentan</h2>
   <table class="plan stack"><thead><tr><th>Dag</th><th>Läs</th><th>Öva</th></tr></thead><tbody>
-  <tr><td>Tis 8 dec</td><td><a href="#databas-sql">1</a>, <a href="#modellering">2</a>, <a href="#where">3</a></td><td>Quiz: grund, modell, where · SQL-labb uppgifter nivå 1</td></tr>
-  <tr><td>Ons 9 dec</td><td><a href="#normalisering">4</a>, <a href="#bigquery">13</a> (BigQuery-lektion)</td><td>Normaliseringsfall A–C för hand · quiz norm</td></tr>
-  <tr><td>Tor 10 dec</td><td><a href="#implementera">5</a>, <a href="#join">6</a></td><td>SQL-labb: JOIN-uppgifter · felkoder i quiz</td></tr>
-  <tr><td>Fre 11 dec</td><td><a href="#gruppering">7</a></td><td>SQL-labb: GROUP BY/HAVING tills du klarar 10 i rad</td></tr>
-  <tr><td>Lör 12 dec</td><td><a href="#python-mysql">8</a>, <a href="#orm">9</a></td><td>Quiz: python, orm (transaktionsfrågorna!)</td></tr>
-  <tr><td>Sön 13 dec</td><td><a href="#arkitektur">10</a>, <a href="#testning">11</a></td><td><b>Provtenta A</b> (Webshop)</td></tr>
-  <tr><td>Mån 14 dec</td><td><a href="#nosql">12</a>, <a href="#projektet">14</a></td><td>Quiz: nosql · rätta provtenta A, läs om svaga avsnitt</td></tr>
-  <tr><td>Tis 15 dec</td><td><a href="#algoritmer">15</a></td><td><b>Provtenta B</b> (Bibliotek)</td></tr>
-  <tr><td>Ons 16 dec</td><td>Projektinlämning</td><td>Quiz-läge "Mina fel"</td></tr>
-  <tr><td>Tor 17 dec</td><td><a href="#fusklapp">Fusklapp</a> + <a href="#ordlista">ordlista</a></td><td><b>Provtenta C</b> (Gym) + en slumpad tenta</td></tr>
-  <tr><td>Fre 18 dec</td><td colspan="2"><b>Tentamen.</b> Sov, ät, läs fusklappen en gång.</td></tr></tbody></table>
-
-  <h2 class="sec">Så använder du sidan</h2>
-  <div class="howto">
-    <div><b>Läs ett avsnitt</b><p>Börja med rutan "På 60 sekunder". Kör kodexemplen med <i>Kör</i>. Markera avsnittet klart längst ned. Pilarna ← → bläddrar.</p></div>
-    <div><b>Öva direkt</b><p>"Öva på avsnittet" startar quizet filtrerat på ämnet. Felsvar kommer tillbaka oftare tills du kan dem.</p></div>
-    <div><b>Skriv SQL på riktigt</b><p>SQL-labbet kör frågor mot kursens webshop_utokad (40 kunder, 112 ordrar, 300 orderrader), ditt bibliotek och gym-databasen från provtenta C.</p></div>
-    <div><b>Tentaträna</b><p>Tre provtentor + slumpad tenta. Allt som går att rätta automatiskt rättas; skrivsvar bedömer du själv mot modellsvar och poängmall.</p></div>
-  </div>
+  <tr><td data-l="Dag">Tis 8 dec</td><td data-l="Läs"><a href="#databas-sql">1</a>–<a href="#normalisering">4</a></td><td data-l="Öva">Quiz på avsnitten</td></tr>
+  <tr><td data-l="Dag">Ons 9 dec</td><td data-l="Läs"><a href="#implementera">5</a>–<a href="#gruppering">7</a></td><td data-l="Öva">SQL-labbets uppgifter (JOIN, GROUP BY)</td></tr>
+  <tr><td data-l="Dag">Tor 10 dec</td><td data-l="Läs"><a href="#python-mysql">8</a>–<a href="#arkitektur">10</a></td><td data-l="Öva">Quiz: Python, ORM, arkitektur</td></tr>
+  <tr><td data-l="Dag">Fre 11 dec</td><td data-l="Läs"><a href="#testning">11</a>–<a href="#bigquery">13</a></td><td data-l="Öva">Quiz: testning, NoSQL, BigQuery</td></tr>
+  <tr><td data-l="Dag">Lör 12 dec</td><td data-l="Läs"><a href="#projektet">14</a>, <a href="#algoritmer">15</a></td><td data-l="Öva"><b>Provtenta A</b> (webshop)</td></tr>
+  <tr><td data-l="Dag">Sön 13 dec</td><td data-l="Läs">Svaga avsnitt enligt resultatet</td><td data-l="Öva">Quiz-läget "Mina fel"</td></tr>
+  <tr><td data-l="Dag">Mån 14 dec</td><td data-l="Läs"><a href="#oversikt">Översikt</a></td><td data-l="Öva"><b>Provtenta B</b> (ditt bibliotek)</td></tr>
+  <tr><td data-l="Dag">Tis 15 dec</td><td data-l="Läs">Svaga avsnitt</td><td data-l="Öva">Quiz "Mina fel"</td></tr>
+  <tr><td data-l="Dag">Ons 16 dec</td><td data-l="Läs">Projektinlämning</td><td data-l="Öva">–</td></tr>
+  <tr><td data-l="Dag">Tor 17 dec</td><td data-l="Läs"><a href="#oversikt">Översikt</a></td><td data-l="Öva"><b>Provtenta C</b> (gym) eller slumpad tenta</td></tr>
+  <tr><td data-l="Dag">Fre 18 dec</td><td data-l="Läs" colspan="2"><b>Tentamen.</b> Läs översikten en gång, sov och ät.</td></tr></tbody></table>
   <p class="note">Ditt framsteg sparas bara i den här webbläsaren.</p>
 </section>
 
+<!-- ============ ÖVERSIKT ============ -->
+<section class="view" id="oversikt">
+  <h2>Översikt – hela kursen på en sida</h2>
+  <p class="lead" id="ovLeft"></p>
+  <ol class="ovlist" id="ovList"></ol>
+  <h2 class="sec">Att kunna utantill</h2>
+  <div class="cheat">
+    <div><h3>SQL-mallen</h3><pre class="code" data-lang="sql">SELECT kol, AGG(x) AS alias
+FROM a
+[INNER|LEFT] JOIN b ON b.a_id = a.a_id
+WHERE radvillkor
+GROUP BY kol
+HAVING gruppvillkor
+ORDER BY alias DESC
+LIMIT n;</pre><p>Körordning: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT.</p></div>
+    <div><h3>Felkoder i MySQL</h3><table class="mini2"><tbody><tr><td>1062</td><td>dubblett (PK/UNIQUE)</td></tr><tr><td>1048</td><td>NULL i NOT NULL-kolumn</td></tr><tr><td>1452</td><td>FK: föräldern saknas</td></tr><tr><td>1451</td><td>FK: rader pekar på föräldern</td></tr><tr><td>3819</td><td>CHECK bryts</td></tr></tbody></table><p>Skapa föräldrar först, ta bort barn först.</p></div>
+    <div><h3>COUNT och NULL</h3><p><code>COUNT(*)</code> räknar rader · <code>COUNT(kol)</code> icke-NULL · <code>COUNT(DISTINCT kol)</code> unika. Efter LEFT JOIN: <code>COUNT(höger.id)</code> ger 0. Skriv <code>IS NULL</code>, aldrig <code>= NULL</code>.</p></div>
+    <div><h3>Transaktioner</h3><p><code>commit()</code> bekräftar · <code>rollback()</code> ångrar obekräftat · <code>flush()</code> skickar men bekräftar inte · <code>with Session(e) as s, s.begin():</code> commit vid normalt slut, rollback vid undantag.</p></div>
+  </div>
+</section>
+
 <!-- ============ AVSNITT 1 ============ -->
-<article class="topic" id="databas-sql" data-n="1" data-day="Dag 1 · 2 nov" data-tag="grund" data-title="Databas, DBMS och första SQL" data-min="12">
-<h2>Databas, DBMS och första SQL</h2>
-<div class="tldr"><b>På 60 sekunder.</b> En <b>databas</b> är organiserad data (kursens: <code>webshop</code>). <b>DBMS</b> är programmet som hanterar den (MySQL Server). <b>DBeaver</b> är en <b>klient</b> där du skriver SQL och ser resultat. <b>SQL</b> (Structured Query Language) är språket klienten skickar till servern. En <b>relationsdatabas</b> lagrar data i tabeller som hör ihop via nycklar.</div>
-
-<h3>De tre rollerna</h3>
-<div class="flow"><span>DBeaver<small>client: skriver SQL, visar resultat</small></span><i>→ SQL →</i><span>MySQL Server<small>DBMS: hanterar databasen</small></span><i>→</i><span>webshop<small>databas: tabeller och data</small></span></div>
-
-<h3>Begrepp i en tabell</h3>
-<table class="stack"><thead><tr><th>Engelska</th><th>Svenska</th><th>Betyder</th><th>Exempel i products</th></tr></thead><tbody>
-<tr><td>table</td><td>tabell</td><td>hela samlingen av en sorts sak</td><td>products</td></tr>
-<tr><td>row</td><td>rad / post</td><td>en konkret förekomst</td><td>101, Wireless Mouse, 249.00</td></tr>
-<tr><td>column</td><td>kolumn / attribut</td><td>en egenskap</td><td>price</td></tr>
-<tr><td>cell</td><td>cell / värde</td><td>ett enskilt värde</td><td>249.00</td></tr>
-</tbody></table>
-
-<h3>SQL – fyra sorters kommandon</h3>
-<table class="stack"><thead><tr><th>Grupp</th><th>Kommandon</th><th>Gör</th></tr></thead><tbody>
-<tr><td>Hämta (DQL)</td><td><code>SELECT</code></td><td>läser data</td></tr>
-<tr><td>Ändra data (DML)</td><td><code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code></td><td>lägger till, ändrar, tar bort rader</td></tr>
-<tr><td>Struktur (DDL)</td><td><code>CREATE</code>, <code>ALTER</code>, <code>DROP</code></td><td>skapar/ändrar tabeller och databaser</td></tr>
-<tr><td>Transaktion</td><td><code>COMMIT</code>, <code>ROLLBACK</code></td><td>bekräftar eller ångrar</td></tr>
-</tbody></table>
-
-<h3>Pseudokod: vad händer när du kör en fråga?</h3>
-<div class="pseudo"><pre>KÖR(sql):                                  # du trycker Ctrl+Enter i DBeaver
+<article class="topic" data-day="Dag 1 · 2 nov" data-min="12" data-n="1" data-tag="grund" data-title="Databas, DBMS och första SQL" id="databas-sql"><h2>Databas, DBMS och första SQL</h2>
+<div class="tldr" id="databas-sql-karna">En <b>databas</b> är organiserad data (kursens: <code>webshop</code>). <b>DBMS</b> är programmet som hanterar den (MySQL Server). <b>DBeaver</b> är en <b>klient</b> där du skriver SQL och ser resultat. <b>SQL</b> (Structured Query Language) är språket klienten skickar till servern. En <b>relationsdatabas</b> lagrar data i tabeller som hör ihop via nycklar.</div>
+<div class="blk pseudoblk" id="databas-sql-pseudo"><div class="pseudo"><pre>KÖR(sql):                                  # du trycker Ctrl+Enter i DBeaver
   klient skickar sql till servern            # DBeaver = klient
   server (DBMS) kontrollerar syntax och behörighet
   OM fel: returnera felmeddelande (t.ex. 1064 syntaxfel)
@@ -408,77 +440,51 @@ table.mini td,table.mini th{white-space:normal;font-family:var(--sans);font-size
   OM INSERT/UPDATE/DELETE: ändra rader, kontrollera constraints
   returnera resultat eller "N rows affected"
   klient visar svaret i en tabell</pre>
-<ol class="why"><li>Klienten lagrar ingenting – allt finns i MySQL Server.</li><li>Constraints (PK, FK, UNIQUE, CHECK) kontrolleras av servern, inte av DBeaver eller Python.</li><li>Samma väg gäller när Python skickar SQL (avsnitt 8): Python är bara en annan klient.</li></ol></div>
-
-<h3>Första frågorna</h3>
-<pre class="code" data-lang="sql" data-db="webshop">SELECT *
+<ol class="why"><li>Klienten lagrar ingenting – allt finns i MySQL Server.</li><li>Constraints (PK, FK, UNIQUE, CHECK) kontrolleras av servern, inte av DBeaver eller Python.</li><li>Samma väg gäller när Python skickar SQL (avsnitt 8): Python är bara en annan klient.</li></ol></div></div>
+<div class="blk exblk" id="databas-sql-exempel"><pre class="code" data-db="webshop" data-lang="sql">SELECT *
 FROM products;          -- alla kolumner, alla rader
 
 SELECT name, price
-FROM products;          -- bara två kolumner (projektion)</pre>
+FROM products;          -- bara två kolumner (projektion)</pre></div>
+<div class="trap" id="databas-sql-fallor"><b>Vanliga fällor</b><ul>
+<li>Blanda ihop databas och DBMS: MySQL är <i>inte</i> databasen, det är programmet som hanterar den.</li>
+<li>DBeaver lagrar ingen data – det är bara klienten.</li>
+<li>Glömt <code>USE webshop;</code> → "No database selected" eller fel tabell.</li>
+<li>Text och datum inom <b>enkla</b> citattecken: <code>'Audio'</code>, <code>'2026-03-12'</code>. Decimalpunkt för tal: <code>249.00</code>.</li></ul></div>
+<div class="exam" id="databas-sql-tenta"><b>Så kan det komma på tentan</b>
+<p>"Förklara skillnaden mellan databas, DBMS och databasklient. Ge kursens exempel." (3 p)</p>
+<details><summary>Modellsvar</summary><p>Databasen är den organiserade datan (webshop med customers, products, orders …). DBMS (databashanteringssystem) är programmet som lagrar, skyddar och hanterar databasen och tar emot SQL – MySQL Server. Klienten är programmet användaren skriver SQL i och ser resultat – DBeaver (eller ett Pythonprogram). 1 p per korrekt roll med exempel.</p></details></div>
+<details class="more" id="databas-sql-mer"><summary>Fördjupning – läs vid behov</summary>
+<h3>De tre rollerna</h3>
+<div class="flow"><span>DBeaver<small>client: skriver SQL, visar resultat</small></span><i>→ SQL →</i><span>MySQL Server<small>DBMS: hanterar databasen</small></span><i>→</i><span>webshop<small>databas: tabeller och data</small></span></div>
+<h3>Begrepp i en tabell</h3>
+<table class="stack"><thead><tr><th>Engelska</th><th>Svenska</th><th>Betyder</th><th>Exempel i products</th></tr></thead><tbody>
+<tr><td>table</td><td>tabell</td><td>hela samlingen av en sorts sak</td><td>products</td></tr>
+<tr><td>row</td><td>rad / post</td><td>en konkret förekomst</td><td>101, Wireless Mouse, 249.00</td></tr>
+<tr><td>column</td><td>kolumn / attribut</td><td>en egenskap</td><td>price</td></tr>
+<tr><td>cell</td><td>cell / värde</td><td>ett enskilt värde</td><td>249.00</td></tr>
+</tbody></table>
+<h3>SQL – fyra sorters kommandon</h3>
+<table class="stack"><thead><tr><th>Grupp</th><th>Kommandon</th><th>Gör</th></tr></thead><tbody>
+<tr><td>Hämta (DQL)</td><td><code>SELECT</code></td><td>läser data</td></tr>
+<tr><td>Ändra data (DML)</td><td><code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code></td><td>lägger till, ändrar, tar bort rader</td></tr>
+<tr><td>Struktur (DDL)</td><td><code>CREATE</code>, <code>ALTER</code>, <code>DROP</code></td><td>skapar/ändrar tabeller och databaser</td></tr>
+<tr><td>Transaktion</td><td><code>COMMIT</code>, <code>ROLLBACK</code></td><td>bekräftar eller ångrar</td></tr>
+</tbody></table>
+<h3>Första frågorna</h3>
 <p><b>Läs så här:</b> <code>SELECT</code> = vilka kolumner? <code>*</code> = alla. <code>FROM</code> = från vilken tabell? Semikolon avslutar satsen. SQL-nyckelord är inte skiftlägeskänsliga, men skriv dem med versaler för läsbarhet.</p>
 <pre class="code" data-lang="sql">USE webshop;            -- välj databas
 SELECT DATABASE();      -- vilken databas är vald?
 SHOW TABLES;            -- vilka tabeller finns?
 SHOW CREATE TABLE products;  -- hur ser definitionen ut?</pre>
 <p class="note">De fyra sista är MySQL-kommandon för att orientera sig i DBeaver. I SQL-labbet här fungerar SELECT-frågorna.</p>
-
-<div class="trap"><b>Vanliga fällor</b><ul>
-<li>Blanda ihop databas och DBMS: MySQL är <i>inte</i> databasen, det är programmet som hanterar den.</li>
-<li>DBeaver lagrar ingen data – det är bara klienten.</li>
-<li>Glömt <code>USE webshop;</code> → "No database selected" eller fel tabell.</li>
-<li>Text och datum inom <b>enkla</b> citattecken: <code>'Audio'</code>, <code>'2026-03-12'</code>. Decimalpunkt för tal: <code>249.00</code>.</li></ul></div>
-
-<div class="exam"><b>Så kan det komma på tentan</b>
-<p>"Förklara skillnaden mellan databas, DBMS och databasklient. Ge kursens exempel." (3 p)</p>
-<details><summary>Modellsvar</summary><p>Databasen är den organiserade datan (webshop med customers, products, orders …). DBMS (databashanteringssystem) är programmet som lagrar, skyddar och hanterar databasen och tar emot SQL – MySQL Server. Klienten är programmet användaren skriver SQL i och ser resultat – DBeaver (eller ett Pythonprogram). 1 p per korrekt roll med exempel.</p></details></div>
+</details>
 <button class="practice" data-topic="grund">Öva på avsnittet</button>
 </article>
-
 <!-- ============ AVSNITT 2 ============ -->
-<article class="topic" id="modellering" data-n="2" data-day="Dag 2 · 4 nov" data-tag="modell" data-title="Datamodellering och ER-diagram" data-min="20">
-<h2>Datamodellering och ER-diagram</h2>
-<div class="tldr"><b>På 60 sekunder.</b> Utgå från <b>verksamhetens behov</b>. Hitta <b>entiteter</b> (saker att komma ihåg), deras <b>attribut</b> och <b>samband</b>. Varje entitet får en <b>primärnyckel (PK)</b>. Samband uttrycks med <b>främmande nyckel (FK)</b> på N-sidan. <b>Kardinalitet</b>: 1:1, 1:N, N:M. Ett N:M-samband ersätts med en <b>kopplingstabell</b> (junction entity) med två FK – ofta en <b>sammansatt PK</b>.</div>
-
-<h3>Typ, förekomst, attribut, värde</h3>
-<table class="stack"><thead><tr><th>Begrepp</th><th>Exempel</th></tr></thead><tbody>
-<tr><td>Entitetstyp (typ)</td><td>Product</td></tr>
-<tr><td>Förekomst (instans)</td><td>produkt 101</td></tr>
-<tr><td>Attribut</td><td>price</td></tr>
-<tr><td>Värde</td><td>249.00</td></tr></tbody></table>
-
-<h3>Nycklar</h3>
-<dl class="defs">
-<dt>Primärnyckel (PK)</dt><dd>Identifierar en förekomst <b>unikt</b>. Får inte upprepas och inte vara NULL. Två kunder kan heta Anna Andersson – därför ett <code>customer_id</code>.</dd>
-<dt>Främmande nyckel (FK)</dt><dd>Kolumn som <b>refererar</b> till en PK i en annan tabell. <code>orders.customer_id → customers.customer_id</code>. Samma FK-värde får förekomma många gånger.</dd>
-<dt>Sammansatt PK</dt><dd>PK av flera kolumner. <code>order_items (order_id, product_id)</code>: varje id får återkomma, men <b>paret</b> är unikt.</dd>
-<dt>Kandidatnyckel / UNIQUE</dt><dd>Något annat som också är unikt, t.ex. <code>email</code>. Blir <code>UNIQUE</code>-constraint.</dd></dl>
-
-<h3>Kardinalitet</h3>
-<div class="cards3">
-<div><b>1:1</b><p>Högst en åt varje håll. Ex: person – pass.</p></div>
-<div><b>1:N</b><p>En kund kan ha <b>0, 1 eller flera</b> orders. Varje order hör till <b>exakt en</b> kund. FK ligger på N-sidan (orders).</p></div>
-<div><b>N:M</b><p>En order har flera produkter och en produkt finns i flera orders. Löses med kopplingstabellen <code>order_items</code>.</p></div></div>
-<p>N och M betyder "många möjliga". Minsta antal (0 eller 1) beskrivs med ord eller med notation som <code>0..*</code> och <code>1</code> (som i ditt ER-diagram: Borrower 1 — 0..* Loan).</p>
-
-<h3>Webshoppens ER-modell</h3>
-<figure class="er" aria-label="ER-diagram webshop">
-<svg viewBox="0 0 760 300" role="img">
-<defs><marker id="crow" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M0,6 L11,0 M0,6 L11,6 M0,6 L11,12" stroke="currentColor" fill="none" stroke-width="1.4"/></marker></defs>
-<g class="ent"><rect x="10" y="20" width="170" height="74" rx="6"/><text x="22" y="42" class="h">customers</text><text x="22" y="62">customer_id PK</text><text x="22" y="80">first_name, email UQ</text></g>
-<g class="ent"><rect x="290" y="20" width="170" height="74" rx="6"/><text x="302" y="42" class="h">orders</text><text x="302" y="62">order_id PK</text><text x="302" y="80">customer_id FK, status</text></g>
-<g class="ent"><rect x="290" y="190" width="170" height="92" rx="6"/><text x="302" y="212" class="h">order_items</text><text x="302" y="232">order_id PK-del, FK</text><text x="302" y="250">product_id PK-del, FK</text><text x="302" y="268">quantity, unit_price</text></g>
-<g class="ent"><rect x="580" y="190" width="170" height="74" rx="6"/><text x="592" y="212" class="h">products</text><text x="592" y="232">product_id PK</text><text x="592" y="250">category_id FK, price</text></g>
-<g class="ent"><rect x="580" y="20" width="170" height="74" rx="6"/><text x="592" y="42" class="h">categories</text><text x="592" y="62">category_id PK</text><text x="592" y="80">name UQ</text></g>
-<g class="rel"><line x1="180" y1="57" x2="288" y2="57" marker-end="url(#crow)"/><text x="186" y="50">1</text><text x="270" y="50">N</text>
-<line x1="375" y1="94" x2="375" y2="188" marker-end="url(#crow)"/><text x="382" y="110">1</text><text x="382" y="182">N</text>
-<line x1="580" y1="236" x2="462" y2="236" marker-end="url(#crow)"/><text x="566" y="228">1</text><text x="468" y="228">N</text>
-<line x1="665" y1="94" x2="665" y2="188" marker-end="url(#crow)"/><text x="672" y="110">1</text><text x="672" y="182">N</text></g>
-</svg>
-<figcaption>Kråkfoten (tre streck) markerar "många"-sidan. FK ligger alltid där kråkfoten är.</figcaption></figure>
-
-<h3>Pseudokod: så bygger du en modell</h3>
-<div class="pseudo"><pre>MODELLERA(verksamhet):
+<article class="topic" data-day="Dag 2 · 4 nov" data-min="20" data-n="2" data-tag="modell" data-title="Datamodellering och ER-diagram" id="modellering"><h2>Datamodellering och ER-diagram</h2>
+<div class="tldr" id="modellering-karna">Utgå från <b>verksamhetens behov</b>. Hitta <b>entiteter</b> (saker att komma ihåg), deras <b>attribut</b> och <b>samband</b>. Varje entitet får en <b>primärnyckel (PK)</b>. Samband uttrycks med <b>främmande nyckel (FK)</b> på N-sidan. <b>Kardinalitet</b>: 1:1, 1:N, N:M. Ett N:M-samband ersätts med en <b>kopplingstabell</b> (junction entity) med två FK – ofta en <b>sammansatt PK</b>.</div>
+<div class="blk pseudoblk" id="modellering-pseudo"><div class="pseudo"><pre>MODELLERA(verksamhet):
   1  skriv 2–5 meningar om behov, regler, avgränsning
   2  entiteter ← substantiv som systemet måste MINNAS
   3  FÖR varje entitet:
@@ -491,31 +497,67 @@ SHOW CREATE TABLE products;  -- hur ser definitionen ut?</pre>
                  attribut som beskriver KOPPLINGEN hamnar här
   5  pröva modellen med exempelrader → justera
   6  normalisera (avsnitt 4) → uppdatera modellen</pre>
-<ol class="why"><li>Behovet styr – inte tekniken.</li><li>"Kund", "order", "produkt" – inte "knapp" eller "skärm".</li><li>PK ska vara stabil och unik; namn duger inte.</li><li>Ställ <i>båda</i> frågorna – annars missar du N:M.</li><li>Antal och köppris beskriver <i>en produkt i en viss order</i> → hör hemma i order_items.</li><li>Exempelrader avslöjar fel tidigt.</li></ol></div>
-
-<h3>Produktpris vs köppris (klassisk tentafråga)</h3>
-<p><code>products.price</code> = <b>dagens</b> pris. <code>order_items.unit_price</code> = priset <b>vid köpet</b>. När dagens pris ändras från 249 till 279 ska köpet fortfarande visa 229. Två olika fakta → två kolumner. Det är <i>inte</i> redundans.</p>
-
-<div class="proj"><b>I ditt projekt (bibliotek).</b> <code>borrowers 1—0..* loans 0..*—1 copies 0..*—1 titles</code>. N:M mellan låntagare och exemplar löses med <code>loans</code>, som har eget <code>loan_id</code> (samma par kan förekomma flera gånger över tid – därför duger inte (borrower_id, copy_id) som PK). <code>titles</code> och <code>copies</code> är separata: titeln är verket, exemplaret är den fysiska boken.</div>
-
-<div class="trap"><b>Vanliga fällor</b><ul>
+<ol class="why"><li>Behovet styr – inte tekniken.</li><li>"Kund", "order", "produkt" – inte "knapp" eller "skärm".</li><li>PK ska vara stabil och unik; namn duger inte.</li><li>Ställ <i>båda</i> frågorna – annars missar du N:M.</li><li>Antal och köppris beskriver <i>en produkt i en viss order</i> → hör hemma i order_items.</li><li>Exempelrader avslöjar fel tidigt.</li></ol></div></div>
+<div class="blk exblk" id="modellering-exempel"><figure aria-label="ER-diagram webshop" class="er">
+<svg role="img" viewbox="0 0 760 300">
+<defs><marker id="crow" markerheight="12" markerwidth="12" orient="auto-start-reverse" refx="11" refy="6" viewbox="0 0 12 12"><path d="M0,6 L11,0 M0,6 L11,6 M0,6 L11,12" fill="none" stroke="currentColor" stroke-width="1.4"></path></marker></defs>
+<g class="ent"><rect height="74" rx="6" width="170" x="10" y="20"></rect><text class="h" x="22" y="42">customers</text><text x="22" y="62">customer_id PK</text><text x="22" y="80">first_name, email UQ</text></g>
+<g class="ent"><rect height="74" rx="6" width="170" x="290" y="20"></rect><text class="h" x="302" y="42">orders</text><text x="302" y="62">order_id PK</text><text x="302" y="80">customer_id FK, status</text></g>
+<g class="ent"><rect height="92" rx="6" width="170" x="290" y="190"></rect><text class="h" x="302" y="212">order_items</text><text x="302" y="232">order_id PK-del, FK</text><text x="302" y="250">product_id PK-del, FK</text><text x="302" y="268">quantity, unit_price</text></g>
+<g class="ent"><rect height="74" rx="6" width="170" x="580" y="190"></rect><text class="h" x="592" y="212">products</text><text x="592" y="232">product_id PK</text><text x="592" y="250">category_id FK, price</text></g>
+<g class="ent"><rect height="74" rx="6" width="170" x="580" y="20"></rect><text class="h" x="592" y="42">categories</text><text x="592" y="62">category_id PK</text><text x="592" y="80">name UQ</text></g>
+<g class="rel"><line marker-end="url(#crow)" x1="180" x2="288" y1="57" y2="57"></line><text x="186" y="50">1</text><text x="270" y="50">N</text>
+<line marker-end="url(#crow)" x1="375" x2="375" y1="94" y2="188"></line><text x="382" y="110">1</text><text x="382" y="182">N</text>
+<line marker-end="url(#crow)" x1="580" x2="462" y1="236" y2="236"></line><text x="566" y="228">1</text><text x="468" y="228">N</text>
+<line marker-end="url(#crow)" x1="665" x2="665" y1="94" y2="188"></line><text x="672" y="110">1</text><text x="672" y="182">N</text></g>
+</svg>
+<figcaption>Kråkfoten (tre streck) markerar "många"-sidan. FK ligger alltid där kråkfoten är.</figcaption></figure></div>
+<div class="proj" id="modellering-projekt"><b>I ditt projekt (bibliotek).</b> <code>borrowers 1—0..* loans 0..*—1 copies 0..*—1 titles</code>. N:M mellan låntagare och exemplar löses med <code>loans</code>, som har eget <code>loan_id</code> (samma par kan förekomma flera gånger över tid – därför duger inte (borrower_id, copy_id) som PK). <code>titles</code> och <code>copies</code> är separata: titeln är verket, exemplaret är den fysiska boken.</div>
+<div class="trap" id="modellering-fallor"><b>Vanliga fällor</b><ul>
 <li>FK på fel sida i 1:N – den ska ligga på N-sidan (orders har customer_id, inte tvärtom).</li>
 <li>Lista i en kolumn (<code>product_ids = "101,102"</code>) istället för kopplingstabell.</li>
 <li>Sammansatt PK när samma par kan återkomma (lån över tid) – använd eget id.</li>
 <li>Kardinalitet bara åt ett håll.</li></ul></div>
-
-<div class="exam"><b>Så kan det komma på tentan</b>
+<div class="exam" id="modellering-tenta"><b>Så kan det komma på tentan</b>
 <p>"Ett gym har medlemmar och pass. En medlem kan boka många pass, ett pass kan bokas av många medlemmar. Rita/beskriv modellen med PK, FK och kardinalitet. Var lagras bokningsdatum?" (5 p)</p>
 <details><summary>Modellsvar</summary><p>members(member_id PK, name, email UQ) · classes(class_id PK, name, starts_at, capacity) · bookings(member_id FK→members, class_id FK→classes, booked_at; PK (member_id, class_id)). members 1—N bookings N—1 classes, alltså N:M via bookings. Bokningsdatum beskriver kopplingen → bookings.booked_at. Poäng: entiteter 1, PK 1, kopplingstabell 1, FK 1, kardinalitet + attribut på rätt plats 1.</p></details></div>
+<details class="more" id="modellering-mer"><summary>Fördjupning – läs vid behov</summary>
+<h3>Typ, förekomst, attribut, värde</h3>
+<table class="stack"><thead><tr><th>Begrepp</th><th>Exempel</th></tr></thead><tbody>
+<tr><td>Entitetstyp (typ)</td><td>Product</td></tr>
+<tr><td>Förekomst (instans)</td><td>produkt 101</td></tr>
+<tr><td>Attribut</td><td>price</td></tr>
+<tr><td>Värde</td><td>249.00</td></tr></tbody></table>
+<h3>Nycklar</h3>
+<dl class="defs">
+<dt>Primärnyckel (PK)</dt><dd>Identifierar en förekomst <b>unikt</b>. Får inte upprepas och inte vara NULL. Två kunder kan heta Anna Andersson – därför ett <code>customer_id</code>.</dd>
+<dt>Främmande nyckel (FK)</dt><dd>Kolumn som <b>refererar</b> till en PK i en annan tabell. <code>orders.customer_id → customers.customer_id</code>. Samma FK-värde får förekomma många gånger.</dd>
+<dt>Sammansatt PK</dt><dd>PK av flera kolumner. <code>order_items (order_id, product_id)</code>: varje id får återkomma, men <b>paret</b> är unikt.</dd>
+<dt>Kandidatnyckel / UNIQUE</dt><dd>Något annat som också är unikt, t.ex. <code>email</code>. Blir <code>UNIQUE</code>-constraint.</dd></dl>
+<h3>Kardinalitet</h3>
+<div class="cards3">
+<div><b>1:1</b><p>Högst en åt varje håll. Ex: person – pass.</p></div>
+<div><b>1:N</b><p>En kund kan ha <b>0, 1 eller flera</b> orders. Varje order hör till <b>exakt en</b> kund. FK ligger på N-sidan (orders).</p></div>
+<div><b>N:M</b><p>En order har flera produkter och en produkt finns i flera orders. Löses med kopplingstabellen <code>order_items</code>.</p></div></div>
+<p>N och M betyder "många möjliga". Minsta antal (0 eller 1) beskrivs med ord eller med notation som <code>0..*</code> och <code>1</code> (som i ditt ER-diagram: Borrower 1 — 0..* Loan).</p>
+<h3>Webshoppens ER-modell</h3>
+<h3>Produktpris vs köppris (klassisk tentafråga)</h3>
+<p><code>products.price</code> = <b>dagens</b> pris. <code>order_items.unit_price</code> = priset <b>vid köpet</b>. När dagens pris ändras från 249 till 279 ska köpet fortfarande visa 229. Två olika fakta → två kolumner. Det är <i>inte</i> redundans.</p>
+</details>
 <button class="practice" data-topic="modell">Öva på avsnittet</button>
 </article>
-
 <!-- ============ AVSNITT 3 ============ -->
-<article class="topic" id="where" data-n="3" data-day="Dag 3 · 9 nov" data-tag="where" data-title="WHERE, ORDER BY och NULL" data-min="12">
-<h2>WHERE, ORDER BY och NULL</h2>
-<div class="tldr"><b>På 60 sekunder.</b> <code>WHERE</code> väljer <b>vilka rader</b> som kommer med – villkoret prövas på varje rad. Jämförelser: <code>= &lt;&gt; &lt; &gt; &lt;= &gt;=</code>. Kombinera med <code>AND</code>, <code>OR</code>, <code>NOT</code>. Snabbformer: <code>BETWEEN</code>, <code>IN</code>, <code>LIKE</code>. <b>NULL</b> testas med <code>IS NULL</code> – aldrig <code>= NULL</code>. <code>ORDER BY</code> sorterar, annars är ordningen inte garanterad.</div>
-
-<pre class="code" data-lang="sql" data-db="webshop">SELECT product_id, name, price
+<article class="topic" data-day="Dag 3 · 9 nov" data-min="12" data-n="3" data-tag="where" data-title="WHERE, ORDER BY och NULL" id="where"><h2>WHERE, ORDER BY och NULL</h2>
+<div class="tldr" id="where-karna"><code>WHERE</code> väljer <b>vilka rader</b> som kommer med – villkoret prövas på varje rad. Jämförelser: <code>= &lt;&gt; &lt; &gt; &lt;= &gt;=</code>. Kombinera med <code>AND</code>, <code>OR</code>, <code>NOT</code>. Snabbformer: <code>BETWEEN</code>, <code>IN</code>, <code>LIKE</code>. <b>NULL</b> testas med <code>IS NULL</code> – aldrig <code>= NULL</code>. <code>ORDER BY</code> sorterar, annars är ordningen inte garanterad.</div>
+<div class="blk pseudoblk" id="where-pseudo"><div class="pseudo"><pre>SELECT-med-WHERE(tabell, villkor, kolumner):
+  resultat ← []
+  FÖR varje rad i tabell:            -- FROM
+     OM villkor(rad) är SANT:        -- WHERE (okänt/NULL räknas som falskt)
+        resultat.lägg_till(rad)
+  sortera resultat om ORDER BY finns
+  returnera bara valda kolumner      -- SELECT</pre>
+<ol class="why"><li>WHERE arbetar <b>en rad i taget</b> – därför kan den inte innehålla COUNT() (se avsnitt 7).</li><li>NULL-jämförelser blir varken sanna eller falska → raden faller bort.</li></ol></div></div>
+<div class="blk exblk" id="where-exempel"><pre class="code" data-db="webshop" data-lang="sql">SELECT product_id, name, price
 FROM products
 WHERE price &lt; 500;                 -- 101,102,104,105,111,114,115 … (kursdatan)
 
@@ -528,81 +570,36 @@ SELECT name FROM products
 WHERE name LIKE '%Mouse%';         -- % = valfri text, _ = exakt ett tecken
 
 SELECT name FROM products
-WHERE description IS NULL;         -- USB-C Cable</pre>
-
+WHERE description IS NULL;         -- USB-C Cable</pre></div>
+<div class="trap" id="where-fallor"><b>Vanliga fällor</b><ul>
+<li><code>= NULL</code> istället för <code>IS NULL</code>.</li>
+<li>Dubbla citattecken eller inga citattecken runt text: <code>WHERE name = Wireless Mouse</code> blir syntaxfel.</li>
+<li>Glömma att <code>BETWEEN</code> är inklusive.</li>
+<li>AND/OR utan parenteser.</li>
+<li>Tro att raderna kommer i en viss ordning utan <code>ORDER BY</code>.</li></ul></div>
+<div class="exam" id="where-tenta"><b>Så kan det komma på tentan</b>
+<p>"Skriv en fråga som visar namn och pris på produkter som kostar minst 200 men under 1000 kr och har något i lager, dyrast först." (3 p)</p>
+<details><summary>Modellsvar</summary><pre class="code" data-db="webshop" data-lang="sql">SELECT name, price
+FROM products
+WHERE price &gt;= 200 AND price &lt; 1000
+  AND stock_quantity &gt; 0
+ORDER BY price DESC;</pre><p>Notera <code>&lt; 1000</code> – BETWEEN 200 AND 1000 vore fel eftersom 1000 då kommer med.</p></details></div>
+<details class="more" id="where-mer"><summary>Fördjupning – läs vid behov</summary>
 <table class="stack"><thead><tr><th>Villkor</th><th>Betyder</th></tr></thead><tbody>
 <tr><td><code>price = 249</code></td><td>exakt 249</td></tr>
 <tr><td><code>price &lt; 249</code> vs <code>price &lt;= 249</code></td><td>249 kommer bara med i det andra (gränsfall!)</td></tr>
 <tr><td><code>stock_quantity &gt;= 20</code></td><td>minst 20</td></tr>
 <tr><td><code>status &lt;&gt; 'cancelled'</code></td><td>inte lika med (även <code>!=</code>)</td></tr>
 <tr><td><code>a OR b AND c</code></td><td>AND binder hårdare: <code>a OR (b AND c)</code>. Använd parenteser!</td></tr></tbody></table>
-
 <h3>NULL – saknat värde</h3>
 <p><code>NULL</code> är <b>inte</b> 0 och <b>inte</b> tom text <code>''</code>. Varje jämförelse med NULL blir "okänd" – därför ger <code>WHERE description = NULL</code> <b>0 rader</b>. Använd <code>IS NULL</code> / <code>IS NOT NULL</code>. I ditt projekt betyder <code>returned_date IS NULL</code> att lånet är aktivt.</p>
-
-<div class="pseudo"><pre>SELECT-med-WHERE(tabell, villkor, kolumner):
-  resultat ← []
-  FÖR varje rad i tabell:            -- FROM
-     OM villkor(rad) är SANT:        -- WHERE (okänt/NULL räknas som falskt)
-        resultat.lägg_till(rad)
-  sortera resultat om ORDER BY finns
-  returnera bara valda kolumner      -- SELECT</pre>
-<ol class="why"><li>WHERE arbetar <b>en rad i taget</b> – därför kan den inte innehålla COUNT() (se avsnitt 7).</li><li>NULL-jämförelser blir varken sanna eller falska → raden faller bort.</li></ol></div>
-
-<div class="trap"><b>Vanliga fällor</b><ul>
-<li><code>= NULL</code> istället för <code>IS NULL</code>.</li>
-<li>Dubbla citattecken eller inga citattecken runt text: <code>WHERE name = Wireless Mouse</code> blir syntaxfel.</li>
-<li>Glömma att <code>BETWEEN</code> är inklusive.</li>
-<li>AND/OR utan parenteser.</li>
-<li>Tro att raderna kommer i en viss ordning utan <code>ORDER BY</code>.</li></ul></div>
-<div class="exam"><b>Så kan det komma på tentan</b>
-<p>"Skriv en fråga som visar namn och pris på produkter som kostar minst 200 men under 1000 kr och har något i lager, dyrast först." (3 p)</p>
-<details><summary>Modellsvar</summary><pre class="code" data-lang="sql" data-db="webshop">SELECT name, price
-FROM products
-WHERE price &gt;= 200 AND price &lt; 1000
-  AND stock_quantity &gt; 0
-ORDER BY price DESC;</pre><p>Notera <code>&lt; 1000</code> – BETWEEN 200 AND 1000 vore fel eftersom 1000 då kommer med.</p></details></div>
+</details>
 <button class="practice" data-topic="where">Öva på avsnittet</button>
 </article>
-
 <!-- ============ AVSNITT 4 ============ -->
-<article class="topic" id="normalisering" data-n="4" data-day="Dag 3 · 9 nov" data-tag="norm" data-title="Normalisering 1NF–3NF och anomalier" data-min="25">
-<h2>Normalisering: anomalier, 1NF, 2NF, 3NF</h2>
-<div class="tldr"><b>På 60 sekunder.</b> Normalisering = fördela fakta efter <b>beroenden</b> så att varje fakta lagras <b>på ett ställe</b>, och behålla sambanden med nycklar. Det förebygger tre <b>anomalier</b>: update, insertion, deletion. <b>1NF</b>: ett atomärt värde per cell. <b>2NF</b>: 1NF + inget icke-nyckelattribut beror på bara <i>en del</i> av en sammansatt nyckel. <b>3NF</b>: 2NF + inga <i>transitiva</i> beroenden (nyckel → icke-nyckel → icke-nyckel). 2NF kräver 1NF, 3NF kräver 2NF.</div>
-
-<h3>Utgångsläget: kursregistret (Enrollment)</h3>
-<div class="scroll"><table class="data"><thead><tr><th>student_id</th><th>student_name</th><th>course_id</th><th>course_name</th><th>teacher_id</th><th>teacher_name</th><th>grade</th></tr></thead><tbody>
-<tr><td>1</td><td>Lina</td><td>PY</td><td>Python</td><td>7</td><td>Alex</td><td>G</td></tr>
-<tr><td>1</td><td>Lina</td><td>DB</td><td>Databehandling</td><td>8</td><td>Kim</td><td>VG</td></tr>
-<tr><td>1</td><td>Lina</td><td>WEB</td><td>Webbutveckling</td><td>7</td><td>Alex</td><td>G</td></tr>
-<tr><td>6</td><td>Amir</td><td>TEST</td><td>Testning</td><td>9</td><td>Robin</td><td>VG</td></tr></tbody></table></div>
-<p>Nyckel: <b>(student_id, course_id)</b>. Regler: en kurs har en ansvarig lärare; en student har en registrering per kurs.</p>
-
-<h3>De tre anomalierna</h3>
-<table class="stack"><thead><tr><th>Anomali</th><th>Definition</th><th>I kursregistret</th></tr></thead><tbody>
-<tr><td><b>Update</b> (uppdatering)</td><td>Samma fakta finns på flera rader → måste ändras överallt, annars motsäger raderna varandra.</td><td>Lina byter namn → alla hennes kursrader måste ändras.</td></tr>
-<tr><td><b>Insertion</b> (införing)</td><td>Man kan inte lagra ett fakta utan ett annat, orelaterat fakta.</td><td>Kursen UX kan inte läggas in förrän en student registreras.</td></tr>
-<tr><td><b>Deletion</b> (borttagning)</td><td>Att ta bort en rad raderar oavsiktligt annat fakta.</td><td>Amirs enda registrering tas bort → fakta om kursen TEST och läraren Robin försvinner.</td></tr></tbody></table>
-
-<h3>Funktionellt beroende (FD) – verktyget</h3>
-<p><code>X → Y</code> läses "X bestämmer Y": samma X-värde ger alltid samma Y-värde. I registret: <code>student_id → student_name</code>, <code>course_id → course_name, teacher_id</code>, <code>teacher_id → teacher_name</code>, <code>(student_id, course_id) → grade</code>.</p>
-
-<h3>Normalformerna steg för steg</h3>
-<table class="stack"><thead><tr><th>Form</th><th>Kontrollfråga</th><th>Åtgärd i exemplet</th></tr></thead><tbody>
-<tr><td><b>1NF</b></td><td>Har varje cell ett enda atomärt värde? Inga upprepade grupper?</td><td>"070-1111111, 073-2222222" i en cell → ny tabell StudentPhone(student_id, phone_number), ett nummer per rad.</td></tr>
-<tr><td><b>2NF</b></td><td>Beror ett icke-nyckelattribut på bara en DEL av den sammansatta nyckeln? (Gäller bara sammansatta nycklar.)</td><td>student_name beror bara på student_id → Student. course_name/teacher_* beror bara på course_id → Course. grade beror på hela nyckeln → stannar i Enrollment.</td></tr>
-<tr><td><b>3NF</b></td><td>Bestäms ett icke-nyckelattribut via ett annat icke-nyckelattribut? (transitivt)</td><td>course_id → teacher_id → teacher_name → Teacher(teacher_id, teacher_name); Course behåller teacher_id som FK.</td></tr></tbody></table>
-
-<h3>Slutstruktur</h3>
-<table class="stack"><thead><tr><th>Tabell</th><th>PK</th><th>Övrigt</th></tr></thead><tbody>
-<tr><td>Student</td><td>student_id</td><td>student_name</td></tr>
-<tr><td>Teacher</td><td>teacher_id</td><td>teacher_name</td></tr>
-<tr><td>Course</td><td>course_id</td><td>course_name, teacher_id (FK)</td></tr>
-<tr><td>Enrollment</td><td>(student_id, course_id)</td><td>grade · båda id är FK</td></tr></tbody></table>
-<p><b>Kontroll:</b> Lina byter namn → en rad i Student. Kurs UX utan studenter → en rad i Course. Amirs registrering tas bort → Student, Course och Teacher finns kvar. Alex byter namn → en rad i Teacher. Och ingen information har förlorats: Enrollment(2, WEB, G) → Student 2 = Omar → Course WEB, teacher 7 → Teacher 7 = Alex.</p>
-
-<h3>Algoritmen (pseudokod)</h3>
-<div class="pseudo"><pre>NORMALISERA(tabell T, nyckel K):
+<article class="topic" data-day="Dag 3 · 9 nov" data-min="25" data-n="4" data-tag="norm" data-title="Normalisering 1NF–3NF och anomalier" id="normalisering"><h2>Normalisering: anomalier, 1NF, 2NF, 3NF</h2>
+<div class="tldr" id="normalisering-karna">Normalisering = fördela fakta efter <b>beroenden</b> så att varje fakta lagras <b>på ett ställe</b>, och behålla sambanden med nycklar. Det förebygger tre <b>anomalier</b>: update, insertion, deletion. <b>1NF</b>: ett atomärt värde per cell. <b>2NF</b>: 1NF + inget icke-nyckelattribut beror på bara <i>en del</i> av en sammansatt nyckel. <b>3NF</b>: 2NF + inga <i>transitiva</i> beroenden (nyckel → icke-nyckel → icke-nyckel). 2NF kräver 1NF, 3NF kräver 2NF.</div>
+<div class="blk pseudoblk" id="normalisering-pseudo"><div class="pseudo"><pre>NORMALISERA(tabell T, nyckel K):
   # 1NF
   FÖR varje kolumn c med flera värden / upprepad grupp:
      skapa T_c(K, c_värde) med en rad per värde; ta bort c ur T
@@ -617,7 +614,48 @@ ORDER BY price DESC;</pre><p>Notera <code>&lt; 1000</code> – BETWEEN 200 AND 1
         flytta a till tabell(b PK, a …); behåll b i T som FK
   kontrollera: kan alla ursprungliga rader återskapas via JOIN?
   kontrollera: update/insert/delete-fallen är lösta</pre>
-<ol class="why"><li>Atomära värden gör att varje nummer kan läggas till/ändras separat.</li><li>Beroendena kommer från <b>reglerna</b> ("en kurs har en lärare"), inte från slumpen i exempeldata.</li><li>2NF bryter <b>delberoenden</b>.</li><li>3NF bryter <b>transitiva</b> beroenden.</li><li>Uppdelningen får inte tappa information (förlustfri).</li></ol></div>
+<ol class="why"><li>Atomära värden gör att varje nummer kan läggas till/ändras separat.</li><li>Beroendena kommer från <b>reglerna</b> ("en kurs har en lärare"), inte från slumpen i exempeldata.</li><li>2NF bryter <b>delberoenden</b>.</li><li>3NF bryter <b>transitiva</b> beroenden.</li><li>Uppdelningen får inte tappa information (förlustfri).</li></ol></div></div><div class="blk exblk" id="normalisering-exempel"><h4>Utgångsläget: kursregistret (Enrollment)</h4>
+<div class="scroll"><table class="data"><thead><tr><th>student_id</th><th>student_name</th><th>course_id</th><th>course_name</th><th>teacher_id</th><th>teacher_name</th><th>grade</th></tr></thead><tbody>
+<tr><td>1</td><td>Lina</td><td>PY</td><td>Python</td><td>7</td><td>Alex</td><td>G</td></tr>
+<tr><td>1</td><td>Lina</td><td>DB</td><td>Databehandling</td><td>8</td><td>Kim</td><td>VG</td></tr>
+<tr><td>1</td><td>Lina</td><td>WEB</td><td>Webbutveckling</td><td>7</td><td>Alex</td><td>G</td></tr>
+<tr><td>6</td><td>Amir</td><td>TEST</td><td>Testning</td><td>9</td><td>Robin</td><td>VG</td></tr></tbody></table></div>
+<p>Nyckel: <b>(student_id, course_id)</b>. Regler: en kurs har en ansvarig lärare; en student har en registrering per kurs.</p>
+<h4>Normalformerna steg för steg</h4>
+<table class="stack"><thead><tr><th>Form</th><th>Kontrollfråga</th><th>Åtgärd i exemplet</th></tr></thead><tbody>
+<tr><td><b>1NF</b></td><td>Har varje cell ett enda atomärt värde? Inga upprepade grupper?</td><td>"070-1111111, 073-2222222" i en cell → ny tabell StudentPhone(student_id, phone_number), ett nummer per rad.</td></tr>
+<tr><td><b>2NF</b></td><td>Beror ett icke-nyckelattribut på bara en DEL av den sammansatta nyckeln? (Gäller bara sammansatta nycklar.)</td><td>student_name beror bara på student_id → Student. course_name/teacher_* beror bara på course_id → Course. grade beror på hela nyckeln → stannar i Enrollment.</td></tr>
+<tr><td><b>3NF</b></td><td>Bestäms ett icke-nyckelattribut via ett annat icke-nyckelattribut? (transitivt)</td><td>course_id → teacher_id → teacher_name → Teacher(teacher_id, teacher_name); Course behåller teacher_id som FK.</td></tr></tbody></table>
+<h4>Slutstruktur</h4>
+<table class="stack"><thead><tr><th>Tabell</th><th>PK</th><th>Övrigt</th></tr></thead><tbody>
+<tr><td>Student</td><td>student_id</td><td>student_name</td></tr>
+<tr><td>Teacher</td><td>teacher_id</td><td>teacher_name</td></tr>
+<tr><td>Course</td><td>course_id</td><td>course_name, teacher_id (FK)</td></tr>
+<tr><td>Enrollment</td><td>(student_id, course_id)</td><td>grade · båda id är FK</td></tr></tbody></table>
+<p><b>Kontroll:</b> Lina byter namn → en rad i Student. Kurs UX utan studenter → en rad i Course. Amirs registrering tas bort → Student, Course och Teacher finns kvar. Alex byter namn → en rad i Teacher. Och ingen information har förlorats: Enrollment(2, WEB, G) → Student 2 = Omar → Course WEB, teacher 7 → Teacher 7 = Alex.</p>
+</div>
+<div class="trap" id="normalisering-fallor"><b>Vanliga fällor</b><ul>
+<li>Säga "2NF-problem" när nyckeln är enkel – 2NF handlar bara om sammansatta nycklar.</li>
+<li>Flytta ut <code>unit_price</code> till Product – det är köppriset och hör till orderraden.</li>
+<li>Glömma att lämna kvar FK när en kolumn flyttas ut (då tappas kopplingen).</li>
+<li>Blanda ihop update- och deletion-anomali. Tips: <b>U</b>=ändra på många ställen, <b>I</b>=kan inte lägga in, <b>D</b>=borttagning raderar mer än tänkt.</li></ul></div>
+<div class="exam" id="normalisering-tenta"><b>Så kan det komma på tentan</b> (stor uppgift, ofta 16–18)
+<p>Du får en onormaliserad tabell och ska: a) ange nyckeln, b) ge exempel på varje anomali, c) lista beroenden, d) 1NF, e) 2NF, f) 3NF, g) ange PK/FK för slutliga tabeller, h) visa att en ursprunglig rad kan återskapas. Se provtentorna under <a href="#tenta">Tentamen</a>.</p></div>
+<details class="more" id="normalisering-mer"><summary>Fördjupning – läs vid behov</summary>
+
+
+
+<h3>De tre anomalierna</h3>
+<table class="stack"><thead><tr><th>Anomali</th><th>Definition</th><th>I kursregistret</th></tr></thead><tbody>
+<tr><td><b>Update</b> (uppdatering)</td><td>Samma fakta finns på flera rader → måste ändras överallt, annars motsäger raderna varandra.</td><td>Lina byter namn → alla hennes kursrader måste ändras.</td></tr>
+<tr><td><b>Insertion</b> (införing)</td><td>Man kan inte lagra ett fakta utan ett annat, orelaterat fakta.</td><td>Kursen UX kan inte läggas in förrän en student registreras.</td></tr>
+<tr><td><b>Deletion</b> (borttagning)</td><td>Att ta bort en rad raderar oavsiktligt annat fakta.</td><td>Amirs enda registrering tas bort → fakta om kursen TEST och läraren Robin försvinner.</td></tr></tbody></table>
+<h3>Funktionellt beroende (FD) – verktyget</h3>
+<p><code>X → Y</code> läses "X bestämmer Y": samma X-värde ger alltid samma Y-värde. I registret: <code>student_id → student_name</code>, <code>course_id → course_name, teacher_id</code>, <code>teacher_id → teacher_name</code>, <code>(student_id, course_id) → grade</code>.</p>
+
+
+
+
 
 <h3>Fler fall från verkstaden (A–H)</h3>
 <details class="case"><summary>A · Bokningar (Bokning_ID, Datum, Kund_ID, Kundnamn, Telefonnummer, Rum_ID, Rum, Kapacitet, Timmar)</summary>
@@ -626,22 +664,33 @@ ORDER BY price DESC;</pre><p>Notera <code>&lt; 1000</code> – BETWEEN 200 AND 1
 <p>Nyckel (person_id, project_id). 2NF: person_name ← person_id; project_name, manager_id ← project_id. Kvar i Assignment: hourly_rate, hours_worked (beror på hela nyckeln – Lina har olika timpris i olika projekt). 3NF: project_id → manager_id → manager_name → Manager-tabell. Slut: Person, Manager, Project(manager_id FK), Assignment(PK person_id+project_id).</p></details>
 <details class="case"><summary>C · Beställningar (order, kund, produkt, antal, pris)</summary>
 <p>Customer, Product(current_price), Order(order_id, order_date, customer_id FK), OrderLine(PK order_id+product_id, quantity, unit_price). Två priser = två fakta: current_price i Product, unit_price på raden. Order 501: 2 × 249 + 1 × 99 = 597.</p></details>
-
-<div class="trap"><b>Vanliga fällor</b><ul>
-<li>Säga "2NF-problem" när nyckeln är enkel – 2NF handlar bara om sammansatta nycklar.</li>
-<li>Flytta ut <code>unit_price</code> till Product – det är köppriset och hör till orderraden.</li>
-<li>Glömma att lämna kvar FK när en kolumn flyttas ut (då tappas kopplingen).</li>
-<li>Blanda ihop update- och deletion-anomali. Tips: <b>U</b>=ändra på många ställen, <b>I</b>=kan inte lägga in, <b>D</b>=borttagning raderar mer än tänkt.</li></ul></div>
-<div class="exam"><b>Så kan det komma på tentan</b> (stor uppgift, ofta 16–18)
-<p>Du får en onormaliserad tabell och ska: a) ange nyckeln, b) ge exempel på varje anomali, c) lista beroenden, d) 1NF, e) 2NF, f) 3NF, g) ange PK/FK för slutliga tabeller, h) visa att en ursprunglig rad kan återskapas. Se provtentorna under <a href="#tenta">Tentamen</a>.</p></div>
+</details>
 <button class="practice" data-topic="norm">Öva på avsnittet</button>
 </article>
-
 <!-- ============ AVSNITT 5 ============ -->
-<article class="topic" id="implementera" data-n="5" data-day="Dag 4 · 11 nov" data-tag="impl" data-title="Implementera: CREATE, INSERT, UPDATE, DELETE" data-min="20">
-<h2>Implementera: tabeller, datatyper, constraints, ändringar</h2>
-<div class="tldr"><b>På 60 sekunder.</b> Modellen blir SQL med <b>datatyper</b> (INT, VARCHAR(n), DECIMAL(10,2), DATE) och <b>constraints</b> (PRIMARY KEY, FOREIGN KEY, NOT NULL, UNIQUE, CHECK, DEFAULT). <b>Ordningen</b> spelar roll: en tabell/rad som refereras måste finnas först. <code>UPDATE</code> och <code>DELETE</code> ska nästan alltid ha <code>WHERE</code>. En FK <b>nekar</b> DELETE av en rad som andra rader pekar på.</div>
-
+<article class="topic" data-day="Dag 4 · 11 nov" data-min="20" data-n="5" data-tag="impl" data-title="Implementera: CREATE, INSERT, UPDATE, DELETE" id="implementera"><h2>Implementera: tabeller, datatyper, constraints, ändringar</h2>
+<div class="tldr" id="implementera-karna">Modellen blir SQL med <b>datatyper</b> (INT, VARCHAR(n), DECIMAL(10,2), DATE) och <b>constraints</b> (PRIMARY KEY, FOREIGN KEY, NOT NULL, UNIQUE, CHECK, DEFAULT). <b>Ordningen</b> spelar roll: en tabell/rad som refereras måste finnas först. <code>UPDATE</code> och <code>DELETE</code> ska nästan alltid ha <code>WHERE</code>. En FK <b>nekar</b> DELETE av en rad som andra rader pekar på.</div>
+<div class="blk pseudoblk" id="implementera-pseudo"><h4>Ordningen</h4><div class="pseudo"><pre>SKAPA-DATABAS(tabeller):
+  ordning ← topologisk ordning efter FK
+     # en tabell före de tabeller som refererar den
+  webshop: customers, categories → products, orders → order_items
+  FÖR t i ordning: CREATE TABLE t
+  FÖR t i ordning: INSERT rader       # referensraden måste finnas först
+  RIVA (DROP) i OMVÄND ordning: order_items, orders, products, …</pre>
+<ol class="why"><li>CREATE kräver att måltabellen för FK finns.</li><li>INSERT kräver att måltabellens <b>rad</b> finns.</li><li>Ditt schema.sql gör DROP i ordningen loans, copies, titles, borrowers – just därför.</li></ol></div></div>
+<div class="blk exblk" id="implementera-exempel"><pre class="code" data-db="webshop" data-lang="sql">SELECT * FROM products WHERE product_id = 101;   -- före
+-- UPDATE products SET price = 279.00 WHERE product_id = 101;
+SELECT * FROM products WHERE product_id = 101;   -- efter</pre></div>
+<div class="trap" id="implementera-fallor"><b>Vanliga fällor</b><ul>
+<li><code>UPDATE … SET …</code> utan WHERE ändrar <b>alla</b> rader.</li>
+<li>Skapa order_items före orders → FK-fel.</li>
+<li>Tro att NOT NULL stoppar orimliga värden – <code>price = -5</code> stoppas bara av CHECK.</li>
+<li>NULL ≠ '' ≠ 0.</li>
+<li>Komma efter sista kolumndefinitionen före <code>)</code>.</li></ul></div>
+<div class="exam" id="implementera-tenta"><b>Så kan det komma på tentan</b>
+<p>"Vilken constraint stoppar respektive försök och vilket fel ges? a) DELETE av kund som har orders b) INSERT orderrad (1001,101) en gång till c) produkt med category_id 999." (3 p)</p>
+<details><summary>Modellsvar</summary><p>a) FOREIGN KEY på orders.customer_id → 1451 (cannot delete a parent row). b) sammansatt PRIMARY KEY (order_id, product_id) → 1062 duplicate entry. c) FOREIGN KEY products.category_id → 1452 (cannot add a child row).</p></details></div>
+<details class="more" id="implementera-mer"><summary>Fördjupning – läs vid behov</summary>
 <h3>Datatyper</h3>
 <table class="stack"><thead><tr><th>Typ</th><th>Betydelse</th><th>Exempel</th></tr></thead><tbody>
 <tr><td>INT</td><td>heltal (id, lager)</td><td>25</td></tr>
@@ -651,7 +700,6 @@ ORDER BY price DESC;</pre><p>Notera <code>&lt; 1000</code> – BETWEEN 200 AND 1
 <tr><td>DECIMAL(10,2)</td><td>exakt tal, 10 siffror varav 2 decimaler – för pengar</td><td>249.00</td></tr>
 <tr><td>DATE / DATETIME</td><td>datum / datum + tid</td><td>'2030-03-12'</td></tr></tbody></table>
 <p class="note">Pengar i DECIMAL, inte FLOAT (flyttal avrundar).</p>
-
 <h3>Constraints – vad databasen skyddar</h3>
 <table class="stack"><thead><tr><th>Regel</th><th>Kontrollerar</th><th>MySQL-fel vid brott</th></tr></thead><tbody>
 <tr><td>PRIMARY KEY</td><td>unik identitet, aldrig NULL</td><td>1062 Duplicate entry</td></tr>
@@ -661,7 +709,6 @@ ORDER BY price DESC;</pre><p>Notera <code>&lt; 1000</code> – BETWEEN 200 AND 1
 <tr><td>CHECK</td><td>villkor, t.ex. <code>price &gt;= 0</code></td><td>3819 Check constraint is violated</td></tr>
 <tr><td>DEFAULT</td><td>värde när kolumnen utelämnas</td><td>–</td></tr>
 <tr><td>AUTO_INCREMENT</td><td>databasen genererar nästa id</td><td>–</td></tr></tbody></table>
-
 <h3>Kod</h3>
 <pre class="code" data-lang="sql">CREATE TABLE orders (
     order_id    INT AUTO_INCREMENT PRIMARY KEY,
@@ -688,17 +735,6 @@ VALUES (1001, 1, '2026-03-12', 'pending');
 
 UPDATE products SET price = 279.00 WHERE product_id = 101;   -- WHERE!
 DELETE FROM customers WHERE customer_id = 3;                 -- lyckas bara om inga orders pekar på 3</pre>
-
-<h3>Ordningen</h3>
-<div class="pseudo"><pre>SKAPA-DATABAS(tabeller):
-  ordning ← topologisk ordning efter FK
-     # en tabell före de tabeller som refererar den
-  webshop: customers, categories → products, orders → order_items
-  FÖR t i ordning: CREATE TABLE t
-  FÖR t i ordning: INSERT rader       # referensraden måste finnas först
-  RIVA (DROP) i OMVÄND ordning: order_items, orders, products, …</pre>
-<ol class="why"><li>CREATE kräver att måltabellen för FK finns.</li><li>INSERT kräver att måltabellens <b>rad</b> finns.</li><li>Ditt schema.sql gör DROP i ordningen loans, copies, titles, borrowers – just därför.</li></ol></div>
-
 <h3>Testa reglerna – "ett förväntat fel ger information"</h3>
 <table class="stack"><thead><tr><th>Försök (bibliotek, constraint_tests.sql)</th><th>Regel som stoppar</th><th>Fel</th></tr></thead><tbody>
 <tr><td>Lån med borrower_id 999</td><td>FOREIGN KEY</td><td>1452</td></tr>
@@ -707,30 +743,25 @@ DELETE FROM customers WHERE customer_id = 3;                 -- lyckas bara om i
 <tr><td>due_date före loan_date</td><td>CHECK</td><td>3819</td></tr>
 <tr><td>DELETE exemplar 10 (har lån)</td><td>FOREIGN KEY</td><td>1451</td></tr></tbody></table>
 <p>Metod: förutsäg → kör ett isolerat test (alla andra värden giltiga) → läs felet → kontrollera med SELECT att inget ändrades.</p>
-
 <h3>UPDATE med kontroll</h3>
-<pre class="code" data-lang="sql" data-db="webshop">SELECT * FROM products WHERE product_id = 101;   -- före
--- UPDATE products SET price = 279.00 WHERE product_id = 101;
-SELECT * FROM products WHERE product_id = 101;   -- efter</pre>
 <p>products.price 249 → 279, men order_items.unit_price för order 1001 är kvar 229. Köphistoriken bevaras.</p>
-
-<div class="trap"><b>Vanliga fällor</b><ul>
-<li><code>UPDATE … SET …</code> utan WHERE ändrar <b>alla</b> rader.</li>
-<li>Skapa order_items före orders → FK-fel.</li>
-<li>Tro att NOT NULL stoppar orimliga värden – <code>price = -5</code> stoppas bara av CHECK.</li>
-<li>NULL ≠ '' ≠ 0.</li>
-<li>Komma efter sista kolumndefinitionen före <code>)</code>.</li></ul></div>
-<div class="exam"><b>Så kan det komma på tentan</b>
-<p>"Vilken constraint stoppar respektive försök och vilket fel ges? a) DELETE av kund som har orders b) INSERT orderrad (1001,101) en gång till c) produkt med category_id 999." (3 p)</p>
-<details><summary>Modellsvar</summary><p>a) FOREIGN KEY på orders.customer_id → 1451 (cannot delete a parent row). b) sammansatt PRIMARY KEY (order_id, product_id) → 1062 duplicate entry. c) FOREIGN KEY products.category_id → 1452 (cannot add a child row).</p></details></div>
+</details>
 <button class="practice" data-topic="impl">Öva på avsnittet</button>
 </article>
 <!-- ============ AVSNITT 6 ============ -->
-<article class="topic" id="join" data-n="6" data-day="Dag 5 · 16 nov" data-tag="join" data-title="JOIN: INNER och LEFT" data-min="20">
-<h2>Kombinera data med JOIN</h2>
-<div class="tldr"><b>På 60 sekunder.</b> <code>JOIN … ON</code> kopplar ihop rader via <b>FK = PK</b>. <b>INNER JOIN</b> visar bara rader som har en matchning i båda tabellerna. <b>LEFT JOIN</b> behåller <b>alla</b> rader från vänster tabell; saknas matchning blir höger tabells kolumner <code>NULL</code>. Använd tabellalias (<code>customers AS c</code>) och skriv <code>c.customer_id</code> när kolumnnamn finns i båda tabellerna.</div>
-
-<pre class="code" data-lang="sql" data-db="webshop">-- Kundnamn och deras orders (bara kunder med orders)
+<article class="topic" data-day="Dag 5 · 16 nov" data-min="20" data-n="6" data-tag="join" data-title="JOIN: INNER och LEFT" id="join"><h2>Kombinera data med JOIN</h2>
+<div class="tldr" id="join-karna"><code>JOIN … ON</code> kopplar ihop rader via <b>FK = PK</b>. <b>INNER JOIN</b> visar bara rader som har en matchning i båda tabellerna. <b>LEFT JOIN</b> behåller <b>alla</b> rader från vänster tabell; saknas matchning blir höger tabells kolumner <code>NULL</code>. Använd tabellalias (<code>customers AS c</code>) och skriv <code>c.customer_id</code> när kolumnnamn finns i båda tabellerna.</div>
+<div class="blk pseudoblk" id="join-pseudo"><div class="pseudo"><pre>JOIN(vänster V, höger H, villkor, typ):
+  resultat ← []
+  FÖR varje rad v i V:
+     träffar ← [h i H där villkor(v, h)]       # t.ex. h.customer_id = v.customer_id
+     OM träffar inte tom:
+        FÖR h i träffar: resultat.lägg_till(v + h)   # en rad PER matchning
+     ANNARS OM typ = LEFT:
+        resultat.lägg_till(v + NULL-rad)            # vänster raden bevaras
+  returnera resultat</pre>
+<ol class="why"><li>En kund med 3 orders ger <b>3 rader</b> – JOIN multiplicerar.</li><li>INNER tappar rader utan matchning; LEFT behåller dem med NULL.</li><li>Därför: <code>COUNT(o.order_id)</code> efter LEFT JOIN ger 0 för kunder utan order (avsnitt 7).</li></ol></div></div>
+<div class="blk exblk" id="join-exempel"><pre class="code" data-db="webshop" data-lang="sql">-- Kundnamn och deras orders (bara kunder med orders)
 SELECT c.first_name, c.last_name, o.order_id, o.status
 FROM customers AS c
 INNER JOIN orders AS o ON o.customer_id = c.customer_id
@@ -740,65 +771,48 @@ ORDER BY c.customer_id, o.order_id;
 SELECT c.customer_id, c.first_name, o.order_id
 FROM customers AS c
 LEFT JOIN orders AS o ON o.customer_id = c.customer_id
-WHERE o.order_id IS NULL;          -- kunder som aldrig beställt: 9, 10, 36–40</pre>
-
+WHERE o.order_id IS NULL;          -- kunder som aldrig beställt: 9, 10, 36–40</pre></div>
+<div class="proj" id="join-projekt"><b>I ditt projekt.</b> Fråga 1 i <code>queries.sql</code> följer kedjan <code>loans → borrowers</code>, <code>loans → copies → titles</code> med INNER JOIN och filtrerar <code>WHERE l.returned_date IS NULL</code> = aktiva lån. Resultat med seed-data: 4 rader (Erik/Shutter Island försenat överst, sedan Sara ×2, Anna). <a data-load="bibliotek-q1" href="#sql">Kör den i SQL-labbet</a>.</div>
+<div class="trap" id="join-fallor"><b>Vanliga fällor</b><ul>
+<li>Glömt <code>ON</code> → kartesisk produkt (alla × alla).</li>
+<li>Fel kopplingskolumn: <code>ON o.order_id = c.customer_id</code>.</li>
+<li>"Column 'customer_id' in field list is ambiguous" → prefixa med tabell/alias.</li>
+<li>LEFT JOIN följt av <code>WHERE o.status = 'paid'</code> tar bort NULL-raderna igen (blir i praktiken INNER). Lägg villkoret i <code>ON</code> om nollfallen ska bevaras.</li>
+<li>Byta plats på tabellerna i LEFT JOIN: det är <b>vänster</b> tabell som bevaras.</li></ul></div>
+<div class="exam" id="join-tenta"><b>Så kan det komma på tentan</b>
+<p>"Hur många rader ger <code>customers INNER JOIN orders</code> respektive <code>customers LEFT JOIN orders</code> i webshop_utokad (40 kunder, 112 orders, 7 kunder saknar order)?" (2 p)</p>
+<details><summary>Modellsvar</summary><p>INNER: 112 (en rad per order, alla orders har en kund). LEFT: 112 + 7 = 119 (de 7 kunderna utan order får en rad var med NULL).</p></details></div>
+<details class="more" id="join-mer"><summary>Fördjupning – läs vid behov</summary>
 <h3>Bilden</h3>
 <div class="venn"><div><b>INNER JOIN</b><p>Snittet: kunder <i>med</i> orders. Elin (9) och Noah (10) syns inte.</p></div><div><b>LEFT JOIN</b><p>Hela vänstra tabellen + matchningar. Elin och Noah syns med <code>NULL</code> i order_id.</p></div></div>
-
 <h3>Flera tabeller i kedja</h3>
-<pre class="code" data-lang="sql" data-db="webshop">-- Vad innehåller order 1001? (orders → order_items → products)
+<pre class="code" data-db="webshop" data-lang="sql">-- Vad innehåller order 1001? (orders → order_items → products)
 SELECT o.order_id, p.name, oi.quantity, oi.unit_price,
        oi.quantity * oi.unit_price AS line_total
 FROM orders AS o
 INNER JOIN order_items AS oi ON oi.order_id   = o.order_id
 INNER JOIN products    AS p  ON p.product_id  = oi.product_id
 WHERE o.order_id = 1001;</pre>
-
-<div class="pseudo"><pre>JOIN(vänster V, höger H, villkor, typ):
-  resultat ← []
-  FÖR varje rad v i V:
-     träffar ← [h i H där villkor(v, h)]       # t.ex. h.customer_id = v.customer_id
-     OM träffar inte tom:
-        FÖR h i träffar: resultat.lägg_till(v + h)   # en rad PER matchning
-     ANNARS OM typ = LEFT:
-        resultat.lägg_till(v + NULL-rad)            # vänster raden bevaras
-  returnera resultat</pre>
-<ol class="why"><li>En kund med 3 orders ger <b>3 rader</b> – JOIN multiplicerar.</li><li>INNER tappar rader utan matchning; LEFT behåller dem med NULL.</li><li>Därför: <code>COUNT(o.order_id)</code> efter LEFT JOIN ger 0 för kunder utan order (avsnitt 7).</li></ol></div>
-
-<div class="proj"><b>I ditt projekt.</b> Fråga 1 i <code>queries.sql</code> följer kedjan <code>loans → borrowers</code>, <code>loans → copies → titles</code> med INNER JOIN och filtrerar <code>WHERE l.returned_date IS NULL</code> = aktiva lån. Resultat med seed-data: 4 rader (Erik/Shutter Island försenat överst, sedan Sara ×2, Anna). <a href="#sql" data-load="bibliotek-q1">Kör den i SQL-labbet</a>.</div>
-
-<div class="trap"><b>Vanliga fällor</b><ul>
-<li>Glömt <code>ON</code> → kartesisk produkt (alla × alla).</li>
-<li>Fel kopplingskolumn: <code>ON o.order_id = c.customer_id</code>.</li>
-<li>"Column 'customer_id' in field list is ambiguous" → prefixa med tabell/alias.</li>
-<li>LEFT JOIN följt av <code>WHERE o.status = 'paid'</code> tar bort NULL-raderna igen (blir i praktiken INNER). Lägg villkoret i <code>ON</code> om nollfallen ska bevaras.</li>
-<li>Byta plats på tabellerna i LEFT JOIN: det är <b>vänster</b> tabell som bevaras.</li></ul></div>
-<div class="exam"><b>Så kan det komma på tentan</b>
-<p>"Hur många rader ger <code>customers INNER JOIN orders</code> respektive <code>customers LEFT JOIN orders</code> i webshop_utokad (40 kunder, 112 orders, 7 kunder saknar order)?" (2 p)</p>
-<details><summary>Modellsvar</summary><p>INNER: 112 (en rad per order, alla orders har en kund). LEFT: 112 + 7 = 119 (de 7 kunderna utan order får en rad var med NULL).</p></details></div>
+</details>
 <button class="practice" data-topic="join">Öva på avsnittet</button>
 </article>
-
 <!-- ============ AVSNITT 7 ============ -->
-<article class="topic" id="gruppering" data-n="7" data-day="Dag 6 · 18 nov" data-tag="group" data-title="Aggregat, GROUP BY och HAVING" data-min="25">
-<h2>Aggregat, GROUP BY och HAVING</h2>
-<div class="tldr"><b>På 60 sekunder.</b> Aggregatfunktioner sammanfattar många rader: <code>COUNT</code> (hur många?), <code>SUM</code> (hur mycket totalt?), <code>AVG</code> (genomsnitt), <code>MIN</code>, <code>MAX</code>. Utan GROUP BY → <b>en</b> rad. <code>GROUP BY kolumn</code> → <b>en rad per grupp</b>. <code>WHERE</code> väljer <b>rader före</b> grupperingen, <code>HAVING</code> väljer <b>grupper efter</b>. <code>COUNT(*)</code> räknar rader, <code>COUNT(kolumn)</code> räknar icke-NULL-värden.</div>
-
-<h3>Logisk körordning (kunna utantill!)</h3>
-<ol class="order"><li><b>FROM</b> + JOIN – vilka rader finns?</li><li><b>WHERE</b> – vilka rader får ingå?</li><li><b>GROUP BY</b> – vilka rader hör ihop?</li><li><b>HAVING</b> – vilka grupper får visas?</li><li><b>SELECT</b> – beräkna kolumner och alias</li><li><b>ORDER BY</b> – sortera (kan använda alias)</li><li><b>LIMIT</b> – begränsa</li></ol>
-<p>Skrivordningen är SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT. Körordningen förklarar varför WHERE inte kan använda <code>COUNT(*)</code> ("Invalid use of group function") – grupperna finns inte än.</p>
-
-<h3>Siffror från kursdatan (webshop_utokad)</h3>
-<table class="stack"><thead><tr><th>Fråga</th><th>Svar</th><th>Varför</th></tr></thead><tbody>
-<tr><td><code>SELECT COUNT(*) FROM orders</code></td><td>112</td><td>en rad med värdet 112</td></tr>
-<tr><td><code>COUNT(*)</code> vs <code>COUNT(description)</code> i products</td><td>30 / 29</td><td>USB-C Cable har NULL i description</td></tr>
-<tr><td><code>SUM(stock_quantity)</code> vs <code>COUNT(*)</code> i products</td><td>440 / 30</td><td>enheter i lager vs produktposter</td></tr>
-<tr><td><code>AVG(price), MIN(price), MAX(price)</code></td><td>863.67 · 79.00 · 2499.00</td><td>MIN ger värdet, inte produktnamnet</td></tr>
-<tr><td>orders per status</td><td>cancelled 13 · paid 27 · pending 22 · shipped 50</td><td>summa = 112</td></tr>
-<tr><td>kundgrupper i orders / med HAVING COUNT(*) &gt;= 2</td><td>33 / 28</td><td>HAVING filtrerar grupper</td></tr>
-<tr><td>alla kunder med LEFT JOIN, COUNT(o.order_id)</td><td>40 grupper, 7 med 0</td><td>COUNT(*) hade gett 1 för dem!</td></tr></tbody></table>
-
-<pre class="code" data-lang="sql" data-db="webshop">-- Antal orders per kund, bara kunder med minst 2, flest först
+<article class="topic" data-day="Dag 6 · 18 nov" data-min="25" data-n="7" data-tag="group" data-title="Aggregat, GROUP BY och HAVING" id="gruppering"><h2>Aggregat, GROUP BY och HAVING</h2>
+<div class="tldr" id="gruppering-karna">Aggregatfunktioner sammanfattar många rader: <code>COUNT</code> (hur många?), <code>SUM</code> (hur mycket totalt?), <code>AVG</code> (genomsnitt), <code>MIN</code>, <code>MAX</code>. Utan GROUP BY → <b>en</b> rad. <code>GROUP BY kolumn</code> → <b>en rad per grupp</b>. <code>WHERE</code> väljer <b>rader före</b> grupperingen, <code>HAVING</code> väljer <b>grupper efter</b>. <code>COUNT(*)</code> räknar rader, <code>COUNT(kolumn)</code> räknar icke-NULL-värden.</div>
+<div class="blk pseudoblk" id="gruppering-pseudo"><div class="pseudo"><pre>GROUP-BY(rader, gruppkolumn, aggregat, having):
+  rader ← [r för r i rader om WHERE(r)]           # 1. filtrera rader
+  grupper ← tom ordbok
+  FÖR r i rader:                                   # 2. sortera in i fack
+     grupper[r.gruppkolumn].lägg_till(r)
+  resultat ← []
+  FÖR (nyckel, fack) i grupper:                    # 3. en rad per fack
+     värde ← aggregat(fack)        # COUNT(*) = len(fack)
+                                    # COUNT(k) = antal r i fack där r.k ≠ NULL
+     OM having(nyckel, värde): resultat.lägg_till((nyckel, värde))
+  sortera(resultat) om ORDER BY
+  returnera resultat</pre>
+<ol class="why"><li>WHERE ser enskilda rader.</li><li>Varje unikt värde i GROUP BY blir ett fack. Flera kolumner i GROUP BY = fack per kombination.</li><li>HAVING ser fackets räknade värde.</li></ol></div></div>
+<div class="blk exblk" id="gruppering-exempel"><pre class="code" data-db="webshop" data-lang="sql">-- Antal orders per kund, bara kunder med minst 2, flest först
 SELECT customer_id, COUNT(*) AS order_count
 FROM orders
 WHERE status &lt;&gt; 'cancelled'        -- rader före gruppering
@@ -816,45 +830,47 @@ GROUP BY c.customer_id, c.first_name, c.last_name;
 -- Ordervärde (historiskt köppris)
 SELECT order_id, SUM(quantity * unit_price) AS order_total
 FROM order_items
-GROUP BY order_id;                 -- 1001: 2×229 + 1×99 = 557.00</pre>
-
-<div class="pseudo"><pre>GROUP-BY(rader, gruppkolumn, aggregat, having):
-  rader ← [r för r i rader om WHERE(r)]           # 1. filtrera rader
-  grupper ← tom ordbok
-  FÖR r i rader:                                   # 2. sortera in i fack
-     grupper[r.gruppkolumn].lägg_till(r)
-  resultat ← []
-  FÖR (nyckel, fack) i grupper:                    # 3. en rad per fack
-     värde ← aggregat(fack)        # COUNT(*) = len(fack)
-                                    # COUNT(k) = antal r i fack där r.k ≠ NULL
-     OM having(nyckel, värde): resultat.lägg_till((nyckel, värde))
-  sortera(resultat) om ORDER BY
-  returnera resultat</pre>
-<ol class="why"><li>WHERE ser enskilda rader.</li><li>Varje unikt värde i GROUP BY blir ett fack. Flera kolumner i GROUP BY = fack per kombination.</li><li>HAVING ser fackets räknade värde.</li></ol></div>
-
-<h3>Regel för SELECT-listan</h3>
-<p>Varje kolumn i SELECT ska vara antingen <b>i GROUP BY</b> eller <b>inne i en aggregatfunktion</b> (ONLY_FULL_GROUP_BY). Undantag i MySQL: kolumner som är funktionellt beroende av en grupperad PK (t.ex. namn när du grupperar på <code>customers.customer_id</code>). Gruppera alltid på id – två kunder kan ha samma namn.</p>
-
-<div class="proj"><b>I ditt projekt.</b> Fråga 2: <code>COUNT(l.loan_id)</code> per titel med <code>titles LEFT JOIN copies LEFT JOIN loans</code> → Robinson Crusoe får 0 eftersom den aldrig lånats. Med <code>COUNT(*)</code> hade den fått 2 (två exemplar utan lån ger två NULL-rader). <a href="#sql" data-load="bibliotek-q2">Kör den</a>.</div>
-
-<div class="trap"><b>Vanliga fällor</b><ul>
+GROUP BY order_id;                 -- 1001: 2×229 + 1×99 = 557.00</pre></div>
+<div class="proj" id="gruppering-projekt"><b>I ditt projekt.</b> Fråga 2: <code>COUNT(l.loan_id)</code> per titel med <code>titles LEFT JOIN copies LEFT JOIN loans</code> → Robinson Crusoe får 0 eftersom den aldrig lånats. Med <code>COUNT(*)</code> hade den fått 2 (två exemplar utan lån ger två NULL-rader). <a data-load="bibliotek-q2" href="#sql">Kör den</a>.</div>
+<div class="trap" id="gruppering-fallor"><b>Vanliga fällor</b><ul>
 <li><code>WHERE COUNT(*) &gt; 2</code> → fel. Använd HAVING.</li>
 <li><code>COUNT(*)</code> efter LEFT JOIN räknar NULL-raden → 1 istället för 0.</li>
 <li>Välja kolumn som inte är grupperad (t.ex. order_id när en rad ska vara en kund).</li>
 <li>JOINa in order_items när du räknar orders → varje order räknas en gång per orderrad. Använd <code>COUNT(DISTINCT o.order_id)</code> eller låt bli att joina.</li>
 <li>SUM när du menar COUNT: antal produkter (30) ≠ antal enheter (440).</li></ul></div>
-<div class="exam"><b>Så kan det komma på tentan</b>
+<div class="exam" id="gruppering-tenta"><b>Så kan det komma på tentan</b>
 <p>"Förklara vad en resultatrad betyder och varför COUNT(o.order_id) används istället för COUNT(*)." (3 p)</p>
 <details><summary>Modellsvar</summary><p>En rad = en kund (grupp per customer_id) med antal orders. LEFT JOIN behåller kunder utan order som en rad med NULL i o.order_id. COUNT(*) räknar raden → 1, fast kunden har 0 orders. COUNT(o.order_id) räknar bara icke-NULL → 0. Poäng: radens betydelse 1, LEFT JOIN/NULL 1, skillnad COUNT 1.</p></details></div>
+<details class="more" id="gruppering-mer"><summary>Fördjupning – läs vid behov</summary>
+<h3>Logisk körordning (kunna utantill!)</h3>
+<ol class="order"><li><b>FROM</b> + JOIN – vilka rader finns?</li><li><b>WHERE</b> – vilka rader får ingå?</li><li><b>GROUP BY</b> – vilka rader hör ihop?</li><li><b>HAVING</b> – vilka grupper får visas?</li><li><b>SELECT</b> – beräkna kolumner och alias</li><li><b>ORDER BY</b> – sortera (kan använda alias)</li><li><b>LIMIT</b> – begränsa</li></ol>
+<p>Skrivordningen är SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT. Körordningen förklarar varför WHERE inte kan använda <code>COUNT(*)</code> ("Invalid use of group function") – grupperna finns inte än.</p>
+<h3>Siffror från kursdatan (webshop_utokad)</h3>
+<table class="stack"><thead><tr><th>Fråga</th><th>Svar</th><th>Varför</th></tr></thead><tbody>
+<tr><td><code>SELECT COUNT(*) FROM orders</code></td><td>112</td><td>en rad med värdet 112</td></tr>
+<tr><td><code>COUNT(*)</code> vs <code>COUNT(description)</code> i products</td><td>30 / 29</td><td>USB-C Cable har NULL i description</td></tr>
+<tr><td><code>SUM(stock_quantity)</code> vs <code>COUNT(*)</code> i products</td><td>440 / 30</td><td>enheter i lager vs produktposter</td></tr>
+<tr><td><code>AVG(price), MIN(price), MAX(price)</code></td><td>863.67 · 79.00 · 2499.00</td><td>MIN ger värdet, inte produktnamnet</td></tr>
+<tr><td>orders per status</td><td>cancelled 13 · paid 27 · pending 22 · shipped 50</td><td>summa = 112</td></tr>
+<tr><td>kundgrupper i orders / med HAVING COUNT(*) &gt;= 2</td><td>33 / 28</td><td>HAVING filtrerar grupper</td></tr>
+<tr><td>alla kunder med LEFT JOIN, COUNT(o.order_id)</td><td>40 grupper, 7 med 0</td><td>COUNT(*) hade gett 1 för dem!</td></tr></tbody></table>
+<h3>Regel för SELECT-listan</h3>
+<p>Varje kolumn i SELECT ska vara antingen <b>i GROUP BY</b> eller <b>inne i en aggregatfunktion</b> (ONLY_FULL_GROUP_BY). Undantag i MySQL: kolumner som är funktionellt beroende av en grupperad PK (t.ex. namn när du grupperar på <code>customers.customer_id</code>). Gruppera alltid på id – två kunder kan ha samma namn.</p>
+</details>
 <button class="practice" data-topic="group">Öva på avsnittet</button>
 </article>
-
 <!-- ============ AVSNITT 8 ============ -->
-<article class="topic" id="python-mysql" data-n="8" data-day="Dag 7 · 23 nov" data-tag="python" data-title="Python mot MySQL och transaktioner" data-min="15">
-<h2>Python mot MySQL: connection, cursor, commit, rollback</h2>
-<div class="tldr"><b>På 60 sekunder.</b> <b>connection</b> = tunneln till databasen. <b>cursor</b> = skytteln som skickar SQL (<code>execute</code>) och hämtar svar (<code>fetchone</code>, <code>fetchall</code>). Skicka värden som <b>parametrar</b> (<code>%s</code> + tuple) – aldrig med strängsammanslagning (SQL-injektion). Med <code>autocommit=False</code> är ändringar <b>osparade</b> tills <code>connection.commit()</code>. <code>connection.rollback()</code> ångrar obekräftade ändringar. En <b>transaktion</b> samlar ändringar som ska lyckas eller misslyckas <b>tillsammans</b>.</div>
-
-<pre class="code" data-lang="python">import mysql.connector
+<article class="topic" data-day="Dag 7 · 23 nov" data-min="15" data-n="8" data-tag="python" data-title="Python mot MySQL och transaktioner" id="python-mysql"><h2>Python mot MySQL: connection, cursor, commit, rollback</h2>
+<div class="tldr" id="python-mysql-karna"><b>connection</b> = tunneln till databasen. <b>cursor</b> = skytteln som skickar SQL (<code>execute</code>) och hämtar svar (<code>fetchone</code>, <code>fetchall</code>). Skicka värden som <b>parametrar</b> (<code>%s</code> + tuple) – aldrig med strängsammanslagning (SQL-injektion). Med <code>autocommit=False</code> är ändringar <b>osparade</b> tills <code>connection.commit()</code>. <code>connection.rollback()</code> ångrar obekräftade ändringar. En <b>transaktion</b> samlar ändringar som ska lyckas eller misslyckas <b>tillsammans</b>.</div>
+<div class="blk pseudoblk" id="python-mysql-pseudo"><div class="pseudo"><pre>KÖP(kund, produkt, antal):
+  BEGIN
+     lager ← SELECT stock_quantity … WHERE product_id = produkt
+     OM lager &lt; antal: ROLLBACK; fel("slut i lager")
+     INSERT order, INSERT order_items
+     UPDATE products SET stock_quantity = stock_quantity - antal
+  COMMIT                      # båda ändringarna eller ingen
+  vid undantag: ROLLBACK</pre></div></div>
+<div class="blk exblk" id="python-mysql-exempel"><pre class="code" data-lang="python">import mysql.connector
 
 def find_customer(customer_id):
     with connect() as connection:                         # öppna tunneln
@@ -884,15 +900,20 @@ try:
     connection.commit()          # bekräfta
 except Exception:
     connection.rollback()        # ångra
-    raise</pre>
-
+    raise</pre></div>
+<div class="trap" id="python-mysql-fallor"><b>Vanliga fällor</b><ul>
+<li><code>(customer_id)</code> utan komma är <b>inte</b> en tuple.</li>
+<li>Glömd <code>commit()</code> → ändringen försvinner när anslutningen stängs.</li>
+<li>Git commit ≠ <code>connection.commit()</code>.</li>
+<li><code>int("abc")</code> misslyckas <i>före</i> SQL – det är en indatakontroll, inte en verksamhetsregel.</li></ul></div>
+<div class="exam" id="python-mysql-tenta"><b>Så kan det komma på tentan</b><p>"Förklara vad commit() och rollback() gör och varför order + lagerminskning ska ligga i samma transaktion." (4 p)</p><details><summary>Modellsvar</summary><p>commit() bekräftar transaktionens ändringar permanent; rollback() ångrar ändringar som ännu inte bekräftats. Order och lagerminskning är en helhet (atomicitet, A i ACID): misslyckas lagerdelen ska ordern inte heller sparas, annars stämmer inte lagret.</p></details></div>
+<details class="more" id="python-mysql-mer"><summary>Fördjupning – läs vid behov</summary>
 <h3>Vad syns var? (klassisk förutsägelsefråga)</h3>
 <table class="stack"><thead><tr><th>Händelse</th><th>Python-objektet</th><th>Ny anslutning läser</th></tr></thead><tbody>
 <tr><td>Ändrar bara <code>customer.name = "X"</code></td><td>X</td><td>gamla namnet (ingen SQL skickades)</td></tr>
 <tr><td>UPDATE + <code>commit()</code></td><td>–</td><td>nya namnet</td></tr>
 <tr><td>UPDATE, läs i <b>samma</b> anslutning</td><td>–</td><td>samma anslutning ser det tillfälliga namnet; en ny ser det gamla</td></tr>
 <tr><td>UPDATE + <code>rollback()</code></td><td>–</td><td>senast bekräftade namnet</td></tr></tbody></table>
-
 <h3>SQL-injektion – varför parametrar</h3>
 <pre class="code" data-lang="python"># FEL – användarens text blir en del av SQL:en
 cursor.execute("SELECT * FROM customers WHERE name = '" + name + "'")
@@ -900,32 +921,24 @@ cursor.execute("SELECT * FROM customers WHERE name = '" + name + "'")
 
 # RÄTT – drivrutinen skickar värdet separat
 cursor.execute("SELECT * FROM customers WHERE name = %s", (name,))</pre>
-
 <h3>Transaktion och ACID</h3>
 <dl class="defs"><dt>Atomicity</dt><dd>Allt eller inget: order + lagerminskning.</dd><dt>Consistency</dt><dd>Regler (constraints) gäller före och efter.</dd><dt>Isolation</dt><dd>Pågående transaktioner stör inte varandra (andra ser inte osparat).</dd><dt>Durability</dt><dd>Det bekräftade finns kvar efter omstart.</dd></dl>
-<div class="pseudo"><pre>KÖP(kund, produkt, antal):
-  BEGIN
-     lager ← SELECT stock_quantity … WHERE product_id = produkt
-     OM lager &lt; antal: ROLLBACK; fel("slut i lager")
-     INSERT order, INSERT order_items
-     UPDATE products SET stock_quantity = stock_quantity - antal
-  COMMIT                      # båda ändringarna eller ingen
-  vid undantag: ROLLBACK</pre></div>
-
-<div class="trap"><b>Vanliga fällor</b><ul>
-<li><code>(customer_id)</code> utan komma är <b>inte</b> en tuple.</li>
-<li>Glömd <code>commit()</code> → ändringen försvinner när anslutningen stängs.</li>
-<li>Git commit ≠ <code>connection.commit()</code>.</li>
-<li><code>int("abc")</code> misslyckas <i>före</i> SQL – det är en indatakontroll, inte en verksamhetsregel.</li></ul></div>
+</details>
 <button class="practice" data-topic="python">Öva på avsnittet</button>
 </article>
-
 <!-- ============ AVSNITT 9 ============ -->
-<article class="topic" id="orm" data-n="9" data-day="Dag 8 · 25 nov" data-tag="orm" data-title="Objektmodellering och SQLAlchemy ORM" data-min="25">
-<h2>SQLAlchemy ORM</h2>
-<div class="tldr"><b>På 60 sekunder.</b> <b>ORM</b> (Object-Relational Mapping) kopplar Pythonklasser till tabeller: en klass ↔ en tabell, ett attribut ↔ en kolumn, ett objekt ↔ en rad, <code>relationship()</code> ↔ en FK-relation. <b>Engine</b> ger anslutningar. <b>Session</b> hämtar objekt och följer ändringar. <code>flush()</code> skickar väntande SQL i transaktionen, <code>commit</code> bekräftar, <code>rollback</code> ångrar (även det som flushats). <code>with Session(engine) as session, session.begin():</code> → commit vid normalt slut, rollback vid undantag.</div>
-
-<pre class="code" data-lang="python">from sqlalchemy import ForeignKey, String, select
+<article class="topic" data-day="Dag 8 · 25 nov" data-min="25" data-n="9" data-tag="orm" data-title="Objektmodellering och SQLAlchemy ORM" id="orm"><h2>SQLAlchemy ORM</h2>
+<div class="tldr" id="orm-karna"><b>ORM</b> (Object-Relational Mapping) kopplar Pythonklasser till tabeller: en klass ↔ en tabell, ett attribut ↔ en kolumn, ett objekt ↔ en rad, <code>relationship()</code> ↔ en FK-relation. <b>Engine</b> ger anslutningar. <b>Session</b> hämtar objekt och följer ändringar. <code>flush()</code> skickar väntande SQL i transaktionen, <code>commit</code> bekräftar, <code>rollback</code> ångrar (även det som flushats). <code>with Session(engine) as session, session.begin():</code> → commit vid normalt slut, rollback vid undantag.</div>
+<div class="blk pseudoblk" id="orm-pseudo"><div class="pseudo"><pre>MED Session(engine) SOM session, session.begin():
+    kund ← session.get(Customer, 9001)     # SELECT … WHERE id = 9001
+    OM kund är None: KASTA fel              # → rollback
+    kund.name ← "Noor"                      # bara Python-objektet ändras
+    session.flush()                         # UPDATE skickas, kan ångras
+    OM något går fel: KASTA fel             # → rollback, även flushad SQL
+# blocket slutar normalt → COMMIT
+# undantag lämnar blocket → ROLLBACK</pre>
+<ol class="why"><li><b>get</b> ger objekt eller None – kontrollera alltid.</li><li><b>flush</b> skickar SQL inne i transaktionen; <b>commit</b> gör den permanent.</li><li>Fångas undantaget <i>inne</i> i blocket slutar blocket normalt och ändringen sparas – vanlig tentafälla.</li></ol></div></div>
+<div class="blk exblk" id="orm-exempel"><pre class="code" data-lang="python">from sqlalchemy import ForeignKey, String, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, Session
 
 class Base(DeclarativeBase):
@@ -941,7 +954,15 @@ class Order(Base):
     __tablename__ = "orders"
     order_id: Mapped[int] = mapped_column(primary_key=True)
     customer_id: Mapped[int] = mapped_column(ForeignKey("customers.customer_id"))  # FK i databasen
-    customer: Mapped["Customer"] = relationship(back_populates="orders")       # N-sidan: ett objekt</pre>
+    customer: Mapped["Customer"] = relationship(back_populates="orders")       # N-sidan: ett objekt</pre></div>
+<div class="proj" id="orm-projekt"><b>I ditt projekt.</b> <code>models.py</code>: Borrower, Title, Copy, Loan med samma constraint-namn som schema.sql. <code>repository.add()</code> gör <code>session.add</code> + <code>flush</code> så att lånet får sitt <code>loan_id</code> innan commit. <code>transactions.py</code> öppnar <code>with Session(engine) as session, session.begin():</code> per användarfall och gör om objekten till dictionaries medan sessionen är öppen.</div>
+<div class="trap" id="orm-fallor"><b>Vanliga fällor</b><ul>
+<li>Läsa <code>customer.orders</code> efter att sessionen stängts → DetachedInstanceError.</li>
+<li>Tro att <code>flush()</code> = commit.</li>
+<li>Fånga undantaget <i>inne</i> i <code>session.begin()</code>-blocket → blocket slutar "normalt" → commit!</li>
+<li>Förväxla <code>customer_id</code> (int) och <code>customer</code> (objekt).</li></ul></div>
+<div class="exam" id="orm-tenta"><b>Så kan det komma på tentan</b><p>"Vad läser en ny session efter koden: with Session(engine) as s, s.begin(): kund.name = 'Noor'; s.flush(); raise ValueError – om felet fångas utanför blocket?" (3 p)</p><details><summary>Modellsvar</summary><p>Det gamla namnet. flush() skickade UPDATE men inom transaktionen. Undantaget lämnar blocket → session.begin() gör rollback, även av det flushade. 1 p svar, 1 p flush ≠ commit, 1 p rollback vid undantag.</p></details></div>
+<details class="more" id="orm-mer"><summary>Fördjupning – läs vid behov</summary>
 <table class="stack"><thead><tr><th>Kod</th><th>Betyder</th></tr></thead><tbody>
 <tr><td><code>Mapped[int]</code></td><td>Pythontypen för attributet</td></tr>
 <tr><td><code>mapped_column(primary_key=True)</code></td><td>kolumnens egenskaper (PK, längd, FK)</td></tr>
@@ -949,7 +970,6 @@ class Order(Base):
 <tr><td><code>ForeignKey("customers.customer_id")</code></td><td>FK i databasen – lagrar ett <b>id</b></td></tr>
 <tr><td><code>relationship(back_populates=…)</code></td><td>gör relationen åtkomlig som <b>objekt</b> i Python: <code>order.customer</code>, <code>customer.orders</code>; back_populates kopplar ihop båda sidor</td></tr>
 <tr><td><code>Base.metadata.create_all(engine)</code></td><td>skapar tabellerna i en befintlig databas</td></tr></tbody></table>
-
 <h3>Läsa</h3>
 <pre class="code" data-lang="python">with Session(engine) as session:
     customer = session.get(Customer, 9001)        # uppslag på PK → objekt eller None
@@ -957,7 +977,6 @@ class Order(Base):
     customers = session.scalars(statement).all()  # lista med Customer-objekt
     for order in customer.orders:                 # läs relationer MEDAN sessionen är öppen
         print(order.order_id)                     # (lazy loading kan köra en ny SELECT)</pre>
-
 <h3>Ändra, flush, commit, rollback</h3>
 <pre class="code" data-lang="python">with Session(engine) as session, session.begin():   # transaktion
     customer = session.get(Customer, 9001)
@@ -971,18 +990,6 @@ class Order(Base):
 <tr><td>Ändrar + <code>flush()</code> + <code>raise ValueError</code> inne i blocket (fångas utanför)</td><td><b>Kim</b> – rollback ångrar även flushad SQL</td></tr>
 <tr><td><code>with Session(engine) as session:</code> (utan begin), ändrar, ingen commit</td><td><b>Kim</b> – stängning sparar inte</td></tr>
 <tr><td>Ändrar + <code>session.commit()</code></td><td><b>Noor</b></td></tr></tbody></table>
-
-<h3>Pseudokod: en ORM-transaktion</h3>
-<div class="pseudo"><pre>MED Session(engine) SOM session, session.begin():
-    kund ← session.get(Customer, 9001)     # SELECT … WHERE id = 9001
-    OM kund är None: KASTA fel              # → rollback
-    kund.name ← "Noor"                      # bara Python-objektet ändras
-    session.flush()                         # UPDATE skickas, kan ångras
-    OM något går fel: KASTA fel             # → rollback, även flushad SQL
-# blocket slutar normalt → COMMIT
-# undantag lämnar blocket → ROLLBACK</pre>
-<ol class="why"><li><b>get</b> ger objekt eller None – kontrollera alltid.</li><li><b>flush</b> skickar SQL inne i transaktionen; <b>commit</b> gör den permanent.</li><li>Fångas undantaget <i>inne</i> i blocket slutar blocket normalt och ändringen sparas – vanlig tentafälla.</li></ol></div>
-
 <h3>Dag 7 jämfört med dag 8</h3>
 <table class="stack"><thead><tr><th>Behov</th><th>Dag 7 (connector)</th><th>Dag 8 (ORM)</th></tr></thead><tbody>
 <tr><td>Läs på PK</td><td>execute + fetchone + bygg objekt själv</td><td><code>session.get(Customer, id)</code></td></tr>
@@ -990,28 +997,15 @@ class Order(Base):
 <tr><td>Bekräfta/ångra</td><td>connection.commit()/rollback()</td><td><code>session.begin()</code>-block / commit / rollback</td></tr>
 <tr><td>Skapa</td><td>INSERT</td><td><code>session.add(obj)</code> (+ flush ger id)</td></tr>
 <tr><td>Ta bort</td><td>DELETE</td><td><code>session.delete(obj)</code></td></tr></tbody></table>
-
 <h3>Klassmodell ↔ ER-diagram</h3>
 <p>ER-diagrammet visar <b>lagringen</b> (tabeller, kolumner, PK/FK). Klassmodellen visar <b>programmet</b> (klasser, attribut, <b>metoder</b>, objektrelationer). Exempel: <code>Loan</code> har metoden <code>mark_returned()</code> och property <code>is_active</code> – det finns inte i ER. Objektrelationen <code>loan.borrower</code> motsvaras av tabellrelationen <code>loans.borrower_id → borrowers.borrower_id</code>.</p>
-
-<div class="proj"><b>I ditt projekt.</b> <code>models.py</code>: Borrower, Title, Copy, Loan med samma constraint-namn som schema.sql. <code>repository.add()</code> gör <code>session.add</code> + <code>flush</code> så att lånet får sitt <code>loan_id</code> innan commit. <code>transactions.py</code> öppnar <code>with Session(engine) as session, session.begin():</code> per användarfall och gör om objekten till dictionaries medan sessionen är öppen.</div>
-<div class="trap"><b>Vanliga fällor</b><ul>
-<li>Läsa <code>customer.orders</code> efter att sessionen stängts → DetachedInstanceError.</li>
-<li>Tro att <code>flush()</code> = commit.</li>
-<li>Fånga undantaget <i>inne</i> i <code>session.begin()</code>-blocket → blocket slutar "normalt" → commit!</li>
-<li>Förväxla <code>customer_id</code> (int) och <code>customer</code> (objekt).</li></ul></div>
+</details>
 <button class="practice" data-topic="orm">Öva på avsnittet</button>
 </article>
-
 <!-- ============ AVSNITT 10 ============ -->
-<article class="topic" id="arkitektur" data-n="10" data-day="Dag 9 · 30 nov" data-tag="ark" data-title="Flerskiktad arkitektur och domän" data-min="15">
-<h2>Flerskiktad arkitektur och domändriven design</h2>
-<div class="tldr"><b>På 60 sekunder.</b> <b>Separation of concerns</b>: varje del har ett ansvar. <b>Presentation/UI</b> läser indata och visar resultat. <b>Service</b> samordnar användarfallet och ser till att reglerna tillämpas. <b>Domän</b> innehåller begrepp och <b>verksamhetsregler</b> (ingen databas, ingen meny → lätt att testa). <b>Repository</b> läser och skriver data (session.get, select, add) – fattar inga beslut. <b>MySQL</b> lagrar och tillämpar constraints. <b>Dependency injection</b>: servicen <i>får</i> sitt repository som argument → testbar med en fake.</div>
-
-<div class="layers"><div><b>Presentation / UI</b><span>main.py: meny, input(), print, felmeddelanden</span></div><div><b>Transaktion</b><span>transactions.py: <code>with Session… session.begin()</code></span></div><div><b>Service</b><span>LibraryService.borrow_item(): ordning + regler</span></div><div><b>Domän</b><span>domain.py: is_valid_loan_days(), Loan.mark_returned()</span></div><div><b>Repository</b><span>LibraryRepository: get_copy(), has_active_loan(), add()</span></div><div><b>MySQL</b><span>tabeller, FK, UNIQUE, CHECK</span></div></div>
-
-<h3>Ett lån genom lagren (pseudokod)</h3>
-<div class="pseudo"><pre>UI:          läs borrower_id, copy_id, days från terminalen
+<article class="topic" data-day="Dag 9 · 30 nov" data-min="15" data-n="10" data-tag="ark" data-title="Flerskiktad arkitektur och domän" id="arkitektur"><h2>Flerskiktad arkitektur och domändriven design</h2>
+<div class="tldr" id="arkitektur-karna"><b>Separation of concerns</b>: varje del har ett ansvar. <b>Presentation/UI</b> läser indata och visar resultat. <b>Service</b> samordnar användarfallet och ser till att reglerna tillämpas. <b>Domän</b> innehåller begrepp och <b>verksamhetsregler</b> (ingen databas, ingen meny → lätt att testa). <b>Repository</b> läser och skriver data (session.get, select, add) – fattar inga beslut. <b>MySQL</b> lagrar och tillämpar constraints. <b>Dependency injection</b>: servicen <i>får</i> sitt repository som argument → testbar med en fake.</div>
+<div class="blk pseudoblk" id="arkitektur-pseudo"><div class="pseudo"><pre>UI:          läs borrower_id, copy_id, days från terminalen
              anropa borrow_item(engine, borrower_id, copy_id, days)
 Transaktion: öppna Session + begin
              service ← LibraryService(LibraryRepository(session))
@@ -1023,18 +1017,8 @@ Service:     OM NOT is_valid_loan_days(days):     → BusinessRuleError
              repo.add(loan)                      # INSERT + flush
 Transaktion: normalt slut → COMMIT ; undantag → ROLLBACK
 UI:          fånga felet UTANFÖR transaktionen, skriv begripligt meddelande</pre>
-<ol class="why"><li>Billiga kontroller först (lånetid), sedan uppslag.</li><li>Regeln kontrolleras i Python <b>innan</b> något sparas – även om databasen har en CHECK.</li><li>Felet får lämna transaktionsblocket så att rollback sker.</li></ol></div>
-
-<h3>Vem gör vad? (tentatyp)</h3>
-<table class="stack"><thead><tr><th>Uppgift</th><th>Lager</th></tr></thead><tbody>
-<tr><td>Läser kund-ID från terminalen och visar resultat</td><td>Presentation/UI</td></tr>
-<tr><td>Bestämmer ordningen: hämta kund, kontrollera, begär ändring</td><td>Service</td></tr>
-<tr><td>Regeln "namnet får inte vara tomt eller &gt; 100 tecken"</td><td>Domän (t.ex. customer.rename())</td></tr>
-<tr><td><code>session.get(Customer, customer_id)</code></td><td>Repository</td></tr>
-<tr><td>Stoppar dubblett-email även om koden missar</td><td>MySQL (UNIQUE)</td></tr></tbody></table>
-
-<h3>Refaktorera kod som blandar ansvar</h3>
-<pre class="code" data-lang="python"># FÖRE: allt i en funktion – svår att testa
+<ol class="why"><li>Billiga kontroller först (lånetid), sedan uppslag.</li><li>Regeln kontrolleras i Python <b>innan</b> något sparas – även om databasen har en CHECK.</li><li>Felet får lämna transaktionsblocket så att rollback sker.</li></ol></div></div>
+<div class="blk exblk" id="arkitektur-exempel"><pre class="code" data-lang="python"># FÖRE: allt i en funktion – svår att testa
 def rename_from_menu(engine):
     customer_id = int(input("Kund-ID: "))
     name = input("Nytt namn: ").strip()
@@ -1044,23 +1028,40 @@ def rename_from_menu(engine):
         customer = session.get(Customer, customer_id)
         if customer is None:
             print("Kunden saknas"); return
-        customer.name = name</pre>
-<p><b>EFTER:</b> menyn läser/visar → servicen öppnar transaktionen och hanterar saknad kund → repositoryt gör <code>session.get</code> → namnregeln i <code>Customer.rename()</code>. Nu kan namnregeln testas med ett tomt namn utan terminal och databas.</p>
-
-<h3>Domändriven design – kort</h3>
-<p>Koden använder verksamhetens <b>begrepp</b> (Borrower, Copy, Loan, "aktivt lån", "återlämna") och reglerna ligger där begreppen finns. Titel vs exemplar: regeln "ett exemplar får ha högst ett aktivt lån" gäller exemplaret – ett annat exemplar av samma titel kan lånas.</p>
-<div class="trap"><b>Vanliga fällor</b><ul>
+        customer.name = name</pre></div>
+<div class="trap" id="arkitektur-fallor"><b>Vanliga fällor</b><ul>
 <li>Verksamhetsregel bara i menyn → kringgås av andra anrop och kan inte enhetstestas.</li>
 <li>Repository som gör commit eller fattar beslut.</li>
 <li>Indataformat (int("abc")) ≠ verksamhetsregel (exemplaret redan utlånat).</li></ul></div>
+<div class="exam" id="arkitektur-tenta"><b>Så kan det komma på tentan</b><p>"Placera i rätt lager: input(), session.get(Copy, id), is_valid_loan_days(days), kontroll av aktivt lån före nytt lån." (4 p)</p><details><summary>Modellsvar</summary><p>input() → UI. session.get → repository. is_valid_loan_days → domän. Kontrollen av aktivt lån samordnas i servicen (LibraryService.borrow_item) via repository.has_active_loan. 1 p per rätt placering.</p></details></div>
+<details class="more" id="arkitektur-mer"><summary>Fördjupning – läs vid behov</summary>
+<div class="layers"><div><b>Presentation / UI</b><span>main.py: meny, input(), print, felmeddelanden</span></div><div><b>Transaktion</b><span>transactions.py: <code>with Session… session.begin()</code></span></div><div><b>Service</b><span>LibraryService.borrow_item(): ordning + regler</span></div><div><b>Domän</b><span>domain.py: is_valid_loan_days(), Loan.mark_returned()</span></div><div><b>Repository</b><span>LibraryRepository: get_copy(), has_active_loan(), add()</span></div><div><b>MySQL</b><span>tabeller, FK, UNIQUE, CHECK</span></div></div>
+<h3>Vem gör vad? (tentatyp)</h3>
+<table class="stack"><thead><tr><th>Uppgift</th><th>Lager</th></tr></thead><tbody>
+<tr><td>Läser kund-ID från terminalen och visar resultat</td><td>Presentation/UI</td></tr>
+<tr><td>Bestämmer ordningen: hämta kund, kontrollera, begär ändring</td><td>Service</td></tr>
+<tr><td>Regeln "namnet får inte vara tomt eller &gt; 100 tecken"</td><td>Domän (t.ex. customer.rename())</td></tr>
+<tr><td><code>session.get(Customer, customer_id)</code></td><td>Repository</td></tr>
+<tr><td>Stoppar dubblett-email även om koden missar</td><td>MySQL (UNIQUE)</td></tr></tbody></table>
+<h3>Refaktorera kod som blandar ansvar</h3>
+<p><b>EFTER:</b> menyn läser/visar → servicen öppnar transaktionen och hanterar saknad kund → repositoryt gör <code>session.get</code> → namnregeln i <code>Customer.rename()</code>. Nu kan namnregeln testas med ett tomt namn utan terminal och databas.</p>
+<h3>Domändriven design – kort</h3>
+<p>Koden använder verksamhetens <b>begrepp</b> (Borrower, Copy, Loan, "aktivt lån", "återlämna") och reglerna ligger där begreppen finns. Titel vs exemplar: regeln "ett exemplar får ha högst ett aktivt lån" gäller exemplaret – ett annat exemplar av samma titel kan lånas.</p>
+</details>
 <button class="practice" data-topic="ark">Öva på avsnittet</button>
 </article>
 <!-- ============ AVSNITT 11 ============ -->
-<article class="topic" id="testning" data-n="11" data-day="Dag 10 · 2 dec" data-tag="test" data-title="Kodkvalitet och testning med pytest" data-min="20">
-<h2>Kodkvalitet och testning med pytest</h2>
-<div class="tldr"><b>På 60 sekunder.</b> Ett test jämför <b>förväntat</b> (från verksamhetsregeln) med <b>faktiskt</b> svar. pytest hittar filer <code>test_*.py</code> och funktioner <code>test_*</code>; kör <code>python -m pytest</code> från projektets rot. Struktur: <b>Arrange–Act–Assert</b>. Testa <b>gränsvärden</b> på båda sidor (0 avvisas, 1 godkänns). <b>Enhetstest</b>: domänregel eller service med <b>fake</b> – snabbt, utan databas. <b>Integrationstest</b>: service + repository + riktig <b>testdatabas</b>, läs tillbaka i <b>ny session</b>. Testpyramiden: många enhetstester, färre integrationstester.</div>
-
-<pre class="code" data-lang="python">from src.domain import is_valid_loan_days
+<article class="topic" data-day="Dag 10 · 2 dec" data-min="20" data-n="11" data-tag="test" data-title="Kodkvalitet och testning med pytest" id="testning"><h2>Kodkvalitet och testning med pytest</h2>
+<div class="tldr" id="testning-karna">Ett test jämför <b>förväntat</b> (från verksamhetsregeln) med <b>faktiskt</b> svar. pytest hittar filer <code>test_*.py</code> och funktioner <code>test_*</code>; kör <code>python -m pytest</code> från projektets rot. Struktur: <b>Arrange–Act–Assert</b>. Testa <b>gränsvärden</b> på båda sidor (0 avvisas, 1 godkänns). <b>Enhetstest</b>: domänregel eller service med <b>fake</b> – snabbt, utan databas. <b>Integrationstest</b>: service + repository + riktig <b>testdatabas</b>, läs tillbaka i <b>ny session</b>. Testpyramiden: många enhetstester, färre integrationstester.</div>
+<div class="blk pseudoblk" id="testning-pseudo"><div class="pseudo"><pre>INTEGRATIONSTEST(andra lån avvisas):
+  Arrange: återställ testdatabasen (schema.sql + känt startläge)
+           spara lån 1: låntagare 1, exemplar 10, 14 dagar  (commit)
+  Act:     försök låna exemplar 10 åt låntagare 2  → förvänta BusinessRuleError
+  Assert:  öppna NY session
+           antal lån på exemplar 10 == 1            # fångar extra rader
+           lånet har borrower 1, copy 10, 14 dagar  # fångar ändrade värden</pre>
+<ol class="why"><li>Känt startläge → oberoende tester (kan köras i valfri ordning).</li><li>Ny session: skrivsessionens Pythonobjekt bevisar inte att databasen sparat.</li><li>Både antal och värden kontrolleras.</li><li>Separat testdatabas → testerna förstör inte riktiga data.</li></ol></div></div>
+<div class="blk exblk" id="testning-exempel"><pre class="code" data-lang="python">from src.domain import is_valid_loan_days
 
 def test_zero_days_are_rejected():
     # Arrange – startläge/indata
@@ -1068,12 +1069,17 @@ def test_zero_days_are_rejected():
     # Act – kör EN operation
     result = is_valid_loan_days(days)
     # Assert – jämför med förväntan
-    assert result is False</pre>
-
+    assert result is False</pre></div>
+<div class="trap" id="testning-fallor"><b>Vanliga fällor</b><ul>
+<li>Test utan <code>assert</code> eller med <code>pass</code> → grönt utan att kontrollera något.</li>
+<li><code>assert</code> inne i <code>pytest.raises</code>-blocket efter anropet som kastar → körs aldrig.</li>
+<li>Delad fake mellan tester → beroende tester. Skapa ny per test.</li>
+<li>Kalla fake-test för integrationstest.</li></ul></div>
+<div class="exam" id="testning-tenta"><b>Så kan det komma på tentan</b><p>"Regeln: lånetid 1–30 dagar. Ange testfall och förklara skillnaden mellan enhetstest och integrationstest." (5 p)</p><details><summary>Modellsvar</summary><p>Gränsvärden 0, 1, 30, 31 (+ ett vanligt värde som 14 och fel typ som 1.5/True). Enhetstest testar en liten del isolerat (domänfunktion, service med FakeRepository) – snabbt, ingen databas. Integrationstest kör mot en riktig testdatabas och kontrollerar i en ny session att data sparats.</p></details></div>
+<details class="more" id="testning-mer"><summary>Fördjupning – läs vid behov</summary>
 <h3>Gränsvärden (lånetid 1–30 i ditt projekt)</h3>
 <div class="ruler"><span class="no">−1</span><span class="no">0</span><span class="yes">1</span><span class="yes">14</span><span class="yes">30</span><span class="no">31</span><span class="no">None</span><span class="no">1.5</span><span class="no">True</span></div>
 <p>0 och 1 visar exakt var regeln växlar; 30 och 31 den övre gränsen. Ändras <code>&gt; 0</code> till <code>&gt;= 0</code> blir <b>bara nolltestet</b> rött – −1 avvisas fortfarande. <code>True</code> räknas som heltal i Python – därför <code>type(days) is not int</code> i din kod. Typangivelser (<code>days: int</code>) stoppar inga värden.</p>
-
 <h3>Service med fake – dependency injection</h3>
 <pre class="code" data-lang="python">import pytest
 
@@ -1090,36 +1096,43 @@ def test_second_loan_of_same_copy_is_rejected():
 
     assert len(repository.loans) == 1             # EFTER blocket: data oförändrad
     assert repository.loans[0].borrower_id == 1</pre>
-
 <h3>Testnivåer</h3>
 <table class="stack"><thead><tr><th>Test</th><th>Vad körs</th><th>Fråga det besvarar</th></tr></thead><tbody>
 <tr><td>Enhetstest · domän</td><td>is_valid_loan_days</td><td>Avvisas 0 dagar?</td></tr>
 <tr><td>Enhetstest · service</td><td>LibraryService + FakeRepository</td><td>Avslås andra lånet utan att listan ändras?</td></tr>
 <tr><td>Integrationstest</td><td>service + repository + MySQL-testdatabas (bibliotek_test)</td><td>Sparades raden – kan den läsas i en ny session?</td></tr></tbody></table>
-<div class="pseudo"><pre>INTEGRATIONSTEST(andra lån avvisas):
-  Arrange: återställ testdatabasen (schema.sql + känt startläge)
-           spara lån 1: låntagare 1, exemplar 10, 14 dagar  (commit)
-  Act:     försök låna exemplar 10 åt låntagare 2  → förvänta BusinessRuleError
-  Assert:  öppna NY session
-           antal lån på exemplar 10 == 1            # fångar extra rader
-           lånet har borrower 1, copy 10, 14 dagar  # fångar ändrade värden</pre>
-<ol class="why"><li>Känt startläge → oberoende tester (kan köras i valfri ordning).</li><li>Ny session: skrivsessionens Pythonobjekt bevisar inte att databasen sparat.</li><li>Både antal och värden kontrolleras.</li><li>Separat testdatabas → testerna förstör inte riktiga data.</li></ol></div>
-
 <h3>Kodkvalitet</h3>
 <ul><li>Små funktioner med ett ansvar och tydlig indata/utdata.</li><li>Beskrivande namn (<code>has_active_loan</code>).</li><li>En regel på <b>ett</b> ställe (refaktorera dubbla kontroller till domänen, kör samma tester före och efter).</li><li>Begripliga felmeddelanden, egna feltyper (<code>BusinessRuleError</code>, <code>NotFoundError</code>).</li><li>Inga lösenord i koden (miljövariabler i database.py).</li></ul>
-<div class="trap"><b>Vanliga fällor</b><ul>
-<li>Test utan <code>assert</code> eller med <code>pass</code> → grönt utan att kontrollera något.</li>
-<li><code>assert</code> inne i <code>pytest.raises</code>-blocket efter anropet som kastar → körs aldrig.</li>
-<li>Delad fake mellan tester → beroende tester. Skapa ny per test.</li>
-<li>Kalla fake-test för integrationstest.</li></ul></div>
+</details>
 <button class="practice" data-topic="test">Öva på avsnittet</button>
 </article>
-
 <!-- ============ AVSNITT 12 ============ -->
-<article class="topic" id="nosql" data-n="12" data-day="Dag 11 · 7 dec" data-tag="nosql" data-title="NoSQL: dokument, nyckel–värde och databasval" data-min="25">
-<h2>NoSQL och databasval</h2>
-<div class="tldr"><b>På 60 sekunder.</b> NoSQL = samlingsnamn för modeller utanför relationstabeller. <b>Dokument</b> (MongoDB): JSON-liknande dokument (lagras som BSON) med fält, nästlade objekt och arrayer i en <b>samling</b>; flexibelt schema. <b>Nyckel–värde</b> (Redis): hämta ett värde via känd nyckel, i minnet, med <b>TTL</b>; cache, sessioner, räknare, rate limiting. <b>Graf</b> (Neo4j): noder + relationer. <b>Wide-column</b> (Cassandra): stora skrivmängder. Välj efter <b>hur data används</b>, inte bransch. MySQL räcker ofta – ett extra system måste ha ett tydligt uppdrag.</div>
+<article class="topic" data-day="Dag 11 · 7 dec" data-min="25" data-n="12" data-tag="nosql" data-title="NoSQL: dokument, nyckel–värde och databasval" id="nosql"><h2>NoSQL och databasval</h2>
+<div class="tldr" id="nosql-karna">NoSQL = samlingsnamn för modeller utanför relationstabeller. <b>Dokument</b> (MongoDB): JSON-liknande dokument (lagras som BSON) med fält, nästlade objekt och arrayer i en <b>samling</b>; flexibelt schema. <b>Nyckel–värde</b> (Redis): hämta ett värde via känd nyckel, i minnet, med <b>TTL</b>; cache, sessioner, räknare, rate limiting. <b>Graf</b> (Neo4j): noder + relationer. <b>Wide-column</b> (Cassandra): stora skrivmängder. Välj efter <b>hur data används</b>, inte bransch. MySQL räcker ofta – ett extra system måste ha ett tydligt uppdrag.</div>
+<div class="blk pseudoblk" id="nosql-pseudo"><h4>Redis – cache-aside (algoritm)</h4><div class="pseudo"><pre>VISA-PRODUKT(id):
+  nyckel ← "product:view:" + id
+  värde ← REDIS.GET(nyckel)
+  OM värde finns:            # cacheträff
+       returnera värde
+  ANNARS:                    # cachemiss
+       värde ← läs från MySQL och bygg översikten
+       REDIS.SET(nyckel, värde, TTL = 60 s)
+       returnera värde
 
+ÄNDRA-PRIS(id, nytt):
+  UPDATE i MySQL (primärdatabasen äger priset)
+  REDIS.DEL("product:view:" + id)   # invalidera – TTL finns kvar som skydd
+KASSAN läser ALLTID gällande pris från MySQL</pre>
+<ol class="why"><li>Många träffar avlastar MySQL; få träffar ger bara extra arbete.</li><li>Gammal kopia (299 kr i cache, 249 i MySQL): invalidera, uppdatera eller låt TTL löpa ut.</li><li>Redis håller data i minnet → kostnad; persistens via RDB (ögonblicksbild) eller AOF (skrivlogg).</li></ol></div></div>
+<div class="blk exblk" id="nosql-exempel"><pre class="code" data-lang="js">db.products.insertOne({ _id: "p101", name: "Trådlös mus", price: 299,
+                        category_id: "cat-7", tags: ["trådlös"], specs: { dpi: 1600 } })
+db.products.findOne({ _id: "p101" })                        // Read på id
+db.products.find({ "specs.wireless": true })                // sökväg in i nästlat objekt
+db.products.updateOne({ _id: "p101" }, { $set: { price: 249 } })   // Update ett fält
+db.products.deleteOne({ _id: "p101" })                      // Delete</pre></div>
+<div class="proj" id="nosql-projekt"><b>Ditt projekt – resonemang för rapporten/tentan.</b> Behåll MySQL för lån: regeln "högst ett aktivt lån per exemplar" och FK till låntagare/exemplar kräver relationer och transaktioner. Dokument: <code>{"_id": "t1", "title": "Sagan om ringen", "author": "J.R.R. Tolkien", "copies": [{"copy_id": 10, "shelf_code": "TOL-001"}]}</code> – bra för en titelvy. Nyckel–värde: <code>borrower:1:active_loans</code> → <code>[2, 3]</code> med TTL för en snabb "Mina lån"-vy. Begränsning: dokumentet räcker inte för att avgöra om ett exemplar är ledigt om lån ligger på annat håll.</div>
+<div class="exam" id="nosql-tenta"><b>Så kan det komma på tentan</b><p>"Butiken vill visa produktlistan snabbt och spara inloggningssessioner. Föreslå lagring och motivera. Var ska order och lager ligga?" (4 p)</p><details><summary>Modellsvar</summary><p>Produktlistan: Redis-cache med cache-aside och TTL (snabba upprepade läsningar, kopian får vara något gammal). Sessioner: Redis med TTL (känd nyckel, kortlivat). Order och lager: MySQL – relationer och transaktioner (ACID) behövs.</p></details></div>
+<details class="more" id="nosql-mer"><summary>Fördjupning – läs vid behov</summary>
 <h3>Samma kund – tabeller vs dokument</h3>
 <div class="two"><pre class="code" data-lang="sql">-- MySQL: två tabeller + JOIN
 customers(customer_id PK, name)
@@ -1138,59 +1151,35 @@ WHERE c.customer_id = 7;</pre>
   ]
 }</pre></div>
 <p><code>{ }</code> = objekt (som dict), <code>[ ]</code> = array (som lista). Hela kunden med orders läses i <b>ett</b> uppslag utan JOIN. Men: söka/uppdatera orders oberoende av kund och skydda referenser är enklare i tabeller.</p>
-
 <h3>MongoDB – CRUD</h3>
-<pre class="code" data-lang="js">db.products.insertOne({ _id: "p101", name: "Trådlös mus", price: 299,
-                        category_id: "cat-7", tags: ["trådlös"], specs: { dpi: 1600 } })
-db.products.findOne({ _id: "p101" })                        // Read på id
-db.products.find({ "specs.wireless": true })                // sökväg in i nästlat objekt
-db.products.updateOne({ _id: "p101" }, { $set: { price: 249 } })   // Update ett fält
-db.products.deleteOne({ _id: "p101" })                      // Delete</pre>
-
 <h3>Inbädda eller referera?</h3>
 <table class="stack"><thead><tr><th></th><th>Inbäddning (kopia i dokumentet)</th><th>Referens (id till annat dokument)</th></tr></thead><tbody>
 <tr><td>Läsning</td><td>allt i ett uppslag</td><td>extra uppslag/sammanföring</td></tr>
 <tr><td>Ändring av delat värde</td><td>alla kopior måste uppdateras → risk för inkonsistens</td><td>ändras på ett ställe</td></tr>
 <tr><td>Passar</td><td>data som hör till just detta dokument (musens dpi)</td><td>delat data (kategorinamn för tusentals produkter)</td></tr></tbody></table>
-
-<h3>Redis – cache-aside (algoritm)</h3>
-<div class="pseudo"><pre>VISA-PRODUKT(id):
-  nyckel ← "product:view:" + id
-  värde ← REDIS.GET(nyckel)
-  OM värde finns:            # cacheträff
-       returnera värde
-  ANNARS:                    # cachemiss
-       värde ← läs från MySQL och bygg översikten
-       REDIS.SET(nyckel, värde, TTL = 60 s)
-       returnera värde
-
-ÄNDRA-PRIS(id, nytt):
-  UPDATE i MySQL (primärdatabasen äger priset)
-  REDIS.DEL("product:view:" + id)   # invalidera – TTL finns kvar som skydd
-KASSAN läser ALLTID gällande pris från MySQL</pre>
-<ol class="why"><li>Många träffar avlastar MySQL; få träffar ger bara extra arbete.</li><li>Gammal kopia (299 kr i cache, 249 i MySQL): invalidera, uppdatera eller låt TTL löpa ut.</li><li>Redis håller data i minnet → kostnad; persistens via RDB (ögonblicksbild) eller AOF (skrivlogg).</li></ol></div>
 <p><b>Session:</b> nyckel <code>session:&lt;oförutsägbart id&gt;</code> → värde <code>{"user_id": 42}</code> med TTL. Saknas nyckeln måste användaren logga in igen – kontot i MySQL räcker inte som bevis.</p>
-
 <h3>Tio system – orientering</h3>
 <table class="stack"><thead><tr><th>System</th><th>Modell</th><th>Typiskt</th></tr></thead><tbody>
 <tr><td>MySQL</td><td>relation</td><td>order + lager i transaktion</td></tr><tr><td>PostgreSQL</td><td>relation</td><td>avancerade SQL-rapporter</td></tr><tr><td>SQLite</td><td>inbäddad relation</td><td>lokal app utan server</td></tr><tr><td>MongoDB</td><td>dokument</td><td>produktkatalog med olika fält</td></tr><tr><td>Redis</td><td>nyckel–värde</td><td>cache, sessioner</td></tr><tr><td>DynamoDB</td><td>nyckel–värde/dokument</td><td>kundvagn under hög trafik</td></tr><tr><td>Firestore</td><td>dokument</td><td>synk med mobilappar</td></tr><tr><td>Cassandra</td><td>wide-column</td><td>sensorvärden per dag</td></tr><tr><td>Neo4j</td><td>graf</td><td>kontaktförslag, "vänners vänner"</td></tr><tr><td>Elasticsearch</td><td>sök/analys</td><td>fritextsök i beskrivningar</td></tr></tbody></table>
-
 <h3>Fem frågor före ett databasval</h3>
 <ol><li>Vilken information hanteras?</li><li>Hur används den (viktigaste flödet)?</li><li>Vilka operationer sker ofta?</li><li>Vilka krav väger tyngst (atomärt, färskhet, svarstid)?</li><li>Vad kostar valet i komplexitet (drift, kopior, fel, återställning)?</li></ol>
-<div class="proj"><b>Ditt projekt – resonemang för rapporten/tentan.</b> Behåll MySQL för lån: regeln "högst ett aktivt lån per exemplar" och FK till låntagare/exemplar kräver relationer och transaktioner. Dokument: <code>{"_id": "t1", "title": "Sagan om ringen", "author": "J.R.R. Tolkien", "copies": [{"copy_id": 10, "shelf_code": "TOL-001"}]}</code> – bra för en titelvy. Nyckel–värde: <code>borrower:1:active_loans</code> → <code>[2, 3]</code> med TTL för en snabb "Mina lån"-vy. Begränsning: dokumentet räcker inte för att avgöra om ett exemplar är ledigt om lån ligger på annat håll.</div>
+</details>
 <button class="practice" data-topic="nosql">Öva på avsnittet</button>
 </article>
-
 <!-- ============ AVSNITT 13 ============ -->
-<article class="topic" id="bigquery" data-n="13" data-day="Dag 12 · 9 dec" data-tag="bq" data-title="BigQuery, OLTP och OLAP" data-min="10">
-<h2>BigQuery: analys av stora datamängder</h2>
-<div class="tldr"><b>På 60 sekunder.</b> <b>OLTP</b> (operativ) = många små läsningar/skrivningar av enskilda poster: hämta/uppdatera en order – MySQL. <b>OLAP</b> (analytisk) = sammanfatta enorma mängder historik: försäljning per kategori och månad över flera år – BigQuery. BigQuery är en <b>hanterad molntjänst</b> (Google Cloud) där en SQL-fråga körs som ett <b>frågejobb</b> i dialekten <b>GoogleSQL</b>. Hierarki: <b>projekt → dataset → tabell</b>. Separera analys från drift så att tunga rapporter inte belastar orderflödet.</div>
-<table class="stack"><thead><tr><th></th><th>OLTP (MySQL)</th><th>OLAP (BigQuery)</th></tr></thead><tbody>
-<tr><td>Typisk fråga</td><td>order 1001:s status</td><td>total försäljning per kategori per månad</td></tr>
-<tr><td>Rader per fråga</td><td>få</td><td>miljoner</td></tr>
-<tr><td>Skrivningar</td><td>många, små, transaktioner</td><td>laddas i batch (kopia av historik)</td></tr>
-<tr><td>Mål</td><td>korrekthet, snabb enskild post</td><td>överblick, trender, beslutsstöd</td></tr></tbody></table>
-<pre class="code" data-lang="sql">-- GoogleSQL i BigQuery: tabellnamn = projekt.dataset.tabell
+<article class="topic" data-day="Dag 12 · 9 dec" data-min="10" data-n="13" data-tag="bq" data-title="BigQuery, OLTP och OLAP" id="bigquery"><h2>BigQuery: analys av stora datamängder</h2>
+<div class="tldr" id="bigquery-karna"><b>OLTP</b> (operativ) = många små läsningar/skrivningar av enskilda poster: hämta/uppdatera en order – MySQL. <b>OLAP</b> (analytisk) = sammanfatta enorma mängder historik: försäljning per kategori och månad över flera år – BigQuery. BigQuery är en <b>hanterad molntjänst</b> (Google Cloud) där en SQL-fråga körs som ett <b>frågejobb</b> i dialekten <b>GoogleSQL</b>. Hierarki: <b>projekt → dataset → tabell</b>. Separera analys från drift så att tunga rapporter inte belastar orderflödet.</div>
+<div class="blk pseudoblk" id="bigquery-pseudo"><div class="pseudo"><pre>RAPPORT(försäljning per månad):
+  1. exportera orders + order_items från MySQL (OLTP)
+  2. ladda in i BigQuery: projekt → dataset → tabell
+  3. kör frågejobb (GoogleSQL):
+       SELECT månad, SUM(quantity * unit_price)
+       FROM order_items JOIN orders
+       GROUP BY månad ORDER BY månad
+  4. visa resultatet i en rapport/dashboard
+# butiken fortsätter skriva i MySQL under tiden</pre>
+<ol class="why"><li>OLTP (MySQL) = många små skrivningar och uppslag. OLAP (BigQuery) = stora läsningar över historik.</li><li>SQL-tänket är detsamma: JOIN, GROUP BY, SUM – bara på en annan plattform.</li><li>Separationen gör att tunga rapporter inte saktar ned kassan.</li></ol></div></div>
+<div class="blk exblk" id="bigquery-exempel"><pre class="code" data-lang="sql">-- GoogleSQL i BigQuery: tabellnamn = projekt.dataset.tabell
 SELECT
   FORMAT_DATE('%Y-%m', o.order_date) AS month,
   c.name AS category,
@@ -1201,27 +1190,36 @@ JOIN `kurs-projekt.webshop.products`   AS p ON p.product_id = oi.product_id
 JOIN `kurs-projekt.webshop.categories` AS c ON c.category_id = p.category_id
 WHERE o.status IN ('paid', 'shipped')
 GROUP BY month, category
-ORDER BY month, revenue DESC;</pre>
+ORDER BY month, revenue DESC;</pre></div>
+<div class="proj" id="bigquery-projekt"><b>Ditt projekt.</b> Analysfråga: "Vilka författare lånas mest per månad, och hur stor andel lån blir försenade?" körs på en kopia av lånehistoriken i BigQuery – skilj den från MySQL:s löpande "låna/återlämna".</div>
+<div class="exam" id="bigquery-tenta"><b>Så kan det komma på tentan</b><p>"Förklara skillnaden mellan OLTP och OLAP med ett exempel från webshoppen och ange var BigQuery passar." (3 p)</p><details><summary>Modellsvar</summary><p>OLTP: många små operationer i drift, t.ex. lägga order 1001 eller uppdatera status – MySQL. OLAP: analys över stor historik, t.ex. försäljning per kategori och månad i tre år – BigQuery (projekt → dataset → tabell, frågejobb i GoogleSQL).</p></details></div>
+<details class="more" id="bigquery-mer"><summary>Fördjupning – läs vid behov</summary>
+<table class="stack"><thead><tr><th></th><th>OLTP (MySQL)</th><th>OLAP (BigQuery)</th></tr></thead><tbody>
+<tr><td>Typisk fråga</td><td>order 1001:s status</td><td>total försäljning per kategori per månad</td></tr>
+<tr><td>Rader per fråga</td><td>få</td><td>miljoner</td></tr>
+<tr><td>Skrivningar</td><td>många, små, transaktioner</td><td>laddas i batch (kopia av historik)</td></tr>
+<tr><td>Mål</td><td>korrekthet, snabb enskild post</td><td>överblick, trender, beslutsstöd</td></tr></tbody></table>
 <p class="note">Dag 12-labben: dashboard med Python, pandas och Streamlit. Autentisering via Application Default Credentials (<code>gcloud auth application-default login</code>). Dela aldrig nycklar eller lösenord.</p>
-<div class="proj"><b>Ditt projekt.</b> Analysfråga: "Vilka författare lånas mest per månad, och hur stor andel lån blir försenade?" körs på en kopia av lånehistoriken i BigQuery – skilj den från MySQL:s löpande "låna/återlämna".</div>
-<h3>Pseudokod: från orderdatabas till rapport</h3>
-<div class="pseudo"><pre>RAPPORT(försäljning per månad):
-  1. exportera orders + order_items från MySQL (OLTP)
-  2. ladda in i BigQuery: projekt → dataset → tabell
-  3. kör frågejobb (GoogleSQL):
-       SELECT månad, SUM(quantity * unit_price)
-       FROM order_items JOIN orders
-       GROUP BY månad ORDER BY månad
-  4. visa resultatet i en rapport/dashboard
-# butiken fortsätter skriva i MySQL under tiden</pre>
-<ol class="why"><li>OLTP (MySQL) = många små skrivningar och uppslag. OLAP (BigQuery) = stora läsningar över historik.</li><li>SQL-tänket är detsamma: JOIN, GROUP BY, SUM – bara på en annan plattform.</li><li>Separationen gör att tunga rapporter inte saktar ned kassan.</li></ol></div>
+</details>
 <button class="practice" data-topic="bq">Öva på avsnittet</button>
 </article>
-
 <!-- ============ AVSNITT 14 ============ -->
-<article class="topic" id="projektet" data-n="14" data-day="Inlämning 16 dec" data-tag="proj" data-title="Ditt projekt: biblioteket från start till slut" data-min="15">
-<h2>Ditt projekt: hela kedjan i biblioteket</h2>
-<div class="tldr"><b>Varför här?</b> Tentan testar samma kunskaper som projektet. Kan du förklara din egen kedja – behov → modell → normalisering → SQL → ORM → lager → test → lagringsval – kan du svara på de stora uppgifterna.</div>
+<article class="topic" data-day="Inlämning 16 dec" data-min="15" data-n="14" data-tag="proj" data-title="Ditt projekt: biblioteket från start till slut" id="projektet"><h2>Ditt projekt: hela kedjan i biblioteket</h2>
+<div class="tldr" id="projektet-karna"><b>Varför här?</b> Tentan testar samma kunskaper som projektet. Kan du förklara din egen kedja – behov → modell → normalisering → SQL → ORM → lager → test → lagringsval – kan du svara på de stora uppgifterna.</div>
+<div class="blk pseudoblk" id="projektet-pseudo"><div class="pseudo"><pre>UI (main.py):   läs borrower_id, copy_id, days
+TRANSAKTION:    MED Session(engine), session.begin():
+  SERVICE:        LibraryService(repository).borrow_item(...)
+    DOMÄN:          OM inte is_valid_loan_days(days): KASTA BusinessRuleError
+    REPOSITORY:     hämta låntagare och exemplar (None → NotFoundError)
+    REPOSITORY:     OM has_active_loan(copy_id): KASTA BusinessRuleError
+    DOMÄN:          lån ← Loan(..., loan_date=today, due_date=calculate_due_date(today, days))
+    REPOSITORY:     add(lån) → session.add + flush (id skapas)
+                  blocket slutar → COMMIT   |   undantag → ROLLBACK
+UI:             fånga BusinessRuleError/NotFoundError UTANFÖR blocket, skriv ut texten
+MYSQL:          FK, UNIQUE och CHECK stoppar det koden missat</pre>
+<ol class="why"><li>Varje rad visar <b>vem</b> som gör vad – exakt så du ska förklara arkitekturen.</li><li>Regler 1 och 2 kontrolleras <b>innan</b> något sparas; regel 3 skyddas både i servicen och av FK (1451).</li><li>Testerna följer samma kedja: domäntest → servicetest med fake → integrationstest mot bibliotek_test.</li></ol></div></div>
+<div class="exam" id="projektet-tenta"><b>Så kan det komma på tentan</b><p>"Beskriv hur ditt system stoppar ett andra aktivt lån på samma exemplar, och vad som händer med transaktionen." (4 p)</p><details><summary>Modellsvar</summary><p>LibraryService.borrow_item anropar repository.has_active_loan(copy_id) innan lånet skapas och kastar BusinessRuleError om det finns ett aktivt lån (returned_date IS NULL). Felet lämnar session.begin()-blocket i transactions.py → rollback, inget sparas. UI fångar felet och skriver ut texten.</p></details></div>
+<details class="more" id="projektet-mer"><summary>Fördjupning – läs vid behov</summary>
 <table class="stack"><thead><tr><th>Krav</th><th>Din lösning</th><th>Fil</th></tr></thead><tbody>
 <tr><td>Verksamhetsbehov</td><td>vilka exemplar är lediga, vem har lånat vad, när ska böcker tillbaka, historik per exemplar</td><td>README, rapport 1</td></tr>
 <tr><td>ER + kardinalitet</td><td>borrowers 1—0..* loans 0..*—1 copies 0..*—1 titles (1..* exemplar per titel)</td><td>docs/er-diagram.png</td></tr>
@@ -1235,62 +1233,45 @@ ORDER BY month, revenue DESC;</pre>
 <tr><td>Historik</td><td>återlämning sätter returned_date, raden tas aldrig bort</td><td>Loan.mark_returned</td></tr>
 <tr><td>Transaktioner</td><td>en session + begin per användarfall</td><td>src/transactions.py</td></tr>
 <tr><td>Tester</td><td>domän (gränser 0/1/30/31/None/1.5/True), service med FakeRepository, integration mot bibliotek_test</td><td>tests/</td></tr></tbody></table>
-<h3>Pseudokod: hela flödet för ett lån</h3>
-<div class="pseudo"><pre>UI (main.py):   läs borrower_id, copy_id, days
-TRANSAKTION:    MED Session(engine), session.begin():
-  SERVICE:        LibraryService(repository).borrow_item(...)
-    DOMÄN:          OM inte is_valid_loan_days(days): KASTA BusinessRuleError
-    REPOSITORY:     hämta låntagare och exemplar (None → NotFoundError)
-    REPOSITORY:     OM has_active_loan(copy_id): KASTA BusinessRuleError
-    DOMÄN:          lån ← Loan(..., loan_date=today, due_date=calculate_due_date(today, days))
-    REPOSITORY:     add(lån) → session.add + flush (id skapas)
-                  blocket slutar → COMMIT   |   undantag → ROLLBACK
-UI:             fånga BusinessRuleError/NotFoundError UTANFÖR blocket, skriv ut texten
-MYSQL:          FK, UNIQUE och CHECK stoppar det koden missat</pre>
-<ol class="why"><li>Varje rad visar <b>vem</b> som gör vad – exakt så du ska förklara arkitekturen.</li><li>Regler 1 och 2 kontrolleras <b>innan</b> något sparas; regel 3 skyddas både i servicen och av FK (1451).</li><li>Testerna följer samma kedja: domäntest → servicetest med fake → integrationstest mot bibliotek_test.</li></ol></div>
-
 <h3>Förklara dina val muntligt (öva högt)</h3>
 <details class="case"><summary>Varför har loans ett eget loan_id och inte PK (borrower_id, copy_id)?</summary><p>Samma låntagare kan låna samma exemplar flera gånger över tid. Paret är inte unikt, och historiken ska sparas.</p></details>
 <details class="case"><summary>Varför kontrolleras regel 2 i Python när databasen har FK?</summary><p>FK säger bara att låntagare och exemplar finns. "Högst ett aktivt lån" är en verksamhetsregel som kräver en fråga mot tidigare lån (returned_date IS NULL). Uppgiften kräver regeln i Python innan något sparas; en constraint kan ge extra skydd.</p></details>
 <details class="case"><summary>Varför fungerar FakeRepository?</summary><p>LibraryService anropar bara metoderna get_borrower, get_copy, has_active_loan, add … Faken har samma metoder men lagrar i listor. Servicen får repositoryt som argument (dependency injection) och märker ingen skillnad.</p></details>
 <details class="case"><summary>Vad händer om borrow_item kastar BusinessRuleError?</summary><p>Undantaget lämnar <code>session.begin()</code>-blocket i transactions.py → rollback. Menyn fångar felet och skriver meddelandet. Inget lån sparas.</p></details>
+</details>
 <button class="practice" data-topic="proj">Öva på avsnittet</button>
 </article>
-
 <!-- ============ AVSNITT 15 ============ -->
-<article class="topic" id="algoritmer" data-n="15" data-day="Repetition" data-tag="algo" data-title="Algoritmer och metoder – samlat" data-min="15">
-<h2>Algoritmer och metoder – allt på ett ställe</h2>
-<div class="tldr">Tentans stora uppgifter är <b>procedurer</b>: analysera en databas, normalisera, skriva frågor i steg, följa en transaktion, designa test. Lär dig stegen – då vet du vad varje delfråga a, b, c … är ute efter.</div>
-<h3>A. Analysera en okänd databas (stora uppgiften)</h3>
-<div class="pseudo"><pre>1  lista tabeller; FÖR varje: PK (understruken/unik) och FK (*_id som finns som PK annorstädes)
+<article class="topic" data-day="Repetition" data-min="15" data-n="15" data-tag="algo" data-title="Algoritmer och metoder – samlat" id="algoritmer"><h2>Algoritmer och metoder – allt på ett ställe</h2>
+<div class="tldr" id="algoritmer-karna">Tentans stora uppgifter är <b>procedurer</b>: analysera en databas, normalisera, skriva frågor i steg, följa en transaktion, designa test. Lär dig stegen – då vet du vad varje delfråga a, b, c … är ute efter.</div>
+<div class="blk pseudoblk" id="algoritmer-pseudo"><h4>A. Analysera en okänd databas (stora uppgiften)</h4><div class="pseudo"><pre>1  lista tabeller; FÖR varje: PK (understruken/unik) och FK (*_id som finns som PK annorstädes)
 2  rita samband: FK-sidan = N, PK-sidan = 1; kopplingstabell med två FK = N:M
 3  läs reglerna ur constraints: NOT NULL, UNIQUE, CHECK, DEFAULT
 4  pröva med en rad: följ FK → PK för hand ("order 1001 → kund 1 Anna")
 5  frågor: identifiera vilka tabeller som behövs → JOIN-kedjan → WHERE → GROUP BY → HAVING → ORDER BY
 6  räkna resultat för hand på given data (rader före/efter WHERE, antal grupper)
-7  hitta svagheter: redundans? saknad constraint? anomali?</pre></div>
-<h3>B. Skriv en SQL-fråga från ett informationsbehov</h3>
-<div class="pseudo"><pre>1  Vad ska EN resultatrad vara? (en kund? en titel? en månad?)
+7  hitta svagheter: redundans? saknad constraint? anomali?</pre></div><h4>B. Skriv en SQL-fråga från ett informationsbehov</h4><div class="pseudo"><pre>1  Vad ska EN resultatrad vara? (en kund? en titel? en månad?)
 2  Vilka kolumner visas? → vilka tabeller äger dem?
 3  FROM huvudtabellen; JOIN … ON FK = PK för varje extra tabell
       ska saknade matchningar synas (0-fall)?  → LEFT JOIN och COUNT(höger.pk)
 4  radvillkor → WHERE
 5  sammanfatta? → GROUP BY radens id (+ visade kolumner) och aggregat
 6  gruppvillkor → HAVING
-7  ORDER BY, kontrollera mot ett räknat exempel</pre></div>
-<h3>C. Normalisera</h3><p>Se <a href="#normalisering">avsnitt 4</a>: nyckel → beroenden → 1NF (atomärt) → 2NF (delberoenden, bara sammansatt nyckel) → 3NF (transitiva) → PK/FK → kontrollera anomalier och förlustfrihet.</p>
-<h3>D. Följ en transaktion</h3>
-<div class="pseudo"><pre>läsa i NY session/anslutning efter blocket:
+7  ORDER BY, kontrollera mot ett räknat exempel</pre></div><h4>D. Följ en transaktion</h4><div class="pseudo"><pre>läsa i NY session/anslutning efter blocket:
   commit nåddes?            → ny data
   undantag lämnade blocket? → gammal data (även efter flush)
-  bara objektet ändrat, ingen commit? → gammal data</pre></div>
-<h3>E. Designa tester för en regel</h3>
-<div class="pseudo"><pre>1  formulera regeln med verksamhetens ord
+  bara objektet ändrat, ingen commit? → gammal data</pre></div><h4>E. Designa tester för en regel</h4><div class="pseudo"><pre>1  formulera regeln med verksamhetens ord
 2  välj gränsvärden på båda sidor + vanligt fall + saknat/ogiltigt värde
 3  enhetstest på domänfunktionen (AAA)
 4  servicetest med fake: ogiltigt försök → pytest.raises + data oförändrad
-5  integrationstest: spara → avvisat försök → ny session → antal + värden</pre></div>
-<h3>F. Välj lagring</h3><p>Fem frågor (avsnitt 12) → behåll MySQL om relationer + transaktioner bär kravet; dokument om helheten läses ihop och fälten varierar; nyckel–värde för känd nyckel, kortlivat, cache/sessioner; BigQuery för analys över historik.</p>
+5  integrationstest: spara → avvisat försök → ny session → antal + värden</pre></div></div>
+<div class="exam" id="algoritmer-tenta"><b>Så kan det komma på tentan</b><p>"Analysera databasen: ange PK/FK, kardinaliteter, och skriv en fråga som visar antal orders per kund inklusive kunder utan orders." (5 p)</p><details><summary>Modellsvar</summary><p>Följ metod A: PK/FK per tabell, FK-sidan = N, kopplingstabell = N:M. Frågan: SELECT c.customer_id, COUNT(o.order_id) FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id GROUP BY c.customer_id; – LEFT JOIN bevarar kunderna, COUNT(o.order_id) ger 0.</p></details></div>
+<details class="more" id="algoritmer-mer"><summary>Fördjupning – läs vid behov</summary>
+<h3>C. Normalisera</h3>
+<p>Se <a href="#normalisering">avsnitt 4</a>: nyckel → beroenden → 1NF (atomärt) → 2NF (delberoenden, bara sammansatt nyckel) → 3NF (transitiva) → PK/FK → kontrollera anomalier och förlustfrihet.</p>
+<h3>F. Välj lagring</h3>
+<p>Fem frågor (avsnitt 12) → behåll MySQL om relationer + transaktioner bär kravet; dokument om helheten läses ihop och fälten varierar; nyckel–värde för känd nyckel, kortlivat, cache/sessioner; BigQuery för analys över historik.</p>
+</details>
 <button class="practice" data-topic="algo">Öva på avsnittet</button>
 </article>
 
@@ -1338,32 +1319,6 @@ ORDER BY order_count DESC;</textarea>
   <p class="lead">18 frågor, 100 poäng. Fråga 1–15 ger tillsammans 70 p, fråga 16–18 är analysuppgifter på 10 p vardera med delfrågor. Välj en tenta, skriv, lämna in, rätta.</p>
   <div class="examlist" id="examList"></div>
   <div id="examWrap"></div>
-</section>
-
-<!-- ============ FUSKLAPP ============ -->
-<section class="view" id="fusklapp">
-  <h2>Fusklapp – hela kursen på en sida</h2>
-  <div class="cheat">
-    <div><h3>SQL-mall</h3><pre class="code" data-lang="sql">SELECT kol, AGG(x) AS alias
-FROM a
-[INNER|LEFT] JOIN b ON b.a_id = a.a_id
-WHERE radvillkor
-GROUP BY kol
-HAVING gruppvillkor
-ORDER BY alias DESC
-LIMIT n;</pre><p>Kör: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT</p></div>
-    <div><h3>COUNT</h3><p><code>COUNT(*)</code> rader · <code>COUNT(k)</code> icke-NULL · <code>COUNT(DISTINCT k)</code> unika. LEFT JOIN + nollfall → <code>COUNT(höger.pk)</code>.</p><h3>NULL</h3><p><code>IS NULL</code>, aldrig <code>= NULL</code>. NULL ≠ 0 ≠ ''.</p></div>
-    <div><h3>Kardinalitet</h3><p>1:N → FK på N-sidan. N:M → kopplingstabell med två FK (ofta sammansatt PK). Attribut om kopplingen (antal, köppris, datum) i kopplingstabellen.</p></div>
-    <div><h3>Normalformer</h3><p><b>1NF</b> atomära värden, inga upprepade grupper. <b>2NF</b> inget delberoende på sammansatt nyckel. <b>3NF</b> inget transitivt beroende (nyckel → icke-nyckel → icke-nyckel). Anomalier: <b>U</b>pdate, <b>I</b>nsertion, <b>D</b>eletion.</p></div>
-    <div><h3>Constraints & fel</h3><p>PK/UNIQUE → 1062 · NOT NULL → 1048 · FK insert → 1452 · FK delete → 1451 · CHECK → 3819. Skapa föräldrar först, riv barn först.</p></div>
-    <div><h3>Python + MySQL</h3><p>connection = tunnel, cursor = skyttel. <code>execute(sql, (v,))</code> med <code>%s</code>. <code>commit()</code> bekräftar, <code>rollback()</code> ångrar obekräftat. Parametrar stoppar SQL-injektion.</p></div>
-    <div><h3>SQLAlchemy</h3><p><code>Mapped</code>, <code>mapped_column</code>, <code>ForeignKey</code> (id), <code>relationship(back_populates)</code> (objekt). <code>session.get</code> → objekt/None. <code>scalars(select(X)).all()</code>. flush skickar, commit bekräftar, rollback ångrar även flushat. <code>with Session(e) as s, s.begin():</code></p></div>
-    <div><h3>Lager</h3><p>UI läser/visar · Service samordnar · Domän = regler · Repository = session-anrop · MySQL = lagring + constraints. Service får repo som argument (DI) → fake i test.</p></div>
-    <div><h3>Test</h3><p><code>test_*.py</code>, <code>test_*()</code>, <code>python -m pytest</code>. AAA. Gränsvärden båda sidor. <code>with pytest.raises(E):</code> + assert efter blocket. Enhet (domän, fake) många · integration (testdatabas, ny session) färre.</p></div>
-    <div><h3>NoSQL</h3><p>Dokument (MongoDB): helhet som läses ihop, varierande fält; inbädda det som hör till dokumentet, referera delat. Nyckel–värde (Redis): känd nyckel, TTL, cache-aside, sessioner. Graf: relationer i flera steg. MySQL: relationer + transaktioner (order + lager).</p></div>
-    <div><h3>BigQuery</h3><p>OLTP = enskilda poster i drift (MySQL). OLAP = analys av stor historik (BigQuery). Projekt → dataset → tabell. Fråga = frågejobb i GoogleSQL.</p></div>
-    <div><h3>Ord i ditt projekt</h3><p>borrowers, titles, copies, loans · returned_date NULL = aktivt · regler: 1–30 dagar, ett aktivt lån per exemplar, inte ta bort exemplar med historik.</p></div>
-  </div>
 </section>
 
 <!-- ============ ORDLISTA ============ -->
@@ -1869,34 +1824,58 @@ function enhanceCode(root = document) {
 
 /* ===================== Avsnitt, navigering, framsteg ===================== */
 const topics = $$('.topic');
+const BLOCKS = [['karna', 'Kärna'], ['pseudo', 'Pseudokod'], ['exempel', 'Exempel'], ['projekt', 'Ditt projekt'], ['fallor', 'Fällor'], ['tenta', 'Tentafråga'], ['mer', 'Fördjupning']];
+function readMin(t) {
+  const more = $('details.more', t); const all = t.textContent.split(/\s+/).length; const m = more ? more.textContent.split(/\s+/).length : 0;
+  return Math.max(2, Math.round((all - m) / 160));
+}
 function buildTopics() {
   topics.forEach((t, i) => {
+    t.dataset.min = readMin(t);
     const h2 = $('h2', t);
-    const head = document.createElement('div'); head.className = 'thead';
-    head.innerHTML = `<span class="day">${esc(t.dataset.day)}</span><span>Avsnitt ${i + 1} av ${topics.length}</span><span>≈ ${esc(t.dataset.min)} min</span>`;
-    t.insertBefore(head, h2);
-    const h3s = $$('h3', t);
-    if (h3s.length > 2) {
-      const mt = document.createElement('nav'); mt.className = 'minitoc'; mt.setAttribute('aria-label', 'I avsnittet');
-      h3s.forEach((h, k) => { h.id = t.id + '-' + k; mt.insertAdjacentHTML('beforeend', `<a href="#${t.id}" data-scroll="${h.id}">${esc(h.textContent)}</a>`); });
-      h2.after(mt);
-    }
     const prev = topics[i - 1], next = topics[i + 1];
+    const head = document.createElement('div'); head.className = 'thead';
+    head.innerHTML = `<span class="day">${esc(t.dataset.day)}</span><span>Avsnitt ${i + 1} av ${topics.length} · ≈ ${t.dataset.min} min</span><span class="tnav">${prev ? `<a href="#${prev.id}" title="${esc(prev.dataset.title)}" aria-label="Föregående avsnitt">←</a>` : ''}<a href="#oversikt" title="Översikt" aria-label="Översikt">☰</a>${next ? `<a href="#${next.id}" title="${esc(next.dataset.title)}" aria-label="Nästa avsnitt">→</a>` : ''}</span>`;
+    t.insertBefore(head, h2);
+    const mt = document.createElement('nav'); mt.className = 'minitoc'; mt.setAttribute('aria-label', 'I avsnittet');
+    BLOCKS.forEach(([k, label]) => { const el = document.getElementById(t.id + '-' + k); if (el) mt.insertAdjacentHTML('beforeend', `<a href="#${t.id}" data-scroll="${el.id}">${label}</a>`); });
+    h2.after(mt);
     const foot = document.createElement('div'); foot.className = 'topicfoot';
-    foot.innerHTML = `${prev ? `<a class="btn" href="#${prev.id}">← ${esc(prev.dataset.title)}</a>` : '<a class="btn" href="#start">← Start</a>'}
-      <button class="btn done" data-id="${t.id}">Markera som klar</button>
-      ${next ? `<a class="btn primary" href="#${next.id}">${esc(next.dataset.title)} →</a>` : '<a class="btn primary" href="#tenta">Till tentamen →</a>'}`;
+    foot.innerHTML = `<button class="btn done" data-id="${t.id}">Markera som klar</button>
+      ${next ? `<a class="btn primary" href="#${next.id}">Nästa: ${esc(next.dataset.title)} →</a>` : '<a class="btn primary" href="#tenta">Till tentamen →</a>'}`;
     t.appendChild(foot);
   });
-  $('#tocList').innerHTML = topics.map((t, i) => `<li><a href="#${t.id}" data-id="${t.id}"><span class="num">${i + 1}</span><span>${esc(t.dataset.title)}<small>${esc(t.dataset.day)}</small></span><span class="chk"></span></a></li>`).join('');
-  $('#chain').innerHTML = topics.map((t, i) => `<a href="#${t.id}" data-id="${t.id}"><small>${i + 1} · ${esc(t.dataset.day.split('·')[0])}</small>${esc(t.dataset.title.split(':')[0])}</a>`).join('<span class="arrow">→</span>');
+  $('#tocList').innerHTML = topics.map((t, i) => `<li><a href="#${t.id}" data-id="${t.id}"><span class="num">${i + 1}</span><span>${esc(t.dataset.title)}<small>${esc(t.dataset.day.split('·')[0])}· ${t.dataset.min} min</small></span><span class="chk"></span></a></li>`).join('');
+  buildOverview();
+}
+const OVERVIEW = {
+  'databas-sql': 'Databas = datan (webshop). DBMS = MySQL Server. Klient = DBeaver. SQL: SELECT läser, INSERT/UPDATE/DELETE ändrar, CREATE/DROP ändrar strukturen.',
+  'modellering': 'Entitet → tabell, attribut → kolumn. PK identifierar, FK kopplar. 1:N → FK på N-sidan. N:M → kopplingstabell med två FK. unit_price ≠ price.',
+  'where': 'WHERE filtrerar rader. BETWEEN är inklusive. LIKE med % och _. IS NULL, aldrig = NULL. AND binder hårdare än OR. ORDER BY … DESC.',
+  'normalisering': 'Anomalier: update, insertion, deletion. 1NF atomärt. 2NF inget delberoende (sammansatt nyckel). 3NF inget transitivt beroende. Behåll FK.',
+  'implementera': 'CREATE TABLE med datatyper och constraints. Föräldrar först. Felkoder: 1062 dubblett, 1048 NULL, 1452 FK saknas, 1451 FK används, 3819 CHECK.',
+  'join': 'JOIN … ON fk = pk. INNER = bara matchningar, en rad per matchning. LEFT = alla från vänster, NULL utan matchning. LEFT + IS NULL = "aldrig".',
+  'gruppering': 'FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY. COUNT(*) räknar rader, COUNT(kol) icke-NULL. Gruppvillkor i HAVING.',
+  'python-mysql': 'connection + cursor. execute(sql, (v,)) med %s mot SQL-injektion. fetchone → rad eller None. commit bekräftar, rollback ångrar. ACID.',
+  'orm': 'Mapped/mapped_column, ForeignKey = id, relationship = objekt. session.get → objekt/None. flush skickar, commit bekräftar. begin(): undantag → rollback.',
+  'arkitektur': 'UI läser/visar · Service samordnar · Domän = regler · Repository = dataåtkomst · MySQL = lagring. Repositoryt skickas in som argument (DI).',
+  'testning': 'pytest: test_*.py, AAA. Gränsvärden på båda sidor. pytest.raises + assert efter blocket. Många enhetstester (fake), färre integrationstester.',
+  'nosql': 'Dokument (MongoDB): bädda in det som läses ihop, referera delat. Redis: nyckel–värde, TTL, cache-aside, sessioner. Graf: relationer i flera steg.',
+  'bigquery': 'OLTP = drift i MySQL. OLAP = analys av historik i BigQuery. Projekt → dataset → tabell. Samma SQL-tänk: JOIN, GROUP BY, SUM.',
+  'projektet': 'borrowers, titles, copies, loans. returned_date NULL = aktivt lån. Regler: 1–30 dagar, ett aktivt lån per exemplar, historik stoppar borttagning.',
+  'algoritmer': 'Metoderna för de stora uppgifterna: analysera en databas, skriv SQL från ett behov, normalisera, följ en transaktion, designa tester, välj lagring.'
+};
+function buildOverview() {
+  $('#ovList').innerHTML = topics.map((t, i) => `<li data-id="${t.id}"><a class="ovmain" href="#${t.id}"><span class="num">${i + 1}</span><span><b>${esc(t.dataset.title)}</b><small>${esc(t.dataset.day.split('·')[0])}· ${t.dataset.min} min</small><span class="ovtxt">${esc(OVERVIEW[t.id] || '')}</span></span></a><span class="ovact"><span class="chk"></span><button type="button" class="btn small practice" data-topic="${t.dataset.tag}">Öva</button></span></li>`).join('');
 }
 function refreshProgress() {
   const n = topics.filter(t => store.s.done[t.id]).length;
   $('#progTxt').textContent = `${n}/${topics.length} klara`;
   $('#progBar').style.width = (100 * n / topics.length) + '%';
   $$('#tocList a').forEach(a => { a.querySelector('.chk').textContent = store.s.done[a.dataset.id] ? '✓' : ''; });
-  $$('#chain a').forEach(a => a.classList.toggle('done', !!store.s.done[a.dataset.id]));
+  $$('#ovList li').forEach(li => { const d = !!store.s.done[li.dataset.id]; li.classList.toggle('done', d); li.querySelector('.chk').textContent = d ? '✓' : ''; });
+  const left = topics.reduce((a, t) => a + (store.s.done[t.id] ? 0 : +t.dataset.min), 0);
+  $('#ovLeft').textContent = n === topics.length ? 'Alla avsnitt är klara – gör en provtenta!' : `${topics.length - n} avsnitt kvar · ≈ ${left} min läsning`;
   $$('.done[data-id]').forEach(b => { const on = !!store.s.done[b.dataset.id]; b.classList.toggle('on', on); b.textContent = on ? '✓ Klar' : 'Markera som klar'; });
   const first = topics.find(t => !store.s.done[t.id]);
   const rb = $('#resumeBtn');
@@ -1905,7 +1884,7 @@ function refreshProgress() {
 }
 let pendingScroll = null;
 function route() {
-  const id = (location.hash || '#start').slice(1);
+  let id = (location.hash || '#start').slice(1); if (id === 'fusklapp') id = 'oversikt';
   const el = document.getElementById(id);
   const target = el && (el.classList.contains('view') || el.classList.contains('topic')) ? el : $('#start');
   $$('.view.show,.topic.show').forEach(v => v.classList.remove('show'));
@@ -1913,11 +1892,11 @@ function route() {
   const isTopic = target.classList.contains('topic');
   if (isTopic) { store.s.last = target.id; store.save(); }
   $$('#tocList a').forEach(a => a.classList.toggle('on', a.dataset.id === target.id));
-  const navKey = isTopic ? 'learn' : target.id;
+  const navKey = isTopic ? 'oversikt' : target.id;
   $$('.mainnav a').forEach(a => a.classList.toggle('on', a.dataset.nav === navKey));
-  document.title = (isTopic ? target.dataset.title : ({ start: 'Start', quiz: 'Quiz', sql: 'SQL-labb', tenta: 'Tentamen', fusklapp: 'Fusklapp', ordlista: 'Ordlista' }[target.id] || '')) + ' · Databehandling';
+  document.title = (isTopic ? target.dataset.title : ({ start: 'Start', quiz: 'Quiz', sql: 'SQL-labb', tenta: 'Tentamen', oversikt: 'Översikt', ordlista: 'Ordlista' }[target.id] || '')) + ' · Databehandling';
   $('#toc').classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded', 'false');
-  if (pendingScroll) { const s = document.getElementById(pendingScroll); pendingScroll = null; if (s) setTimeout(() => s.scrollIntoView({ block: 'start' }), 30); }
+  if (pendingScroll) { const s = document.getElementById(pendingScroll); pendingScroll = null; if (s) { const d = s.closest('details'); if (d) d.open = true; } if (s) setTimeout(() => s.scrollIntoView({ block: 'start' }), 30); }
   else window.scrollTo(0, 0);
   if (target.id === 'quiz') Quiz.ensure();
   if (target.id === 'sql') Lab.ensure();
@@ -1945,15 +1924,21 @@ $('#menuBtn').onclick = () => { const o = $('#toc').classList.toggle('open'); $(
 /* ===================== Sök ===================== */
 let searchIndex = [];
 function buildSearch() {
+  const lab = id => (BLOCKS.find(b => id.endsWith('-' + b[0])) || [0, ''])[1];
   for (const t of topics) {
-    let cur = { id: t.id, title: t.dataset.title, sub: '', anchor: null, text: '' };
     for (const el of t.children) {
-      if (el.tagName === 'H3') { searchIndex.push(cur); cur = { id: t.id, title: t.dataset.title, sub: el.textContent, anchor: el.id, text: '' }; }
-      else cur.text += ' ' + el.textContent;
+      if (el.tagName === 'DETAILS') {
+        let cur = { id: t.id, title: t.dataset.title, sub: 'Fördjupning', anchor: el.id, text: '' };
+        for (const c of el.children) {
+          if (c.tagName === 'H3') { searchIndex.push(cur); c.id ||= t.id + '-h' + searchIndex.length; cur = { id: t.id, title: t.dataset.title, sub: 'Fördjupning · ' + c.textContent, anchor: c.id, text: '' }; }
+          else cur.text += ' ' + c.textContent;
+        }
+        searchIndex.push(cur);
+      } else if (el.id) searchIndex.push({ id: t.id, title: t.dataset.title, sub: lab(el.id), anchor: el.id, text: el.textContent });
     }
-    searchIndex.push(cur);
   }
-  for (const v of ['fusklapp', 'ordlista']) searchIndex.push({ id: v, title: v === 'fusklapp' ? 'Fusklapp' : 'Ordlista', sub: '', anchor: null, text: $('#' + v).textContent });
+  searchIndex.push({ id: 'oversikt', title: 'Översikt', sub: '', anchor: null, text: $('#oversikt').textContent });
+  searchIndex.push({ id: 'ordlista', title: 'Ordlista', sub: '', anchor: null, text: GLOSS.map(g => g.join(' ')).join(' ') });
 }
 $('#search').addEventListener('input', e => {
   const q = e.target.value.trim().toLowerCase(), box = $('#searchRes');
@@ -3082,6 +3067,8 @@ const Exam = {
 };
 
 /* ===================== Start ===================== */
+const setTop = () => document.documentElement.style.setProperty("--toph", $(".top").offsetHeight + "px");
+setTop(); window.addEventListener("resize", setTop);
 buildTopics(); enhanceCode(); buildSearch(); buildStart(); buildGloss(); refreshProgress();
 window.addEventListener('hashchange', route);
 route();

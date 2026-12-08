@@ -1,9 +1,15 @@
 <!-- ============ AVSNITT 11 ============ -->
-<article class="topic" id="testning" data-n="11" data-day="Dag 10 · 2 dec" data-tag="test" data-title="Kodkvalitet och testning med pytest" data-min="20">
-<h2>Kodkvalitet och testning med pytest</h2>
-<div class="tldr"><b>På 60 sekunder.</b> Ett test jämför <b>förväntat</b> (från verksamhetsregeln) med <b>faktiskt</b> svar. pytest hittar filer <code>test_*.py</code> och funktioner <code>test_*</code>; kör <code>python -m pytest</code> från projektets rot. Struktur: <b>Arrange–Act–Assert</b>. Testa <b>gränsvärden</b> på båda sidor (0 avvisas, 1 godkänns). <b>Enhetstest</b>: domänregel eller service med <b>fake</b> – snabbt, utan databas. <b>Integrationstest</b>: service + repository + riktig <b>testdatabas</b>, läs tillbaka i <b>ny session</b>. Testpyramiden: många enhetstester, färre integrationstester.</div>
-
-<pre class="code" data-lang="python">from src.domain import is_valid_loan_days
+<article class="topic" data-day="Dag 10 · 2 dec" data-min="20" data-n="11" data-tag="test" data-title="Kodkvalitet och testning med pytest" id="testning"><h2>Kodkvalitet och testning med pytest</h2>
+<div class="tldr" id="testning-karna">Ett test jämför <b>förväntat</b> (från verksamhetsregeln) med <b>faktiskt</b> svar. pytest hittar filer <code>test_*.py</code> och funktioner <code>test_*</code>; kör <code>python -m pytest</code> från projektets rot. Struktur: <b>Arrange–Act–Assert</b>. Testa <b>gränsvärden</b> på båda sidor (0 avvisas, 1 godkänns). <b>Enhetstest</b>: domänregel eller service med <b>fake</b> – snabbt, utan databas. <b>Integrationstest</b>: service + repository + riktig <b>testdatabas</b>, läs tillbaka i <b>ny session</b>. Testpyramiden: många enhetstester, färre integrationstester.</div>
+<div class="blk pseudoblk" id="testning-pseudo"><div class="pseudo"><pre>INTEGRATIONSTEST(andra lån avvisas):
+  Arrange: återställ testdatabasen (schema.sql + känt startläge)
+           spara lån 1: låntagare 1, exemplar 10, 14 dagar  (commit)
+  Act:     försök låna exemplar 10 åt låntagare 2  → förvänta BusinessRuleError
+  Assert:  öppna NY session
+           antal lån på exemplar 10 == 1            # fångar extra rader
+           lånet har borrower 1, copy 10, 14 dagar  # fångar ändrade värden</pre>
+<ol class="why"><li>Känt startläge → oberoende tester (kan köras i valfri ordning).</li><li>Ny session: skrivsessionens Pythonobjekt bevisar inte att databasen sparat.</li><li>Både antal och värden kontrolleras.</li><li>Separat testdatabas → testerna förstör inte riktiga data.</li></ol></div></div>
+<div class="blk exblk" id="testning-exempel"><pre class="code" data-lang="python">from src.domain import is_valid_loan_days
 
 def test_zero_days_are_rejected():
     # Arrange – startläge/indata
@@ -11,12 +17,17 @@ def test_zero_days_are_rejected():
     # Act – kör EN operation
     result = is_valid_loan_days(days)
     # Assert – jämför med förväntan
-    assert result is False</pre>
-
+    assert result is False</pre></div>
+<div class="trap" id="testning-fallor"><b>Vanliga fällor</b><ul>
+<li>Test utan <code>assert</code> eller med <code>pass</code> → grönt utan att kontrollera något.</li>
+<li><code>assert</code> inne i <code>pytest.raises</code>-blocket efter anropet som kastar → körs aldrig.</li>
+<li>Delad fake mellan tester → beroende tester. Skapa ny per test.</li>
+<li>Kalla fake-test för integrationstest.</li></ul></div>
+<div class="exam" id="testning-tenta"><b>Så kan det komma på tentan</b><p>"Regeln: lånetid 1–30 dagar. Ange testfall och förklara skillnaden mellan enhetstest och integrationstest." (5 p)</p><details><summary>Modellsvar</summary><p>Gränsvärden 0, 1, 30, 31 (+ ett vanligt värde som 14 och fel typ som 1.5/True). Enhetstest testar en liten del isolerat (domänfunktion, service med FakeRepository) – snabbt, ingen databas. Integrationstest kör mot en riktig testdatabas och kontrollerar i en ny session att data sparats.</p></details></div>
+<details class="more" id="testning-mer"><summary>Fördjupning – läs vid behov</summary>
 <h3>Gränsvärden (lånetid 1–30 i ditt projekt)</h3>
 <div class="ruler"><span class="no">−1</span><span class="no">0</span><span class="yes">1</span><span class="yes">14</span><span class="yes">30</span><span class="no">31</span><span class="no">None</span><span class="no">1.5</span><span class="no">True</span></div>
 <p>0 och 1 visar exakt var regeln växlar; 30 och 31 den övre gränsen. Ändras <code>&gt; 0</code> till <code>&gt;= 0</code> blir <b>bara nolltestet</b> rött – −1 avvisas fortfarande. <code>True</code> räknas som heltal i Python – därför <code>type(days) is not int</code> i din kod. Typangivelser (<code>days: int</code>) stoppar inga värden.</p>
-
 <h3>Service med fake – dependency injection</h3>
 <pre class="code" data-lang="python">import pytest
 
@@ -33,36 +44,43 @@ def test_second_loan_of_same_copy_is_rejected():
 
     assert len(repository.loans) == 1             # EFTER blocket: data oförändrad
     assert repository.loans[0].borrower_id == 1</pre>
-
 <h3>Testnivåer</h3>
 <table class="stack"><thead><tr><th>Test</th><th>Vad körs</th><th>Fråga det besvarar</th></tr></thead><tbody>
 <tr><td>Enhetstest · domän</td><td>is_valid_loan_days</td><td>Avvisas 0 dagar?</td></tr>
 <tr><td>Enhetstest · service</td><td>LibraryService + FakeRepository</td><td>Avslås andra lånet utan att listan ändras?</td></tr>
 <tr><td>Integrationstest</td><td>service + repository + MySQL-testdatabas (bibliotek_test)</td><td>Sparades raden – kan den läsas i en ny session?</td></tr></tbody></table>
-<div class="pseudo"><pre>INTEGRATIONSTEST(andra lån avvisas):
-  Arrange: återställ testdatabasen (schema.sql + känt startläge)
-           spara lån 1: låntagare 1, exemplar 10, 14 dagar  (commit)
-  Act:     försök låna exemplar 10 åt låntagare 2  → förvänta BusinessRuleError
-  Assert:  öppna NY session
-           antal lån på exemplar 10 == 1            # fångar extra rader
-           lånet har borrower 1, copy 10, 14 dagar  # fångar ändrade värden</pre>
-<ol class="why"><li>Känt startläge → oberoende tester (kan köras i valfri ordning).</li><li>Ny session: skrivsessionens Pythonobjekt bevisar inte att databasen sparat.</li><li>Både antal och värden kontrolleras.</li><li>Separat testdatabas → testerna förstör inte riktiga data.</li></ol></div>
-
 <h3>Kodkvalitet</h3>
 <ul><li>Små funktioner med ett ansvar och tydlig indata/utdata.</li><li>Beskrivande namn (<code>has_active_loan</code>).</li><li>En regel på <b>ett</b> ställe (refaktorera dubbla kontroller till domänen, kör samma tester före och efter).</li><li>Begripliga felmeddelanden, egna feltyper (<code>BusinessRuleError</code>, <code>NotFoundError</code>).</li><li>Inga lösenord i koden (miljövariabler i database.py).</li></ul>
-<div class="trap"><b>Vanliga fällor</b><ul>
-<li>Test utan <code>assert</code> eller med <code>pass</code> → grönt utan att kontrollera något.</li>
-<li><code>assert</code> inne i <code>pytest.raises</code>-blocket efter anropet som kastar → körs aldrig.</li>
-<li>Delad fake mellan tester → beroende tester. Skapa ny per test.</li>
-<li>Kalla fake-test för integrationstest.</li></ul></div>
+</details>
 <button class="practice" data-topic="test">Öva på avsnittet</button>
 </article>
-
 <!-- ============ AVSNITT 12 ============ -->
-<article class="topic" id="nosql" data-n="12" data-day="Dag 11 · 7 dec" data-tag="nosql" data-title="NoSQL: dokument, nyckel–värde och databasval" data-min="25">
-<h2>NoSQL och databasval</h2>
-<div class="tldr"><b>På 60 sekunder.</b> NoSQL = samlingsnamn för modeller utanför relationstabeller. <b>Dokument</b> (MongoDB): JSON-liknande dokument (lagras som BSON) med fält, nästlade objekt och arrayer i en <b>samling</b>; flexibelt schema. <b>Nyckel–värde</b> (Redis): hämta ett värde via känd nyckel, i minnet, med <b>TTL</b>; cache, sessioner, räknare, rate limiting. <b>Graf</b> (Neo4j): noder + relationer. <b>Wide-column</b> (Cassandra): stora skrivmängder. Välj efter <b>hur data används</b>, inte bransch. MySQL räcker ofta – ett extra system måste ha ett tydligt uppdrag.</div>
+<article class="topic" data-day="Dag 11 · 7 dec" data-min="25" data-n="12" data-tag="nosql" data-title="NoSQL: dokument, nyckel–värde och databasval" id="nosql"><h2>NoSQL och databasval</h2>
+<div class="tldr" id="nosql-karna">NoSQL = samlingsnamn för modeller utanför relationstabeller. <b>Dokument</b> (MongoDB): JSON-liknande dokument (lagras som BSON) med fält, nästlade objekt och arrayer i en <b>samling</b>; flexibelt schema. <b>Nyckel–värde</b> (Redis): hämta ett värde via känd nyckel, i minnet, med <b>TTL</b>; cache, sessioner, räknare, rate limiting. <b>Graf</b> (Neo4j): noder + relationer. <b>Wide-column</b> (Cassandra): stora skrivmängder. Välj efter <b>hur data används</b>, inte bransch. MySQL räcker ofta – ett extra system måste ha ett tydligt uppdrag.</div>
+<div class="blk pseudoblk" id="nosql-pseudo"><h4>Redis – cache-aside (algoritm)</h4><div class="pseudo"><pre>VISA-PRODUKT(id):
+  nyckel ← "product:view:" + id
+  värde ← REDIS.GET(nyckel)
+  OM värde finns:            # cacheträff
+       returnera värde
+  ANNARS:                    # cachemiss
+       värde ← läs från MySQL och bygg översikten
+       REDIS.SET(nyckel, värde, TTL = 60 s)
+       returnera värde
 
+ÄNDRA-PRIS(id, nytt):
+  UPDATE i MySQL (primärdatabasen äger priset)
+  REDIS.DEL("product:view:" + id)   # invalidera – TTL finns kvar som skydd
+KASSAN läser ALLTID gällande pris från MySQL</pre>
+<ol class="why"><li>Många träffar avlastar MySQL; få träffar ger bara extra arbete.</li><li>Gammal kopia (299 kr i cache, 249 i MySQL): invalidera, uppdatera eller låt TTL löpa ut.</li><li>Redis håller data i minnet → kostnad; persistens via RDB (ögonblicksbild) eller AOF (skrivlogg).</li></ol></div></div>
+<div class="blk exblk" id="nosql-exempel"><pre class="code" data-lang="js">db.products.insertOne({ _id: "p101", name: "Trådlös mus", price: 299,
+                        category_id: "cat-7", tags: ["trådlös"], specs: { dpi: 1600 } })
+db.products.findOne({ _id: "p101" })                        // Read på id
+db.products.find({ "specs.wireless": true })                // sökväg in i nästlat objekt
+db.products.updateOne({ _id: "p101" }, { $set: { price: 249 } })   // Update ett fält
+db.products.deleteOne({ _id: "p101" })                      // Delete</pre></div>
+<div class="proj" id="nosql-projekt"><b>Ditt projekt – resonemang för rapporten/tentan.</b> Behåll MySQL för lån: regeln "högst ett aktivt lån per exemplar" och FK till låntagare/exemplar kräver relationer och transaktioner. Dokument: <code>{"_id": "t1", "title": "Sagan om ringen", "author": "J.R.R. Tolkien", "copies": [{"copy_id": 10, "shelf_code": "TOL-001"}]}</code> – bra för en titelvy. Nyckel–värde: <code>borrower:1:active_loans</code> → <code>[2, 3]</code> med TTL för en snabb "Mina lån"-vy. Begränsning: dokumentet räcker inte för att avgöra om ett exemplar är ledigt om lån ligger på annat håll.</div>
+<div class="exam" id="nosql-tenta"><b>Så kan det komma på tentan</b><p>"Butiken vill visa produktlistan snabbt och spara inloggningssessioner. Föreslå lagring och motivera. Var ska order och lager ligga?" (4 p)</p><details><summary>Modellsvar</summary><p>Produktlistan: Redis-cache med cache-aside och TTL (snabba upprepade läsningar, kopian får vara något gammal). Sessioner: Redis med TTL (känd nyckel, kortlivat). Order och lager: MySQL – relationer och transaktioner (ACID) behövs.</p></details></div>
+<details class="more" id="nosql-mer"><summary>Fördjupning – läs vid behov</summary>
 <h3>Samma kund – tabeller vs dokument</h3>
 <div class="two"><pre class="code" data-lang="sql">-- MySQL: två tabeller + JOIN
 customers(customer_id PK, name)
@@ -81,59 +99,35 @@ WHERE c.customer_id = 7;</pre>
   ]
 }</pre></div>
 <p><code>{ }</code> = objekt (som dict), <code>[ ]</code> = array (som lista). Hela kunden med orders läses i <b>ett</b> uppslag utan JOIN. Men: söka/uppdatera orders oberoende av kund och skydda referenser är enklare i tabeller.</p>
-
 <h3>MongoDB – CRUD</h3>
-<pre class="code" data-lang="js">db.products.insertOne({ _id: "p101", name: "Trådlös mus", price: 299,
-                        category_id: "cat-7", tags: ["trådlös"], specs: { dpi: 1600 } })
-db.products.findOne({ _id: "p101" })                        // Read på id
-db.products.find({ "specs.wireless": true })                // sökväg in i nästlat objekt
-db.products.updateOne({ _id: "p101" }, { $set: { price: 249 } })   // Update ett fält
-db.products.deleteOne({ _id: "p101" })                      // Delete</pre>
-
 <h3>Inbädda eller referera?</h3>
 <table class="stack"><thead><tr><th></th><th>Inbäddning (kopia i dokumentet)</th><th>Referens (id till annat dokument)</th></tr></thead><tbody>
 <tr><td>Läsning</td><td>allt i ett uppslag</td><td>extra uppslag/sammanföring</td></tr>
 <tr><td>Ändring av delat värde</td><td>alla kopior måste uppdateras → risk för inkonsistens</td><td>ändras på ett ställe</td></tr>
 <tr><td>Passar</td><td>data som hör till just detta dokument (musens dpi)</td><td>delat data (kategorinamn för tusentals produkter)</td></tr></tbody></table>
-
-<h3>Redis – cache-aside (algoritm)</h3>
-<div class="pseudo"><pre>VISA-PRODUKT(id):
-  nyckel ← "product:view:" + id
-  värde ← REDIS.GET(nyckel)
-  OM värde finns:            # cacheträff
-       returnera värde
-  ANNARS:                    # cachemiss
-       värde ← läs från MySQL och bygg översikten
-       REDIS.SET(nyckel, värde, TTL = 60 s)
-       returnera värde
-
-ÄNDRA-PRIS(id, nytt):
-  UPDATE i MySQL (primärdatabasen äger priset)
-  REDIS.DEL("product:view:" + id)   # invalidera – TTL finns kvar som skydd
-KASSAN läser ALLTID gällande pris från MySQL</pre>
-<ol class="why"><li>Många träffar avlastar MySQL; få träffar ger bara extra arbete.</li><li>Gammal kopia (299 kr i cache, 249 i MySQL): invalidera, uppdatera eller låt TTL löpa ut.</li><li>Redis håller data i minnet → kostnad; persistens via RDB (ögonblicksbild) eller AOF (skrivlogg).</li></ol></div>
 <p><b>Session:</b> nyckel <code>session:&lt;oförutsägbart id&gt;</code> → värde <code>{"user_id": 42}</code> med TTL. Saknas nyckeln måste användaren logga in igen – kontot i MySQL räcker inte som bevis.</p>
-
 <h3>Tio system – orientering</h3>
 <table class="stack"><thead><tr><th>System</th><th>Modell</th><th>Typiskt</th></tr></thead><tbody>
 <tr><td>MySQL</td><td>relation</td><td>order + lager i transaktion</td></tr><tr><td>PostgreSQL</td><td>relation</td><td>avancerade SQL-rapporter</td></tr><tr><td>SQLite</td><td>inbäddad relation</td><td>lokal app utan server</td></tr><tr><td>MongoDB</td><td>dokument</td><td>produktkatalog med olika fält</td></tr><tr><td>Redis</td><td>nyckel–värde</td><td>cache, sessioner</td></tr><tr><td>DynamoDB</td><td>nyckel–värde/dokument</td><td>kundvagn under hög trafik</td></tr><tr><td>Firestore</td><td>dokument</td><td>synk med mobilappar</td></tr><tr><td>Cassandra</td><td>wide-column</td><td>sensorvärden per dag</td></tr><tr><td>Neo4j</td><td>graf</td><td>kontaktförslag, "vänners vänner"</td></tr><tr><td>Elasticsearch</td><td>sök/analys</td><td>fritextsök i beskrivningar</td></tr></tbody></table>
-
 <h3>Fem frågor före ett databasval</h3>
 <ol><li>Vilken information hanteras?</li><li>Hur används den (viktigaste flödet)?</li><li>Vilka operationer sker ofta?</li><li>Vilka krav väger tyngst (atomärt, färskhet, svarstid)?</li><li>Vad kostar valet i komplexitet (drift, kopior, fel, återställning)?</li></ol>
-<div class="proj"><b>Ditt projekt – resonemang för rapporten/tentan.</b> Behåll MySQL för lån: regeln "högst ett aktivt lån per exemplar" och FK till låntagare/exemplar kräver relationer och transaktioner. Dokument: <code>{"_id": "t1", "title": "Sagan om ringen", "author": "J.R.R. Tolkien", "copies": [{"copy_id": 10, "shelf_code": "TOL-001"}]}</code> – bra för en titelvy. Nyckel–värde: <code>borrower:1:active_loans</code> → <code>[2, 3]</code> med TTL för en snabb "Mina lån"-vy. Begränsning: dokumentet räcker inte för att avgöra om ett exemplar är ledigt om lån ligger på annat håll.</div>
+</details>
 <button class="practice" data-topic="nosql">Öva på avsnittet</button>
 </article>
-
 <!-- ============ AVSNITT 13 ============ -->
-<article class="topic" id="bigquery" data-n="13" data-day="Dag 12 · 9 dec" data-tag="bq" data-title="BigQuery, OLTP och OLAP" data-min="10">
-<h2>BigQuery: analys av stora datamängder</h2>
-<div class="tldr"><b>På 60 sekunder.</b> <b>OLTP</b> (operativ) = många små läsningar/skrivningar av enskilda poster: hämta/uppdatera en order – MySQL. <b>OLAP</b> (analytisk) = sammanfatta enorma mängder historik: försäljning per kategori och månad över flera år – BigQuery. BigQuery är en <b>hanterad molntjänst</b> (Google Cloud) där en SQL-fråga körs som ett <b>frågejobb</b> i dialekten <b>GoogleSQL</b>. Hierarki: <b>projekt → dataset → tabell</b>. Separera analys från drift så att tunga rapporter inte belastar orderflödet.</div>
-<table class="stack"><thead><tr><th></th><th>OLTP (MySQL)</th><th>OLAP (BigQuery)</th></tr></thead><tbody>
-<tr><td>Typisk fråga</td><td>order 1001:s status</td><td>total försäljning per kategori per månad</td></tr>
-<tr><td>Rader per fråga</td><td>få</td><td>miljoner</td></tr>
-<tr><td>Skrivningar</td><td>många, små, transaktioner</td><td>laddas i batch (kopia av historik)</td></tr>
-<tr><td>Mål</td><td>korrekthet, snabb enskild post</td><td>överblick, trender, beslutsstöd</td></tr></tbody></table>
-<pre class="code" data-lang="sql">-- GoogleSQL i BigQuery: tabellnamn = projekt.dataset.tabell
+<article class="topic" data-day="Dag 12 · 9 dec" data-min="10" data-n="13" data-tag="bq" data-title="BigQuery, OLTP och OLAP" id="bigquery"><h2>BigQuery: analys av stora datamängder</h2>
+<div class="tldr" id="bigquery-karna"><b>OLTP</b> (operativ) = många små läsningar/skrivningar av enskilda poster: hämta/uppdatera en order – MySQL. <b>OLAP</b> (analytisk) = sammanfatta enorma mängder historik: försäljning per kategori och månad över flera år – BigQuery. BigQuery är en <b>hanterad molntjänst</b> (Google Cloud) där en SQL-fråga körs som ett <b>frågejobb</b> i dialekten <b>GoogleSQL</b>. Hierarki: <b>projekt → dataset → tabell</b>. Separera analys från drift så att tunga rapporter inte belastar orderflödet.</div>
+<div class="blk pseudoblk" id="bigquery-pseudo"><div class="pseudo"><pre>RAPPORT(försäljning per månad):
+  1. exportera orders + order_items från MySQL (OLTP)
+  2. ladda in i BigQuery: projekt → dataset → tabell
+  3. kör frågejobb (GoogleSQL):
+       SELECT månad, SUM(quantity * unit_price)
+       FROM order_items JOIN orders
+       GROUP BY månad ORDER BY månad
+  4. visa resultatet i en rapport/dashboard
+# butiken fortsätter skriva i MySQL under tiden</pre>
+<ol class="why"><li>OLTP (MySQL) = många små skrivningar och uppslag. OLAP (BigQuery) = stora läsningar över historik.</li><li>SQL-tänket är detsamma: JOIN, GROUP BY, SUM – bara på en annan plattform.</li><li>Separationen gör att tunga rapporter inte saktar ned kassan.</li></ol></div></div>
+<div class="blk exblk" id="bigquery-exempel"><pre class="code" data-lang="sql">-- GoogleSQL i BigQuery: tabellnamn = projekt.dataset.tabell
 SELECT
   FORMAT_DATE('%Y-%m', o.order_date) AS month,
   c.name AS category,
@@ -144,27 +138,36 @@ JOIN `kurs-projekt.webshop.products`   AS p ON p.product_id = oi.product_id
 JOIN `kurs-projekt.webshop.categories` AS c ON c.category_id = p.category_id
 WHERE o.status IN ('paid', 'shipped')
 GROUP BY month, category
-ORDER BY month, revenue DESC;</pre>
+ORDER BY month, revenue DESC;</pre></div>
+<div class="proj" id="bigquery-projekt"><b>Ditt projekt.</b> Analysfråga: "Vilka författare lånas mest per månad, och hur stor andel lån blir försenade?" körs på en kopia av lånehistoriken i BigQuery – skilj den från MySQL:s löpande "låna/återlämna".</div>
+<div class="exam" id="bigquery-tenta"><b>Så kan det komma på tentan</b><p>"Förklara skillnaden mellan OLTP och OLAP med ett exempel från webshoppen och ange var BigQuery passar." (3 p)</p><details><summary>Modellsvar</summary><p>OLTP: många små operationer i drift, t.ex. lägga order 1001 eller uppdatera status – MySQL. OLAP: analys över stor historik, t.ex. försäljning per kategori och månad i tre år – BigQuery (projekt → dataset → tabell, frågejobb i GoogleSQL).</p></details></div>
+<details class="more" id="bigquery-mer"><summary>Fördjupning – läs vid behov</summary>
+<table class="stack"><thead><tr><th></th><th>OLTP (MySQL)</th><th>OLAP (BigQuery)</th></tr></thead><tbody>
+<tr><td>Typisk fråga</td><td>order 1001:s status</td><td>total försäljning per kategori per månad</td></tr>
+<tr><td>Rader per fråga</td><td>få</td><td>miljoner</td></tr>
+<tr><td>Skrivningar</td><td>många, små, transaktioner</td><td>laddas i batch (kopia av historik)</td></tr>
+<tr><td>Mål</td><td>korrekthet, snabb enskild post</td><td>överblick, trender, beslutsstöd</td></tr></tbody></table>
 <p class="note">Dag 12-labben: dashboard med Python, pandas och Streamlit. Autentisering via Application Default Credentials (<code>gcloud auth application-default login</code>). Dela aldrig nycklar eller lösenord.</p>
-<div class="proj"><b>Ditt projekt.</b> Analysfråga: "Vilka författare lånas mest per månad, och hur stor andel lån blir försenade?" körs på en kopia av lånehistoriken i BigQuery – skilj den från MySQL:s löpande "låna/återlämna".</div>
-<h3>Pseudokod: från orderdatabas till rapport</h3>
-<div class="pseudo"><pre>RAPPORT(försäljning per månad):
-  1. exportera orders + order_items från MySQL (OLTP)
-  2. ladda in i BigQuery: projekt → dataset → tabell
-  3. kör frågejobb (GoogleSQL):
-       SELECT månad, SUM(quantity * unit_price)
-       FROM order_items JOIN orders
-       GROUP BY månad ORDER BY månad
-  4. visa resultatet i en rapport/dashboard
-# butiken fortsätter skriva i MySQL under tiden</pre>
-<ol class="why"><li>OLTP (MySQL) = många små skrivningar och uppslag. OLAP (BigQuery) = stora läsningar över historik.</li><li>SQL-tänket är detsamma: JOIN, GROUP BY, SUM – bara på en annan plattform.</li><li>Separationen gör att tunga rapporter inte saktar ned kassan.</li></ol></div>
+</details>
 <button class="practice" data-topic="bq">Öva på avsnittet</button>
 </article>
-
 <!-- ============ AVSNITT 14 ============ -->
-<article class="topic" id="projektet" data-n="14" data-day="Inlämning 16 dec" data-tag="proj" data-title="Ditt projekt: biblioteket från start till slut" data-min="15">
-<h2>Ditt projekt: hela kedjan i biblioteket</h2>
-<div class="tldr"><b>Varför här?</b> Tentan testar samma kunskaper som projektet. Kan du förklara din egen kedja – behov → modell → normalisering → SQL → ORM → lager → test → lagringsval – kan du svara på de stora uppgifterna.</div>
+<article class="topic" data-day="Inlämning 16 dec" data-min="15" data-n="14" data-tag="proj" data-title="Ditt projekt: biblioteket från start till slut" id="projektet"><h2>Ditt projekt: hela kedjan i biblioteket</h2>
+<div class="tldr" id="projektet-karna"><b>Varför här?</b> Tentan testar samma kunskaper som projektet. Kan du förklara din egen kedja – behov → modell → normalisering → SQL → ORM → lager → test → lagringsval – kan du svara på de stora uppgifterna.</div>
+<div class="blk pseudoblk" id="projektet-pseudo"><div class="pseudo"><pre>UI (main.py):   läs borrower_id, copy_id, days
+TRANSAKTION:    MED Session(engine), session.begin():
+  SERVICE:        LibraryService(repository).borrow_item(...)
+    DOMÄN:          OM inte is_valid_loan_days(days): KASTA BusinessRuleError
+    REPOSITORY:     hämta låntagare och exemplar (None → NotFoundError)
+    REPOSITORY:     OM has_active_loan(copy_id): KASTA BusinessRuleError
+    DOMÄN:          lån ← Loan(..., loan_date=today, due_date=calculate_due_date(today, days))
+    REPOSITORY:     add(lån) → session.add + flush (id skapas)
+                  blocket slutar → COMMIT   |   undantag → ROLLBACK
+UI:             fånga BusinessRuleError/NotFoundError UTANFÖR blocket, skriv ut texten
+MYSQL:          FK, UNIQUE och CHECK stoppar det koden missat</pre>
+<ol class="why"><li>Varje rad visar <b>vem</b> som gör vad – exakt så du ska förklara arkitekturen.</li><li>Regler 1 och 2 kontrolleras <b>innan</b> något sparas; regel 3 skyddas både i servicen och av FK (1451).</li><li>Testerna följer samma kedja: domäntest → servicetest med fake → integrationstest mot bibliotek_test.</li></ol></div></div>
+<div class="exam" id="projektet-tenta"><b>Så kan det komma på tentan</b><p>"Beskriv hur ditt system stoppar ett andra aktivt lån på samma exemplar, och vad som händer med transaktionen." (4 p)</p><details><summary>Modellsvar</summary><p>LibraryService.borrow_item anropar repository.has_active_loan(copy_id) innan lånet skapas och kastar BusinessRuleError om det finns ett aktivt lån (returned_date IS NULL). Felet lämnar session.begin()-blocket i transactions.py → rollback, inget sparas. UI fångar felet och skriver ut texten.</p></details></div>
+<details class="more" id="projektet-mer"><summary>Fördjupning – läs vid behov</summary>
 <table class="stack"><thead><tr><th>Krav</th><th>Din lösning</th><th>Fil</th></tr></thead><tbody>
 <tr><td>Verksamhetsbehov</td><td>vilka exemplar är lediga, vem har lånat vad, när ska böcker tillbaka, historik per exemplar</td><td>README, rapport 1</td></tr>
 <tr><td>ER + kardinalitet</td><td>borrowers 1—0..* loans 0..*—1 copies 0..*—1 titles (1..* exemplar per titel)</td><td>docs/er-diagram.png</td></tr>
@@ -178,61 +181,44 @@ ORDER BY month, revenue DESC;</pre>
 <tr><td>Historik</td><td>återlämning sätter returned_date, raden tas aldrig bort</td><td>Loan.mark_returned</td></tr>
 <tr><td>Transaktioner</td><td>en session + begin per användarfall</td><td>src/transactions.py</td></tr>
 <tr><td>Tester</td><td>domän (gränser 0/1/30/31/None/1.5/True), service med FakeRepository, integration mot bibliotek_test</td><td>tests/</td></tr></tbody></table>
-<h3>Pseudokod: hela flödet för ett lån</h3>
-<div class="pseudo"><pre>UI (main.py):   läs borrower_id, copy_id, days
-TRANSAKTION:    MED Session(engine), session.begin():
-  SERVICE:        LibraryService(repository).borrow_item(...)
-    DOMÄN:          OM inte is_valid_loan_days(days): KASTA BusinessRuleError
-    REPOSITORY:     hämta låntagare och exemplar (None → NotFoundError)
-    REPOSITORY:     OM has_active_loan(copy_id): KASTA BusinessRuleError
-    DOMÄN:          lån ← Loan(..., loan_date=today, due_date=calculate_due_date(today, days))
-    REPOSITORY:     add(lån) → session.add + flush (id skapas)
-                  blocket slutar → COMMIT   |   undantag → ROLLBACK
-UI:             fånga BusinessRuleError/NotFoundError UTANFÖR blocket, skriv ut texten
-MYSQL:          FK, UNIQUE och CHECK stoppar det koden missat</pre>
-<ol class="why"><li>Varje rad visar <b>vem</b> som gör vad – exakt så du ska förklara arkitekturen.</li><li>Regler 1 och 2 kontrolleras <b>innan</b> något sparas; regel 3 skyddas både i servicen och av FK (1451).</li><li>Testerna följer samma kedja: domäntest → servicetest med fake → integrationstest mot bibliotek_test.</li></ol></div>
-
 <h3>Förklara dina val muntligt (öva högt)</h3>
 <details class="case"><summary>Varför har loans ett eget loan_id och inte PK (borrower_id, copy_id)?</summary><p>Samma låntagare kan låna samma exemplar flera gånger över tid. Paret är inte unikt, och historiken ska sparas.</p></details>
 <details class="case"><summary>Varför kontrolleras regel 2 i Python när databasen har FK?</summary><p>FK säger bara att låntagare och exemplar finns. "Högst ett aktivt lån" är en verksamhetsregel som kräver en fråga mot tidigare lån (returned_date IS NULL). Uppgiften kräver regeln i Python innan något sparas; en constraint kan ge extra skydd.</p></details>
 <details class="case"><summary>Varför fungerar FakeRepository?</summary><p>LibraryService anropar bara metoderna get_borrower, get_copy, has_active_loan, add … Faken har samma metoder men lagrar i listor. Servicen får repositoryt som argument (dependency injection) och märker ingen skillnad.</p></details>
 <details class="case"><summary>Vad händer om borrow_item kastar BusinessRuleError?</summary><p>Undantaget lämnar <code>session.begin()</code>-blocket i transactions.py → rollback. Menyn fångar felet och skriver meddelandet. Inget lån sparas.</p></details>
+</details>
 <button class="practice" data-topic="proj">Öva på avsnittet</button>
 </article>
-
 <!-- ============ AVSNITT 15 ============ -->
-<article class="topic" id="algoritmer" data-n="15" data-day="Repetition" data-tag="algo" data-title="Algoritmer och metoder – samlat" data-min="15">
-<h2>Algoritmer och metoder – allt på ett ställe</h2>
-<div class="tldr">Tentans stora uppgifter är <b>procedurer</b>: analysera en databas, normalisera, skriva frågor i steg, följa en transaktion, designa test. Lär dig stegen – då vet du vad varje delfråga a, b, c … är ute efter.</div>
-<h3>A. Analysera en okänd databas (stora uppgiften)</h3>
-<div class="pseudo"><pre>1  lista tabeller; FÖR varje: PK (understruken/unik) och FK (*_id som finns som PK annorstädes)
+<article class="topic" data-day="Repetition" data-min="15" data-n="15" data-tag="algo" data-title="Algoritmer och metoder – samlat" id="algoritmer"><h2>Algoritmer och metoder – allt på ett ställe</h2>
+<div class="tldr" id="algoritmer-karna">Tentans stora uppgifter är <b>procedurer</b>: analysera en databas, normalisera, skriva frågor i steg, följa en transaktion, designa test. Lär dig stegen – då vet du vad varje delfråga a, b, c … är ute efter.</div>
+<div class="blk pseudoblk" id="algoritmer-pseudo"><h4>A. Analysera en okänd databas (stora uppgiften)</h4><div class="pseudo"><pre>1  lista tabeller; FÖR varje: PK (understruken/unik) och FK (*_id som finns som PK annorstädes)
 2  rita samband: FK-sidan = N, PK-sidan = 1; kopplingstabell med två FK = N:M
 3  läs reglerna ur constraints: NOT NULL, UNIQUE, CHECK, DEFAULT
 4  pröva med en rad: följ FK → PK för hand ("order 1001 → kund 1 Anna")
 5  frågor: identifiera vilka tabeller som behövs → JOIN-kedjan → WHERE → GROUP BY → HAVING → ORDER BY
 6  räkna resultat för hand på given data (rader före/efter WHERE, antal grupper)
-7  hitta svagheter: redundans? saknad constraint? anomali?</pre></div>
-<h3>B. Skriv en SQL-fråga från ett informationsbehov</h3>
-<div class="pseudo"><pre>1  Vad ska EN resultatrad vara? (en kund? en titel? en månad?)
+7  hitta svagheter: redundans? saknad constraint? anomali?</pre></div><h4>B. Skriv en SQL-fråga från ett informationsbehov</h4><div class="pseudo"><pre>1  Vad ska EN resultatrad vara? (en kund? en titel? en månad?)
 2  Vilka kolumner visas? → vilka tabeller äger dem?
 3  FROM huvudtabellen; JOIN … ON FK = PK för varje extra tabell
       ska saknade matchningar synas (0-fall)?  → LEFT JOIN och COUNT(höger.pk)
 4  radvillkor → WHERE
 5  sammanfatta? → GROUP BY radens id (+ visade kolumner) och aggregat
 6  gruppvillkor → HAVING
-7  ORDER BY, kontrollera mot ett räknat exempel</pre></div>
-<h3>C. Normalisera</h3><p>Se <a href="#normalisering">avsnitt 4</a>: nyckel → beroenden → 1NF (atomärt) → 2NF (delberoenden, bara sammansatt nyckel) → 3NF (transitiva) → PK/FK → kontrollera anomalier och förlustfrihet.</p>
-<h3>D. Följ en transaktion</h3>
-<div class="pseudo"><pre>läsa i NY session/anslutning efter blocket:
+7  ORDER BY, kontrollera mot ett räknat exempel</pre></div><h4>D. Följ en transaktion</h4><div class="pseudo"><pre>läsa i NY session/anslutning efter blocket:
   commit nåddes?            → ny data
   undantag lämnade blocket? → gammal data (även efter flush)
-  bara objektet ändrat, ingen commit? → gammal data</pre></div>
-<h3>E. Designa tester för en regel</h3>
-<div class="pseudo"><pre>1  formulera regeln med verksamhetens ord
+  bara objektet ändrat, ingen commit? → gammal data</pre></div><h4>E. Designa tester för en regel</h4><div class="pseudo"><pre>1  formulera regeln med verksamhetens ord
 2  välj gränsvärden på båda sidor + vanligt fall + saknat/ogiltigt värde
 3  enhetstest på domänfunktionen (AAA)
 4  servicetest med fake: ogiltigt försök → pytest.raises + data oförändrad
-5  integrationstest: spara → avvisat försök → ny session → antal + värden</pre></div>
-<h3>F. Välj lagring</h3><p>Fem frågor (avsnitt 12) → behåll MySQL om relationer + transaktioner bär kravet; dokument om helheten läses ihop och fälten varierar; nyckel–värde för känd nyckel, kortlivat, cache/sessioner; BigQuery för analys över historik.</p>
+5  integrationstest: spara → avvisat försök → ny session → antal + värden</pre></div></div>
+<div class="exam" id="algoritmer-tenta"><b>Så kan det komma på tentan</b><p>"Analysera databasen: ange PK/FK, kardinaliteter, och skriv en fråga som visar antal orders per kund inklusive kunder utan orders." (5 p)</p><details><summary>Modellsvar</summary><p>Följ metod A: PK/FK per tabell, FK-sidan = N, kopplingstabell = N:M. Frågan: SELECT c.customer_id, COUNT(o.order_id) FROM customers c LEFT JOIN orders o ON o.customer_id = c.customer_id GROUP BY c.customer_id; – LEFT JOIN bevarar kunderna, COUNT(o.order_id) ger 0.</p></details></div>
+<details class="more" id="algoritmer-mer"><summary>Fördjupning – läs vid behov</summary>
+<h3>C. Normalisera</h3>
+<p>Se <a href="#normalisering">avsnitt 4</a>: nyckel → beroenden → 1NF (atomärt) → 2NF (delberoenden, bara sammansatt nyckel) → 3NF (transitiva) → PK/FK → kontrollera anomalier och förlustfrihet.</p>
+<h3>F. Välj lagring</h3>
+<p>Fem frågor (avsnitt 12) → behåll MySQL om relationer + transaktioner bär kravet; dokument om helheten läses ihop och fälten varierar; nyckel–värde för känd nyckel, kortlivat, cache/sessioner; BigQuery för analys över historik.</p>
+</details>
 <button class="practice" data-topic="algo">Öva på avsnittet</button>
 </article>

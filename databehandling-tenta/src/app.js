@@ -203,34 +203,58 @@ function enhanceCode(root = document) {
 
 /* ===================== Avsnitt, navigering, framsteg ===================== */
 const topics = $$('.topic');
+const BLOCKS = [['karna', 'Kärna'], ['pseudo', 'Pseudokod'], ['exempel', 'Exempel'], ['projekt', 'Ditt projekt'], ['fallor', 'Fällor'], ['tenta', 'Tentafråga'], ['mer', 'Fördjupning']];
+function readMin(t) {
+  const more = $('details.more', t); const all = t.textContent.split(/\s+/).length; const m = more ? more.textContent.split(/\s+/).length : 0;
+  return Math.max(2, Math.round((all - m) / 160));
+}
 function buildTopics() {
   topics.forEach((t, i) => {
+    t.dataset.min = readMin(t);
     const h2 = $('h2', t);
-    const head = document.createElement('div'); head.className = 'thead';
-    head.innerHTML = `<span class="day">${esc(t.dataset.day)}</span><span>Avsnitt ${i + 1} av ${topics.length}</span><span>≈ ${esc(t.dataset.min)} min</span>`;
-    t.insertBefore(head, h2);
-    const h3s = $$('h3', t);
-    if (h3s.length > 2) {
-      const mt = document.createElement('nav'); mt.className = 'minitoc'; mt.setAttribute('aria-label', 'I avsnittet');
-      h3s.forEach((h, k) => { h.id = t.id + '-' + k; mt.insertAdjacentHTML('beforeend', `<a href="#${t.id}" data-scroll="${h.id}">${esc(h.textContent)}</a>`); });
-      h2.after(mt);
-    }
     const prev = topics[i - 1], next = topics[i + 1];
+    const head = document.createElement('div'); head.className = 'thead';
+    head.innerHTML = `<span class="day">${esc(t.dataset.day)}</span><span>Avsnitt ${i + 1} av ${topics.length} · ≈ ${t.dataset.min} min</span><span class="tnav">${prev ? `<a href="#${prev.id}" title="${esc(prev.dataset.title)}" aria-label="Föregående avsnitt">←</a>` : ''}<a href="#oversikt" title="Översikt" aria-label="Översikt">☰</a>${next ? `<a href="#${next.id}" title="${esc(next.dataset.title)}" aria-label="Nästa avsnitt">→</a>` : ''}</span>`;
+    t.insertBefore(head, h2);
+    const mt = document.createElement('nav'); mt.className = 'minitoc'; mt.setAttribute('aria-label', 'I avsnittet');
+    BLOCKS.forEach(([k, label]) => { const el = document.getElementById(t.id + '-' + k); if (el) mt.insertAdjacentHTML('beforeend', `<a href="#${t.id}" data-scroll="${el.id}">${label}</a>`); });
+    h2.after(mt);
     const foot = document.createElement('div'); foot.className = 'topicfoot';
-    foot.innerHTML = `${prev ? `<a class="btn" href="#${prev.id}">← ${esc(prev.dataset.title)}</a>` : '<a class="btn" href="#start">← Start</a>'}
-      <button class="btn done" data-id="${t.id}">Markera som klar</button>
-      ${next ? `<a class="btn primary" href="#${next.id}">${esc(next.dataset.title)} →</a>` : '<a class="btn primary" href="#tenta">Till tentamen →</a>'}`;
+    foot.innerHTML = `<button class="btn done" data-id="${t.id}">Markera som klar</button>
+      ${next ? `<a class="btn primary" href="#${next.id}">Nästa: ${esc(next.dataset.title)} →</a>` : '<a class="btn primary" href="#tenta">Till tentamen →</a>'}`;
     t.appendChild(foot);
   });
-  $('#tocList').innerHTML = topics.map((t, i) => `<li><a href="#${t.id}" data-id="${t.id}"><span class="num">${i + 1}</span><span>${esc(t.dataset.title)}<small>${esc(t.dataset.day)}</small></span><span class="chk"></span></a></li>`).join('');
-  $('#chain').innerHTML = topics.map((t, i) => `<a href="#${t.id}" data-id="${t.id}"><small>${i + 1} · ${esc(t.dataset.day.split('·')[0])}</small>${esc(t.dataset.title.split(':')[0])}</a>`).join('<span class="arrow">→</span>');
+  $('#tocList').innerHTML = topics.map((t, i) => `<li><a href="#${t.id}" data-id="${t.id}"><span class="num">${i + 1}</span><span>${esc(t.dataset.title)}<small>${esc(t.dataset.day.split('·')[0])}· ${t.dataset.min} min</small></span><span class="chk"></span></a></li>`).join('');
+  buildOverview();
+}
+const OVERVIEW = {
+  'databas-sql': 'Databas = datan (webshop). DBMS = MySQL Server. Klient = DBeaver. SQL: SELECT läser, INSERT/UPDATE/DELETE ändrar, CREATE/DROP ändrar strukturen.',
+  'modellering': 'Entitet → tabell, attribut → kolumn. PK identifierar, FK kopplar. 1:N → FK på N-sidan. N:M → kopplingstabell med två FK. unit_price ≠ price.',
+  'where': 'WHERE filtrerar rader. BETWEEN är inklusive. LIKE med % och _. IS NULL, aldrig = NULL. AND binder hårdare än OR. ORDER BY … DESC.',
+  'normalisering': 'Anomalier: update, insertion, deletion. 1NF atomärt. 2NF inget delberoende (sammansatt nyckel). 3NF inget transitivt beroende. Behåll FK.',
+  'implementera': 'CREATE TABLE med datatyper och constraints. Föräldrar först. Felkoder: 1062 dubblett, 1048 NULL, 1452 FK saknas, 1451 FK används, 3819 CHECK.',
+  'join': 'JOIN … ON fk = pk. INNER = bara matchningar, en rad per matchning. LEFT = alla från vänster, NULL utan matchning. LEFT + IS NULL = "aldrig".',
+  'gruppering': 'FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY. COUNT(*) räknar rader, COUNT(kol) icke-NULL. Gruppvillkor i HAVING.',
+  'python-mysql': 'connection + cursor. execute(sql, (v,)) med %s mot SQL-injektion. fetchone → rad eller None. commit bekräftar, rollback ångrar. ACID.',
+  'orm': 'Mapped/mapped_column, ForeignKey = id, relationship = objekt. session.get → objekt/None. flush skickar, commit bekräftar. begin(): undantag → rollback.',
+  'arkitektur': 'UI läser/visar · Service samordnar · Domän = regler · Repository = dataåtkomst · MySQL = lagring. Repositoryt skickas in som argument (DI).',
+  'testning': 'pytest: test_*.py, AAA. Gränsvärden på båda sidor. pytest.raises + assert efter blocket. Många enhetstester (fake), färre integrationstester.',
+  'nosql': 'Dokument (MongoDB): bädda in det som läses ihop, referera delat. Redis: nyckel–värde, TTL, cache-aside, sessioner. Graf: relationer i flera steg.',
+  'bigquery': 'OLTP = drift i MySQL. OLAP = analys av historik i BigQuery. Projekt → dataset → tabell. Samma SQL-tänk: JOIN, GROUP BY, SUM.',
+  'projektet': 'borrowers, titles, copies, loans. returned_date NULL = aktivt lån. Regler: 1–30 dagar, ett aktivt lån per exemplar, historik stoppar borttagning.',
+  'algoritmer': 'Metoderna för de stora uppgifterna: analysera en databas, skriv SQL från ett behov, normalisera, följ en transaktion, designa tester, välj lagring.'
+};
+function buildOverview() {
+  $('#ovList').innerHTML = topics.map((t, i) => `<li data-id="${t.id}"><a class="ovmain" href="#${t.id}"><span class="num">${i + 1}</span><span><b>${esc(t.dataset.title)}</b><small>${esc(t.dataset.day.split('·')[0])}· ${t.dataset.min} min</small><span class="ovtxt">${esc(OVERVIEW[t.id] || '')}</span></span></a><span class="ovact"><span class="chk"></span><button type="button" class="btn small practice" data-topic="${t.dataset.tag}">Öva</button></span></li>`).join('');
 }
 function refreshProgress() {
   const n = topics.filter(t => store.s.done[t.id]).length;
   $('#progTxt').textContent = `${n}/${topics.length} klara`;
   $('#progBar').style.width = (100 * n / topics.length) + '%';
   $$('#tocList a').forEach(a => { a.querySelector('.chk').textContent = store.s.done[a.dataset.id] ? '✓' : ''; });
-  $$('#chain a').forEach(a => a.classList.toggle('done', !!store.s.done[a.dataset.id]));
+  $$('#ovList li').forEach(li => { const d = !!store.s.done[li.dataset.id]; li.classList.toggle('done', d); li.querySelector('.chk').textContent = d ? '✓' : ''; });
+  const left = topics.reduce((a, t) => a + (store.s.done[t.id] ? 0 : +t.dataset.min), 0);
+  $('#ovLeft').textContent = n === topics.length ? 'Alla avsnitt är klara – gör en provtenta!' : `${topics.length - n} avsnitt kvar · ≈ ${left} min läsning`;
   $$('.done[data-id]').forEach(b => { const on = !!store.s.done[b.dataset.id]; b.classList.toggle('on', on); b.textContent = on ? '✓ Klar' : 'Markera som klar'; });
   const first = topics.find(t => !store.s.done[t.id]);
   const rb = $('#resumeBtn');
@@ -239,7 +263,7 @@ function refreshProgress() {
 }
 let pendingScroll = null;
 function route() {
-  const id = (location.hash || '#start').slice(1);
+  let id = (location.hash || '#start').slice(1); if (id === 'fusklapp') id = 'oversikt';
   const el = document.getElementById(id);
   const target = el && (el.classList.contains('view') || el.classList.contains('topic')) ? el : $('#start');
   $$('.view.show,.topic.show').forEach(v => v.classList.remove('show'));
@@ -247,11 +271,11 @@ function route() {
   const isTopic = target.classList.contains('topic');
   if (isTopic) { store.s.last = target.id; store.save(); }
   $$('#tocList a').forEach(a => a.classList.toggle('on', a.dataset.id === target.id));
-  const navKey = isTopic ? 'learn' : target.id;
+  const navKey = isTopic ? 'oversikt' : target.id;
   $$('.mainnav a').forEach(a => a.classList.toggle('on', a.dataset.nav === navKey));
-  document.title = (isTopic ? target.dataset.title : ({ start: 'Start', quiz: 'Quiz', sql: 'SQL-labb', tenta: 'Tentamen', fusklapp: 'Fusklapp', ordlista: 'Ordlista' }[target.id] || '')) + ' · Databehandling';
+  document.title = (isTopic ? target.dataset.title : ({ start: 'Start', quiz: 'Quiz', sql: 'SQL-labb', tenta: 'Tentamen', oversikt: 'Översikt', ordlista: 'Ordlista' }[target.id] || '')) + ' · Databehandling';
   $('#toc').classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded', 'false');
-  if (pendingScroll) { const s = document.getElementById(pendingScroll); pendingScroll = null; if (s) setTimeout(() => s.scrollIntoView({ block: 'start' }), 30); }
+  if (pendingScroll) { const s = document.getElementById(pendingScroll); pendingScroll = null; if (s) { const d = s.closest('details'); if (d) d.open = true; } if (s) setTimeout(() => s.scrollIntoView({ block: 'start' }), 30); }
   else window.scrollTo(0, 0);
   if (target.id === 'quiz') Quiz.ensure();
   if (target.id === 'sql') Lab.ensure();
@@ -279,15 +303,21 @@ $('#menuBtn').onclick = () => { const o = $('#toc').classList.toggle('open'); $(
 /* ===================== Sök ===================== */
 let searchIndex = [];
 function buildSearch() {
+  const lab = id => (BLOCKS.find(b => id.endsWith('-' + b[0])) || [0, ''])[1];
   for (const t of topics) {
-    let cur = { id: t.id, title: t.dataset.title, sub: '', anchor: null, text: '' };
     for (const el of t.children) {
-      if (el.tagName === 'H3') { searchIndex.push(cur); cur = { id: t.id, title: t.dataset.title, sub: el.textContent, anchor: el.id, text: '' }; }
-      else cur.text += ' ' + el.textContent;
+      if (el.tagName === 'DETAILS') {
+        let cur = { id: t.id, title: t.dataset.title, sub: 'Fördjupning', anchor: el.id, text: '' };
+        for (const c of el.children) {
+          if (c.tagName === 'H3') { searchIndex.push(cur); c.id ||= t.id + '-h' + searchIndex.length; cur = { id: t.id, title: t.dataset.title, sub: 'Fördjupning · ' + c.textContent, anchor: c.id, text: '' }; }
+          else cur.text += ' ' + c.textContent;
+        }
+        searchIndex.push(cur);
+      } else if (el.id) searchIndex.push({ id: t.id, title: t.dataset.title, sub: lab(el.id), anchor: el.id, text: el.textContent });
     }
-    searchIndex.push(cur);
   }
-  for (const v of ['fusklapp', 'ordlista']) searchIndex.push({ id: v, title: v === 'fusklapp' ? 'Fusklapp' : 'Ordlista', sub: '', anchor: null, text: $('#' + v).textContent });
+  searchIndex.push({ id: 'oversikt', title: 'Översikt', sub: '', anchor: null, text: $('#oversikt').textContent });
+  searchIndex.push({ id: 'ordlista', title: 'Ordlista', sub: '', anchor: null, text: GLOSS.map(g => g.join(' ')).join(' ') });
 }
 $('#search').addEventListener('input', e => {
   const q = e.target.value.trim().toLowerCase(), box = $('#searchRes');
