@@ -1,0 +1,330 @@
+<!-- ============ AVSNITT 6 ============ -->
+<article class="topic" id="join" data-n="6" data-day="Dag 5 · 16 nov" data-tag="join" data-title="JOIN: INNER och LEFT" data-min="20">
+<h2>Kombinera data med JOIN</h2>
+<div class="tldr"><b>På 60 sekunder.</b> <code>JOIN … ON</code> kopplar ihop rader via <b>FK = PK</b>. <b>INNER JOIN</b> visar bara rader som har en matchning i båda tabellerna. <b>LEFT JOIN</b> behåller <b>alla</b> rader från vänster tabell; saknas matchning blir höger tabells kolumner <code>NULL</code>. Använd tabellalias (<code>customers AS c</code>) och skriv <code>c.customer_id</code> när kolumnnamn finns i båda tabellerna.</div>
+
+<pre class="code" data-lang="sql" data-db="webshop">-- Kundnamn och deras orders (bara kunder med orders)
+SELECT c.first_name, c.last_name, o.order_id, o.status
+FROM customers AS c
+INNER JOIN orders AS o ON o.customer_id = c.customer_id
+ORDER BY c.customer_id, o.order_id;
+
+-- ALLA kunder, även de utan orders (order_id blir NULL)
+SELECT c.customer_id, c.first_name, o.order_id
+FROM customers AS c
+LEFT JOIN orders AS o ON o.customer_id = c.customer_id
+WHERE o.order_id IS NULL;          -- kunder som aldrig beställt: 9, 10, 36–40</pre>
+
+<h3>Bilden</h3>
+<div class="venn"><div><b>INNER JOIN</b><p>Snittet: kunder <i>med</i> orders. Elin (9) och Noah (10) syns inte.</p></div><div><b>LEFT JOIN</b><p>Hela vänstra tabellen + matchningar. Elin och Noah syns med <code>NULL</code> i order_id.</p></div></div>
+
+<h3>Flera tabeller i kedja</h3>
+<pre class="code" data-lang="sql" data-db="webshop">-- Vad innehåller order 1001? (orders → order_items → products)
+SELECT o.order_id, p.name, oi.quantity, oi.unit_price,
+       oi.quantity * oi.unit_price AS line_total
+FROM orders AS o
+INNER JOIN order_items AS oi ON oi.order_id   = o.order_id
+INNER JOIN products    AS p  ON p.product_id  = oi.product_id
+WHERE o.order_id = 1001;</pre>
+
+<div class="pseudo"><pre>JOIN(vänster V, höger H, villkor, typ):
+  resultat ← []
+  FÖR varje rad v i V:
+     träffar ← [h i H där villkor(v, h)]       # t.ex. h.customer_id = v.customer_id
+     OM träffar inte tom:
+        FÖR h i träffar: resultat.lägg_till(v + h)   # en rad PER matchning
+     ANNARS OM typ = LEFT:
+        resultat.lägg_till(v + NULL-rad)            # vänster raden bevaras
+  returnera resultat</pre>
+<ol class="why"><li>En kund med 3 orders ger <b>3 rader</b> – JOIN multiplicerar.</li><li>INNER tappar rader utan matchning; LEFT behåller dem med NULL.</li><li>Därför: <code>COUNT(o.order_id)</code> efter LEFT JOIN ger 0 för kunder utan order (avsnitt 7).</li></ol></div>
+
+<div class="proj"><b>I ditt projekt.</b> Fråga 1 i <code>queries.sql</code> följer kedjan <code>loans → borrowers</code>, <code>loans → copies → titles</code> med INNER JOIN och filtrerar <code>WHERE l.returned_date IS NULL</code> = aktiva lån. Resultat med seed-data: 4 rader (Erik/Shutter Island försenat överst, sedan Sara ×2, Anna). <a href="#sql" data-load="bibliotek-q1">Kör den i SQL-labbet</a>.</div>
+
+<div class="trap"><b>Vanliga fällor</b><ul>
+<li>Glömt <code>ON</code> → kartesisk produkt (alla × alla).</li>
+<li>Fel kopplingskolumn: <code>ON o.order_id = c.customer_id</code>.</li>
+<li>"Column 'customer_id' in field list is ambiguous" → prefixa med tabell/alias.</li>
+<li>LEFT JOIN följt av <code>WHERE o.status = 'paid'</code> tar bort NULL-raderna igen (blir i praktiken INNER). Lägg villkoret i <code>ON</code> om nollfallen ska bevaras.</li>
+<li>Byta plats på tabellerna i LEFT JOIN: det är <b>vänster</b> tabell som bevaras.</li></ul></div>
+<div class="exam"><b>Så kan det komma på tentan</b>
+<p>"Hur många rader ger <code>customers INNER JOIN orders</code> respektive <code>customers LEFT JOIN orders</code> i webshop_utokad (40 kunder, 112 orders, 7 kunder saknar order)?" (2 p)</p>
+<details><summary>Modellsvar</summary><p>INNER: 112 (en rad per order, alla orders har en kund). LEFT: 112 + 7 = 119 (de 7 kunderna utan order får en rad var med NULL).</p></details></div>
+<button class="practice" data-topic="join">Öva på avsnittet</button>
+</article>
+
+<!-- ============ AVSNITT 7 ============ -->
+<article class="topic" id="gruppering" data-n="7" data-day="Dag 6 · 18 nov" data-tag="group" data-title="Aggregat, GROUP BY och HAVING" data-min="25">
+<h2>Aggregat, GROUP BY och HAVING</h2>
+<div class="tldr"><b>På 60 sekunder.</b> Aggregatfunktioner sammanfattar många rader: <code>COUNT</code> (hur många?), <code>SUM</code> (hur mycket totalt?), <code>AVG</code> (genomsnitt), <code>MIN</code>, <code>MAX</code>. Utan GROUP BY → <b>en</b> rad. <code>GROUP BY kolumn</code> → <b>en rad per grupp</b>. <code>WHERE</code> väljer <b>rader före</b> grupperingen, <code>HAVING</code> väljer <b>grupper efter</b>. <code>COUNT(*)</code> räknar rader, <code>COUNT(kolumn)</code> räknar icke-NULL-värden.</div>
+
+<h3>Logisk körordning (kunna utantill!)</h3>
+<ol class="order"><li><b>FROM</b> + JOIN – vilka rader finns?</li><li><b>WHERE</b> – vilka rader får ingå?</li><li><b>GROUP BY</b> – vilka rader hör ihop?</li><li><b>HAVING</b> – vilka grupper får visas?</li><li><b>SELECT</b> – beräkna kolumner och alias</li><li><b>ORDER BY</b> – sortera (kan använda alias)</li><li><b>LIMIT</b> – begränsa</li></ol>
+<p>Skrivordningen är SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT. Körordningen förklarar varför WHERE inte kan använda <code>COUNT(*)</code> ("Invalid use of group function") – grupperna finns inte än.</p>
+
+<h3>Siffror från kursdatan (webshop_utokad)</h3>
+<table class="stack"><thead><tr><th>Fråga</th><th>Svar</th><th>Varför</th></tr></thead><tbody>
+<tr><td><code>SELECT COUNT(*) FROM orders</code></td><td>112</td><td>en rad med värdet 112</td></tr>
+<tr><td><code>COUNT(*)</code> vs <code>COUNT(description)</code> i products</td><td>30 / 29</td><td>USB-C Cable har NULL i description</td></tr>
+<tr><td><code>SUM(stock_quantity)</code> vs <code>COUNT(*)</code> i products</td><td>440 / 30</td><td>enheter i lager vs produktposter</td></tr>
+<tr><td><code>AVG(price), MIN(price), MAX(price)</code></td><td>863.67 · 79.00 · 2499.00</td><td>MIN ger värdet, inte produktnamnet</td></tr>
+<tr><td>orders per status</td><td>cancelled 13 · paid 27 · pending 22 · shipped 50</td><td>summa = 112</td></tr>
+<tr><td>kundgrupper i orders / med HAVING COUNT(*) &gt;= 2</td><td>33 / 28</td><td>HAVING filtrerar grupper</td></tr>
+<tr><td>alla kunder med LEFT JOIN, COUNT(o.order_id)</td><td>40 grupper, 7 med 0</td><td>COUNT(*) hade gett 1 för dem!</td></tr></tbody></table>
+
+<pre class="code" data-lang="sql" data-db="webshop">-- Antal orders per kund, bara kunder med minst 2, flest först
+SELECT customer_id, COUNT(*) AS order_count
+FROM orders
+WHERE status &lt;&gt; 'cancelled'        -- rader före gruppering
+GROUP BY customer_id
+HAVING COUNT(*) &gt;= 2                -- grupper efter gruppering
+ORDER BY order_count DESC, customer_id;
+
+-- ALLA kunder med antal orders (nollfallen syns)
+SELECT c.customer_id, c.first_name, c.last_name,
+       COUNT(o.order_id) AS order_count        -- inte COUNT(*)!
+FROM customers AS c
+LEFT JOIN orders AS o ON o.customer_id = c.customer_id
+GROUP BY c.customer_id, c.first_name, c.last_name;
+
+-- Ordervärde (historiskt köppris)
+SELECT order_id, SUM(quantity * unit_price) AS order_total
+FROM order_items
+GROUP BY order_id;                 -- 1001: 2×229 + 1×99 = 557.00</pre>
+
+<div class="pseudo"><pre>GROUP-BY(rader, gruppkolumn, aggregat, having):
+  rader ← [r för r i rader om WHERE(r)]           # 1. filtrera rader
+  grupper ← tom ordbok
+  FÖR r i rader:                                   # 2. sortera in i fack
+     grupper[r.gruppkolumn].lägg_till(r)
+  resultat ← []
+  FÖR (nyckel, fack) i grupper:                    # 3. en rad per fack
+     värde ← aggregat(fack)        # COUNT(*) = len(fack)
+                                    # COUNT(k) = antal r i fack där r.k ≠ NULL
+     OM having(nyckel, värde): resultat.lägg_till((nyckel, värde))
+  sortera(resultat) om ORDER BY
+  returnera resultat</pre>
+<ol class="why"><li>WHERE ser enskilda rader.</li><li>Varje unikt värde i GROUP BY blir ett fack. Flera kolumner i GROUP BY = fack per kombination.</li><li>HAVING ser fackets räknade värde.</li></ol></div>
+
+<h3>Regel för SELECT-listan</h3>
+<p>Varje kolumn i SELECT ska vara antingen <b>i GROUP BY</b> eller <b>inne i en aggregatfunktion</b> (ONLY_FULL_GROUP_BY). Undantag i MySQL: kolumner som är funktionellt beroende av en grupperad PK (t.ex. namn när du grupperar på <code>customers.customer_id</code>). Gruppera alltid på id – två kunder kan ha samma namn.</p>
+
+<div class="proj"><b>I ditt projekt.</b> Fråga 2: <code>COUNT(l.loan_id)</code> per titel med <code>titles LEFT JOIN copies LEFT JOIN loans</code> → Robinson Crusoe får 0 eftersom den aldrig lånats. Med <code>COUNT(*)</code> hade den fått 2 (två exemplar utan lån ger två NULL-rader). <a href="#sql" data-load="bibliotek-q2">Kör den</a>.</div>
+
+<div class="trap"><b>Vanliga fällor</b><ul>
+<li><code>WHERE COUNT(*) &gt; 2</code> → fel. Använd HAVING.</li>
+<li><code>COUNT(*)</code> efter LEFT JOIN räknar NULL-raden → 1 istället för 0.</li>
+<li>Välja kolumn som inte är grupperad (t.ex. order_id när en rad ska vara en kund).</li>
+<li>JOINa in order_items när du räknar orders → varje order räknas en gång per orderrad. Använd <code>COUNT(DISTINCT o.order_id)</code> eller låt bli att joina.</li>
+<li>SUM när du menar COUNT: antal produkter (30) ≠ antal enheter (440).</li></ul></div>
+<div class="exam"><b>Så kan det komma på tentan</b>
+<p>"Förklara vad en resultatrad betyder och varför COUNT(o.order_id) används istället för COUNT(*)." (3 p)</p>
+<details><summary>Modellsvar</summary><p>En rad = en kund (grupp per customer_id) med antal orders. LEFT JOIN behåller kunder utan order som en rad med NULL i o.order_id. COUNT(*) räknar raden → 1, fast kunden har 0 orders. COUNT(o.order_id) räknar bara icke-NULL → 0. Poäng: radens betydelse 1, LEFT JOIN/NULL 1, skillnad COUNT 1.</p></details></div>
+<button class="practice" data-topic="group">Öva på avsnittet</button>
+</article>
+
+<!-- ============ AVSNITT 8 ============ -->
+<article class="topic" id="python-mysql" data-n="8" data-day="Dag 7 · 23 nov" data-tag="python" data-title="Python mot MySQL och transaktioner" data-min="15">
+<h2>Python mot MySQL: connection, cursor, commit, rollback</h2>
+<div class="tldr"><b>På 60 sekunder.</b> <b>connection</b> = tunneln till databasen. <b>cursor</b> = skytteln som skickar SQL (<code>execute</code>) och hämtar svar (<code>fetchone</code>, <code>fetchall</code>). Skicka värden som <b>parametrar</b> (<code>%s</code> + tuple) – aldrig med strängsammanslagning (SQL-injektion). Med <code>autocommit=False</code> är ändringar <b>osparade</b> tills <code>connection.commit()</code>. <code>connection.rollback()</code> ångrar obekräftade ändringar. En <b>transaktion</b> samlar ändringar som ska lyckas eller misslyckas <b>tillsammans</b>.</div>
+
+<pre class="code" data-lang="python">import mysql.connector
+
+def find_customer(customer_id):
+    with connect() as connection:                         # öppna tunneln
+        with connection.cursor() as cursor:               # skapa skytteln
+            cursor.execute(
+                "SELECT customer_id, name FROM customers WHERE customer_id = %s",
+                (customer_id,),                           # tuple med ETT element – kommat!
+            )
+            row = cursor.fetchone()                       # None om 0 träffar
+    if row is None:
+        return None
+    return Customer(row[0], row[1])                       # rad → Pythonobjekt
+
+def update_customer_name(connection, customer_id, name):
+    name = name.strip()
+    if not name:
+        raise ValueError("Namnet får inte vara tomt")     # validera FÖRE SQL
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "UPDATE customers SET name = %s WHERE customer_id = %s",
+            (name, customer_id),                          # 1:a %s = name, 2:a = id
+        )
+
+# Huvudflödet bestämmer när det ska sparas
+try:
+    update_customer_name(connection, 1, "Ada Lovelace")
+    connection.commit()          # bekräfta
+except Exception:
+    connection.rollback()        # ångra
+    raise</pre>
+
+<h3>Vad syns var? (klassisk förutsägelsefråga)</h3>
+<table class="stack"><thead><tr><th>Händelse</th><th>Python-objektet</th><th>Ny anslutning läser</th></tr></thead><tbody>
+<tr><td>Ändrar bara <code>customer.name = "X"</code></td><td>X</td><td>gamla namnet (ingen SQL skickades)</td></tr>
+<tr><td>UPDATE + <code>commit()</code></td><td>–</td><td>nya namnet</td></tr>
+<tr><td>UPDATE, läs i <b>samma</b> anslutning</td><td>–</td><td>samma anslutning ser det tillfälliga namnet; en ny ser det gamla</td></tr>
+<tr><td>UPDATE + <code>rollback()</code></td><td>–</td><td>senast bekräftade namnet</td></tr></tbody></table>
+
+<h3>SQL-injektion – varför parametrar</h3>
+<pre class="code" data-lang="python"># FEL – användarens text blir en del av SQL:en
+cursor.execute("SELECT * FROM customers WHERE name = '" + name + "'")
+#   name = "x' OR '1'='1"  →  alla kunder!   name = "Ada O'Neil" → syntaxfel
+
+# RÄTT – drivrutinen skickar värdet separat
+cursor.execute("SELECT * FROM customers WHERE name = %s", (name,))</pre>
+
+<h3>Transaktion och ACID</h3>
+<dl class="defs"><dt>Atomicity</dt><dd>Allt eller inget: order + lagerminskning.</dd><dt>Consistency</dt><dd>Regler (constraints) gäller före och efter.</dd><dt>Isolation</dt><dd>Pågående transaktioner stör inte varandra (andra ser inte osparat).</dd><dt>Durability</dt><dd>Det bekräftade finns kvar efter omstart.</dd></dl>
+<div class="pseudo"><pre>KÖP(kund, produkt, antal):
+  BEGIN
+     lager ← SELECT stock_quantity … WHERE product_id = produkt
+     OM lager &lt; antal: ROLLBACK; fel("slut i lager")
+     INSERT order, INSERT order_items
+     UPDATE products SET stock_quantity = stock_quantity - antal
+  COMMIT                      # båda ändringarna eller ingen
+  vid undantag: ROLLBACK</pre></div>
+
+<div class="trap"><b>Vanliga fällor</b><ul>
+<li><code>(customer_id)</code> utan komma är <b>inte</b> en tuple.</li>
+<li>Glömd <code>commit()</code> → ändringen försvinner när anslutningen stängs.</li>
+<li>Git commit ≠ <code>connection.commit()</code>.</li>
+<li><code>int("abc")</code> misslyckas <i>före</i> SQL – det är en indatakontroll, inte en verksamhetsregel.</li></ul></div>
+<button class="practice" data-topic="python">Öva på avsnittet</button>
+</article>
+
+<!-- ============ AVSNITT 9 ============ -->
+<article class="topic" id="orm" data-n="9" data-day="Dag 8 · 25 nov" data-tag="orm" data-title="Objektmodellering och SQLAlchemy ORM" data-min="25">
+<h2>SQLAlchemy ORM</h2>
+<div class="tldr"><b>På 60 sekunder.</b> <b>ORM</b> (Object-Relational Mapping) kopplar Pythonklasser till tabeller: en klass ↔ en tabell, ett attribut ↔ en kolumn, ett objekt ↔ en rad, <code>relationship()</code> ↔ en FK-relation. <b>Engine</b> ger anslutningar. <b>Session</b> hämtar objekt och följer ändringar. <code>flush()</code> skickar väntande SQL i transaktionen, <code>commit</code> bekräftar, <code>rollback</code> ångrar (även det som flushats). <code>with Session(engine) as session, session.begin():</code> → commit vid normalt slut, rollback vid undantag.</div>
+
+<pre class="code" data-lang="python">from sqlalchemy import ForeignKey, String, select
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, Session
+
+class Base(DeclarativeBase):
+    pass
+
+class Customer(Base):
+    __tablename__ = "customers"                              # vilken tabell
+    customer_id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(100))
+    orders: Mapped[list["Order"]] = relationship(back_populates="customer")   # 1-sidan: lista
+
+class Order(Base):
+    __tablename__ = "orders"
+    order_id: Mapped[int] = mapped_column(primary_key=True)
+    customer_id: Mapped[int] = mapped_column(ForeignKey("customers.customer_id"))  # FK i databasen
+    customer: Mapped["Customer"] = relationship(back_populates="orders")       # N-sidan: ett objekt</pre>
+<table class="stack"><thead><tr><th>Kod</th><th>Betyder</th></tr></thead><tbody>
+<tr><td><code>Mapped[int]</code></td><td>Pythontypen för attributet</td></tr>
+<tr><td><code>mapped_column(primary_key=True)</code></td><td>kolumnens egenskaper (PK, längd, FK)</td></tr>
+<tr><td><code>Mapped[int | None]</code></td><td>kolumnen får vara NULL (returned_date i ditt projekt)</td></tr>
+<tr><td><code>ForeignKey("customers.customer_id")</code></td><td>FK i databasen – lagrar ett <b>id</b></td></tr>
+<tr><td><code>relationship(back_populates=…)</code></td><td>gör relationen åtkomlig som <b>objekt</b> i Python: <code>order.customer</code>, <code>customer.orders</code>; back_populates kopplar ihop båda sidor</td></tr>
+<tr><td><code>Base.metadata.create_all(engine)</code></td><td>skapar tabellerna i en befintlig databas</td></tr></tbody></table>
+
+<h3>Läsa</h3>
+<pre class="code" data-lang="python">with Session(engine) as session:
+    customer = session.get(Customer, 9001)        # uppslag på PK → objekt eller None
+    statement = select(Customer).order_by(Customer.customer_id)
+    customers = session.scalars(statement).all()  # lista med Customer-objekt
+    for order in customer.orders:                 # läs relationer MEDAN sessionen är öppen
+        print(order.order_id)                     # (lazy loading kan köra en ny SELECT)</pre>
+
+<h3>Ändra, flush, commit, rollback</h3>
+<pre class="code" data-lang="python">with Session(engine) as session, session.begin():   # transaktion
+    customer = session.get(Customer, 9001)
+    if customer is None:
+        raise LookupError("Kunden saknas")
+    customer.name = "Noor"          # bara Python än så länge
+    session.flush()                 # UPDATE skickas – kan fortfarande ångras
+# normalt slut → COMMIT.  Undantag som lämnar blocket → ROLLBACK.</pre>
+<table class="stack"><thead><tr><th>Scenario (kund 9001 heter Kim)</th><th>Ny session läser</th></tr></thead><tbody>
+<tr><td><code>session.begin()</code>-block, ändrar till Noor, blocket slutar normalt</td><td><b>Noor</b></td></tr>
+<tr><td>Ändrar + <code>flush()</code> + <code>raise ValueError</code> inne i blocket (fångas utanför)</td><td><b>Kim</b> – rollback ångrar även flushad SQL</td></tr>
+<tr><td><code>with Session(engine) as session:</code> (utan begin), ändrar, ingen commit</td><td><b>Kim</b> – stängning sparar inte</td></tr>
+<tr><td>Ändrar + <code>session.commit()</code></td><td><b>Noor</b></td></tr></tbody></table>
+
+<h3>Pseudokod: en ORM-transaktion</h3>
+<div class="pseudo"><pre>MED Session(engine) SOM session, session.begin():
+    kund ← session.get(Customer, 9001)     # SELECT … WHERE id = 9001
+    OM kund är None: KASTA fel              # → rollback
+    kund.name ← "Noor"                      # bara Python-objektet ändras
+    session.flush()                         # UPDATE skickas, kan ångras
+    OM något går fel: KASTA fel             # → rollback, även flushad SQL
+# blocket slutar normalt → COMMIT
+# undantag lämnar blocket → ROLLBACK</pre>
+<ol class="why"><li><b>get</b> ger objekt eller None – kontrollera alltid.</li><li><b>flush</b> skickar SQL inne i transaktionen; <b>commit</b> gör den permanent.</li><li>Fångas undantaget <i>inne</i> i blocket slutar blocket normalt och ändringen sparas – vanlig tentafälla.</li></ol></div>
+
+<h3>Dag 7 jämfört med dag 8</h3>
+<table class="stack"><thead><tr><th>Behov</th><th>Dag 7 (connector)</th><th>Dag 8 (ORM)</th></tr></thead><tbody>
+<tr><td>Läs på PK</td><td>execute + fetchone + bygg objekt själv</td><td><code>session.get(Customer, id)</code></td></tr>
+<tr><td>Ändra</td><td>skriv UPDATE med %s</td><td>ändra attribut → UPDATE vid flush</td></tr>
+<tr><td>Bekräfta/ångra</td><td>connection.commit()/rollback()</td><td><code>session.begin()</code>-block / commit / rollback</td></tr>
+<tr><td>Skapa</td><td>INSERT</td><td><code>session.add(obj)</code> (+ flush ger id)</td></tr>
+<tr><td>Ta bort</td><td>DELETE</td><td><code>session.delete(obj)</code></td></tr></tbody></table>
+
+<h3>Klassmodell ↔ ER-diagram</h3>
+<p>ER-diagrammet visar <b>lagringen</b> (tabeller, kolumner, PK/FK). Klassmodellen visar <b>programmet</b> (klasser, attribut, <b>metoder</b>, objektrelationer). Exempel: <code>Loan</code> har metoden <code>mark_returned()</code> och property <code>is_active</code> – det finns inte i ER. Objektrelationen <code>loan.borrower</code> motsvaras av tabellrelationen <code>loans.borrower_id → borrowers.borrower_id</code>.</p>
+
+<div class="proj"><b>I ditt projekt.</b> <code>models.py</code>: Borrower, Title, Copy, Loan med samma constraint-namn som schema.sql. <code>repository.add()</code> gör <code>session.add</code> + <code>flush</code> så att lånet får sitt <code>loan_id</code> innan commit. <code>transactions.py</code> öppnar <code>with Session(engine) as session, session.begin():</code> per användarfall och gör om objekten till dictionaries medan sessionen är öppen.</div>
+<div class="trap"><b>Vanliga fällor</b><ul>
+<li>Läsa <code>customer.orders</code> efter att sessionen stängts → DetachedInstanceError.</li>
+<li>Tro att <code>flush()</code> = commit.</li>
+<li>Fånga undantaget <i>inne</i> i <code>session.begin()</code>-blocket → blocket slutar "normalt" → commit!</li>
+<li>Förväxla <code>customer_id</code> (int) och <code>customer</code> (objekt).</li></ul></div>
+<button class="practice" data-topic="orm">Öva på avsnittet</button>
+</article>
+
+<!-- ============ AVSNITT 10 ============ -->
+<article class="topic" id="arkitektur" data-n="10" data-day="Dag 9 · 30 nov" data-tag="ark" data-title="Flerskiktad arkitektur och domän" data-min="15">
+<h2>Flerskiktad arkitektur och domändriven design</h2>
+<div class="tldr"><b>På 60 sekunder.</b> <b>Separation of concerns</b>: varje del har ett ansvar. <b>Presentation/UI</b> läser indata och visar resultat. <b>Service</b> samordnar användarfallet och ser till att reglerna tillämpas. <b>Domän</b> innehåller begrepp och <b>verksamhetsregler</b> (ingen databas, ingen meny → lätt att testa). <b>Repository</b> läser och skriver data (session.get, select, add) – fattar inga beslut. <b>MySQL</b> lagrar och tillämpar constraints. <b>Dependency injection</b>: servicen <i>får</i> sitt repository som argument → testbar med en fake.</div>
+
+<div class="layers"><div><b>Presentation / UI</b><span>main.py: meny, input(), print, felmeddelanden</span></div><div><b>Transaktion</b><span>transactions.py: <code>with Session… session.begin()</code></span></div><div><b>Service</b><span>LibraryService.borrow_item(): ordning + regler</span></div><div><b>Domän</b><span>domain.py: is_valid_loan_days(), Loan.mark_returned()</span></div><div><b>Repository</b><span>LibraryRepository: get_copy(), has_active_loan(), add()</span></div><div><b>MySQL</b><span>tabeller, FK, UNIQUE, CHECK</span></div></div>
+
+<h3>Ett lån genom lagren (pseudokod)</h3>
+<div class="pseudo"><pre>UI:          läs borrower_id, copy_id, days från terminalen
+             anropa borrow_item(engine, borrower_id, copy_id, days)
+Transaktion: öppna Session + begin
+             service ← LibraryService(LibraryRepository(session))
+Service:     OM NOT is_valid_loan_days(days):     → BusinessRuleError
+             OM repo.get_borrower(id) är None:    → NotFoundError
+             OM repo.get_copy(id) är None:        → NotFoundError
+             OM repo.has_active_loan(copy_id):    → BusinessRuleError
+             loan ← Loan(…, due_date = calculate_due_date(today, days))
+             repo.add(loan)                      # INSERT + flush
+Transaktion: normalt slut → COMMIT ; undantag → ROLLBACK
+UI:          fånga felet UTANFÖR transaktionen, skriv begripligt meddelande</pre>
+<ol class="why"><li>Billiga kontroller först (lånetid), sedan uppslag.</li><li>Regeln kontrolleras i Python <b>innan</b> något sparas – även om databasen har en CHECK.</li><li>Felet får lämna transaktionsblocket så att rollback sker.</li></ol></div>
+
+<h3>Vem gör vad? (tentatyp)</h3>
+<table class="stack"><thead><tr><th>Uppgift</th><th>Lager</th></tr></thead><tbody>
+<tr><td>Läser kund-ID från terminalen och visar resultat</td><td>Presentation/UI</td></tr>
+<tr><td>Bestämmer ordningen: hämta kund, kontrollera, begär ändring</td><td>Service</td></tr>
+<tr><td>Regeln "namnet får inte vara tomt eller &gt; 100 tecken"</td><td>Domän (t.ex. customer.rename())</td></tr>
+<tr><td><code>session.get(Customer, customer_id)</code></td><td>Repository</td></tr>
+<tr><td>Stoppar dubblett-email även om koden missar</td><td>MySQL (UNIQUE)</td></tr></tbody></table>
+
+<h3>Refaktorera kod som blandar ansvar</h3>
+<pre class="code" data-lang="python"># FÖRE: allt i en funktion – svår att testa
+def rename_from_menu(engine):
+    customer_id = int(input("Kund-ID: "))
+    name = input("Nytt namn: ").strip()
+    if not name or len(name) &gt; 100:
+        print("Ange ett giltigt namn"); return
+    with Session(engine) as session, session.begin():
+        customer = session.get(Customer, customer_id)
+        if customer is None:
+            print("Kunden saknas"); return
+        customer.name = name</pre>
+<p><b>EFTER:</b> menyn läser/visar → servicen öppnar transaktionen och hanterar saknad kund → repositoryt gör <code>session.get</code> → namnregeln i <code>Customer.rename()</code>. Nu kan namnregeln testas med ett tomt namn utan terminal och databas.</p>
+
+<h3>Domändriven design – kort</h3>
+<p>Koden använder verksamhetens <b>begrepp</b> (Borrower, Copy, Loan, "aktivt lån", "återlämna") och reglerna ligger där begreppen finns. Titel vs exemplar: regeln "ett exemplar får ha högst ett aktivt lån" gäller exemplaret – ett annat exemplar av samma titel kan lånas.</p>
+<div class="trap"><b>Vanliga fällor</b><ul>
+<li>Verksamhetsregel bara i menyn → kringgås av andra anrop och kan inte enhetstestas.</li>
+<li>Repository som gör commit eller fattar beslut.</li>
+<li>Indataformat (int("abc")) ≠ verksamhetsregel (exemplaret redan utlånat).</li></ul></div>
+<button class="practice" data-topic="ark">Öva på avsnittet</button>
+</article>
